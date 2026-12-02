@@ -20,9 +20,12 @@ pokepipe watches the footage, recognises every card on a local GPU, sends a Clau
 to look for any card detection missed, lets you confirm the results in a small review
 page, tracks your master-set progress and what your pulls are worth, writes and voices a
 script that a critic checks against the facts and the footage before it's kept,
-and renders 1080×1920 posts: the box opening and each pack's tear as quick cuts with
-their real sound, packs that run card to card, zooms that follow the card, price tags
-and sound effects on the hits. Finished posts are sent straight to your TikTok drafts.
+and renders 1080×1920 posts: a cold open (a pack tear, the post's best hit blurred, a
+stats card), then the box opening and each pack's tear as quick cuts with their real
+sound, packs that run card to card, zooms that follow the card, price tags and sound
+effects on the hits. It takes phone footage and taller TikTok LIVE recordings, Elite
+Trainer Boxes, sleeved packs and booster boxes, and series that run across several
+recordings. Finished posts are sent straight to your TikTok drafts.
 
 <p align="center">
   <img src="docs/demo-v2.gif" alt="A pulled Illustration Rare: the card is recognised, zoomed and labelled, with the master-set bar counting up" width="300">
@@ -75,12 +78,12 @@ flowchart LR
 | Stage | What it does |
 |---|---|
 | **1 · Card data** | Fetches any set's checklist and hi-res scans, and builds a CLIP embedding index on the GPU. |
-| **2 · Detect** | Samples frames, scores a grid of card-shaped crops per frame in one batched GPU pass, groups confident votes into reveals and reveals into packs, and infers reverse holos from pack slot order. Then finds the moments worth editing around: the box opening, each pack's tear (by sound), where its cards start (the basic Energy) and hits being sleeved. |
+| **2 · Detect** | Samples frames, scores a grid of card-shaped crops per frame in one batched GPU pass, groups confident votes into reveals and reveals into packs, and infers reverse holos from pack slot order. Then finds the moments worth editing around: the box opening, each pack's tear (by sound), where its cards start (the basic Energy) and hits being sleeved, whether held up again later or sleeved straight after the reveal. |
 | **2b · Recover** | A Claude agent (LangGraph tool loop) works through every pack that came up short. It rescans the gaps on the GPU and uses the pack's slot order to settle near-ties, then suggests the missing cards for review. Only scores and names reach the model, never frames. |
 | **3 · Review** | An auto-reviewer confirms every pack the evidence settles (complete, fits the slot layout, every card clear of its runner-up) and leaves only exceptions, each with a reason. A local page (FastAPI, vanilla JS) handles those: keep, reject or correct each pull, with the video jumping to every card. `review replay` scores the auto-reviewer against finished human reviews and `review fit` calibrates detection confidence on them. |
 | **4 · Collection** | Master-set tracking (every printing), marking which pulls are new and the progress after each pack, plus what each pull is worth (TCGplayer market price per printing) as the input for profit/loss. |
-| **5 · Script + voice** | You choose which packs form each post. Claude writes a script from computed facts only, with a hook and viewer prompts. A critic checks every draft for timing against the footage, spoilers, wrong facts and style, and sends failing drafts back for a rewrite. ElevenLabs voices it with per-word timings. |
-| **6 · Render** | Vertical cuts paced by the narration: quick clips of the box and every tear with their own sound, packs card to card with fumbles cut, zooms that track the card, sleeving clips and an end recap. Word-by-word captions, price tags, synthesised sound effects and a progress bar, with each spoken line on its card. |
+| **5 · Script + voice** | You choose which packs form each post; a video that continues an earlier recording's series can carry on its part numbers ("Part N of M"). Claude writes a script from computed facts only, with viewer prompts and a first line of 8 words or fewer that teases the cold open's blurred card without naming it (on a booster box, the hook is about the box). Every post stands alone: pack numbers start again at 1, and the outro points to the next part. A critic checks every draft for timing against the footage, spoilers, wrong facts and style, and sends failing drafts back for a rewrite. ElevenLabs voices it with per-word timings. |
+| **6 · Render** | Vertical cuts paced by the narration. Each post opens cold: the tear of the pack the best card comes from, that card framed close and heavily blurred (with its price as a question when it's worth $5 or more), then an animated stats card counting up packs opened so far and master-set progress, each with its own synthesised sound. Then quick clips of the box and every tear with their own sound, packs card to card with fumbles cut, zooms that track the card, sleeving clips and an end recap. The post that opens a booster box skips the tear and blurred hit and shows off the box instead: longer box shots, sped up, with the stats card over them. Footage taller than 9:16 (a TikTok LIVE recording) is cropped to full width and follows the card up and down. Word-by-word captions, price tags, synthesised sound effects and a progress bar, with each spoken line on its card; a long rarity label splits over two lines and its price tag moves down. |
 | **7 · Watch folder** | Drop a video in and it runs end to end, pausing only for your review. Resumable, with failures recorded and retryable. Two engines: a small state machine (default), or a LangGraph state graph with SQLite checkpoints and review as an `interrupt()` (`--engine graph`). |
 | **8 · TikTok drafts + control room** | `tiktok draft` sends each rendered post to the account's TikTok inbox through the Content Posting API (Login Kit with PKCE, file upload in chunks, tokens refreshed automatically, one send per post). A caption to paste is written beside each post. A phone-friendly control room accepts resumable video uploads and shows every job. In use: 7 posts from 4 videos, sent and published. |
 
@@ -108,6 +111,7 @@ human labels, not the pipeline's own output. Two of the videos (a 30-card clip a
 | Elite Trainer Box, 9 packs | 90 | 97% | 100% |
 | Short clip, 3 packs | 30 | 87% | 100% |
 | Booster box, 12 packs | 120 | 89% | 97.5% |
+| Short clip, 4 packs | 40 | 100% | 100% |
 
 Recall was lower on the newest footage than on the video the thresholds were tuned on,
 which is the generalisation gap to expect from one camera and one room. The agent missed
@@ -147,7 +151,7 @@ above):
 
 ## Engineering notes
 
-The decisions that mattered, each backed by a measurement:
+The decisions that mattered, most of them backed by a measurement:
 
 - **Match the whole card, not CLIP's centre crop.** OpenCLIP's default preprocessing
   crops cards to their middle square, dropping the name bar and attack text. Squashing
@@ -190,6 +194,22 @@ The decisions that mattered, each backed by a measurement:
   against its own embedding (preferring the largest near-best box, since CLIP rates the
   artwork alone about as high as the whole card), then smoothed and widened wherever the
   card would be clipped.
+- **A cold open before the product.** Sealed-box shots give someone scrolling past no
+  reason to stay, so every post opens on what they came for and hides it: the tear of
+  the pack the best card comes from (the most valuable hit, else the rarest), that card
+  blurred so heavily it can't be recognised, then a stats card. The script writer is
+  told what's on screen, so the first line teases the card without naming it, and the
+  reveal stays where it happens in the pack. `COLD_OPEN=false` turns it off.
+- **Crop tall footage, don't stretch it.** The 9:16 crop used to take the full height
+  and only move sideways, which suits phone and landscape footage. A TikTok LIVE
+  recording is taller than 9:16 (720x1440), so the whole frame was stretched to
+  1080x1920 and cards came out about 12% too wide. The crop is now the largest 9:16
+  rectangle that fits: full width on tall footage, following the card up and down.
+- **Every post stands alone.** A booster box can run over several posts and more than
+  one recording, and a pack count for the whole box means nothing to someone watching
+  one part. Pack numbers start again in each post, the script is never told how many
+  packs the video holds, and the outro points to the next part without promising it has
+  "the rest of the packs". A series can carry its part numbers across recordings.
 - **Agent for the gaps, not the whole job.** CLIP finds most cards. A Claude agent
   only looks at packs that came up short, using local tools: a pack overview, a GPU
   rescan of a window with loose thresholds, and a check of whether a candidate fits the
@@ -262,6 +282,21 @@ Each rendered post gets a `caption.txt` beside it, ready to paste into TikTok: t
 hook, the best pulls with prices, master-set progress, "Part 1 of 3" and hashtags.
 Add your own hashtags or a footer in `data/brand/caption.json` (not committed).
 
+**What was opened.** The opening shots assume an Elite Trainer Box. For anything else,
+`pokepipe detect product <slug> sleeved` (sleeved booster packs) or
+`pokepipe detect product <slug> booster_box` (a 36-pack display box) says so, with an
+optional `--note` read to the script writer as is, and `--hero`, `--seal`, `--open`
+and `--packs` (seconds, `START-END`) to set the box shots by hand. The post that opens
+a booster box skips the tear and blurred hit: its box shots are held longer and sped
+up, with the stats card over them, and the script's hook is about the box. Re-run
+`narrate script` and `render post` afterwards.
+
+**A series across recordings.** A box opened over two recordings can stay one series.
+Set `parts_total` in the second video's `posts.json` (written by `narrate plan`) and
+`part` on each of its posts: the stats card, the script's facts, the outro and
+`caption.txt` then say "Part N of M", and the writer is told the post picks up where
+the last part left off.
+
 ### TikTok drafts
 
 `pokepipe tiktok login` (once) and `pokepipe tiktok draft <slug>` send finished posts
@@ -303,6 +338,7 @@ pokepipe cards fetch sv3pt5 && pokepipe cards embed sv3pt5
 # 2. Detect pulls, then the box / tear / Energy / sleeving moments for the series edit
 pokepipe detect run opening.mp4 --set sv3pt5
 pokepipe detect moments <video-slug>
+pokepipe detect product <video-slug> booster_box   # optional: etb (default) | sleeved | booster_box
 pokepipe recover run <video-slug>          # optional: agent looks for missed cards
 
 # 3. Review in the browser (http://127.0.0.1:8765)
@@ -353,6 +389,11 @@ guide), choose a voice with `pokepipe narrate voices`, and optionally drop a bra
 intro at `config/intro.mp4`. `render post --no-narration` renders the edit alone, with
 the source audio and no API spend.
 
+**Render settings** (in `.env`): `COLD_OPEN=false` drops the cold open (and the
+booster-box opener's stats card). `SOURCE_AUDIO=false` mutes the recording's own sound
+in every shot (for example a LIVE where the opener talks to chat the whole time), and
+each tear gets the synthesised rip instead.
+
 ## Project layout
 
 ```
@@ -365,8 +406,8 @@ src/pokepipe/
   collection/   stage 4  master-set model, per-video contributions, values (P/L input)
   narration/    stage 5  post planning, Claude scripts, writer ⇄ critic loop, ElevenLabs,
                          budget
-  render/       stage 6  edit timeline, pacing, card tracking, zoom paths, captions,
-                         default theme, sound effects, ffmpeg
+  render/       stage 6  edit timeline, pacing, cold open, card tracking, zoom paths,
+                         captions, default theme, sound effects, ffmpeg
   watch/        stage 7  inbox intake, resumable job state machine, watcher loop
   graph/        stage 7  the same pipeline as a checkpointed LangGraph state graph
   control/      stage 8  phone-friendly control room: resumable uploads, job status
@@ -423,7 +464,8 @@ CI runs the CPU suite and lint on every push.
 
 **Shipped recently:** auto-review with a replay harness and a CI ratchet, the recovery
 agent and its eval, the writer ⇄ critic loop, the LangGraph engine with checkpointed
-review, the phone control room, and TikTok drafts.
+review, the phone control room, TikTok drafts, the cold open, TikTok LIVE footage,
+booster-box openers and series that span recordings.
 
 **Next, in order:**
 
