@@ -45,6 +45,8 @@ Repository = "https://github.com/cshipleygit/pokepipe"
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "pytest-timeout>=2.3,<3", "responses>=0.25,<1", "ruff>=0.5,<1",
        "httpx>=0.27,<1"]
+# `pokepipe mcp serve`: the read-only MCP server for chat clients (Claude Desktop)
+mcp = ["mcp>=2.3,<3"]
 
 [project.scripts]
 pokepipe = "pokepipe.cli:app"
