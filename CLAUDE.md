@@ -591,7 +591,8 @@ agent card, 10 in a pack that doesn't fit the layout, 8 unsure agent cards.
 - `review fit`: logistic regression (numpy, Newton, L2) on peak score, mean margin,
   log frames, lead; human decisions only; threshold = just above the highest-scoring
   known wrong pull. Needs ≥3 wrong labels. Also prints a cut-off table for the
-  heuristic confidence.
+  heuristic confidence. `--heldout` scores it one video held out at a time, and
+  `--save` refuses a fit that fails that check (see "Generalisation gap" below).
 - Two accepted agent cards closer than `suggestion_gap` (2 s) came from one stretch,
   so their order is a guess (the Nidoran♀/Tornadus swap): the pack is escalated.
 - **Test set:** `review export-testset <slug>|--all` freezes finished human reviews
@@ -607,6 +608,112 @@ agent card, 10 in a pack that doesn't fit the layout, 8 unsure agent cards.
 - Not handled yet: duplicate-vs-reshow judgement beyond detection's merge, post-plan choice
   (uses `posts.suggest`), missing prices (logged only). No vision check on ambiguous
   crops yet — candidate next step for the exceptions that remain.
+
+### Generalisation gap: held-out calibration and recall (`review/heldout.py`, `review/recall.py`)
+
+Measured 2026-12-08 on the five frozen reviews (`tests/fixtures/reviews/`). Every
+number below comes from the command named next to it, run with `--testset`, which
+reads the fixtures instead of `data/` so it reproduces on any clone.
+
+**1. Confidence cut-off, one video held out at a time** (`review fit --heldout
+--testset`). `review fit` puts its threshold just above the worst wrong pull it trained
+on, so in-sample it is safe by construction. Here each video is scored by settings
+fitted on the other four: the gate is `auto.trust()` alone on the labelled pulls, the
+replay is the whole auto-reviewer. Summed over the five held-out videos:
+
+| Setting (fitted without the video it scores) | Gate: wrong let through | Gate: right sent to you | Replay: confirmed / asked | Silent errors |
+|---|---|---|---|---|
+| hand-weighted `confidence ≥ 0.6` (default) | 1 (Raikou ex) | 33 | 431 / 87 | 0 |
+| cut-off refit on the heuristic (0.468 without box-live, 0.630 otherwise) | 1 | 27 | 433 / 85 | 0 |
+| logistic refit (p ≥ 0.963–0.971; box-live fold: no fit) | 1 | 31 | 433 / 85 | 0 |
+| logistic on all five (in-sample reference, p ≥ 0.970) | 0 | 35 | 433 / 85 | 0 |
+| logistic refit with `--min-wrong 2` (box-live fold fits on 2 wrong) | 2 | 22 | 437 / 81 | **1** |
+
+- **No refit is adopted; the default stays 0.6.** The best held-out gain is 2 questions
+  of 87, and the fit is untested exactly where it matters: box-live holds 3 of the 5
+  wrong pulls, so without it the other four have 2, too few to fit (`MIN_WRONG` 3), and
+  that fold falls back to 0.6. Forced to fit on 2 (`--min-wrong 2`, p ≥ 0.886) it lets
+  box-live's Custom Vest UR through (person: the U), a silent error. So `MIN_WRONG` is
+  load-bearing, and `review fit --save` now refuses a calibration whose held-out check
+  has a silent error (`--force` overrides; it also warns about untested folds).
+- The cut-off refit swings with the fold (0.468 vs 0.630). Fitted on all five by the
+  same rule it is 0.630, which asks *more* (`review replay --all --testset
+  --min-confidence 0.63`: 428 / 90, 0 silent). A cut at 0.468 gives 440 / 78 with 0
+  silent (`--min-confidence 0.468`), but only because it sits 0.013 above Custom Vest
+  (0.455), the one point it was fitted to avoid; treat it as unproven until a new video
+  is reviewed blind.
+- The gate's one wrong pull (Raikou ex 0.629, a re-shown hit) never becomes a silent
+  error: the pack-layout rules hold it. The confidence cut is not the lever for
+  auto-review any more; pack rules and the agent are.
+- **Ratchet:** `reviews/heldout_baseline.json` freezes the held-out silent errors per
+  setting and video (all 0); `test_confidence_refits_make_no_silent_errors_on_the_
+  video_they_never_saw` fails if a change to `fit()` or `MIN_WRONG` would have let a
+  wrong pull through on footage it never saw. `review export-testset` re-records it
+  over the whole test set (every fold changes when a video is added).
+
+**2. Detector recall, from the reviews** (`review recall --all --testset --what-if`).
+A finished review is ground truth for recall: every kept card with no detection behind
+it is a miss. 486 / 520 found (93.5%), 485 / 490 detections the right printing, per
+video 94.2% (box-live), 96.7% (img-6054), 100% (img-6065), 86.7% (img-6081), 89.2%
+(img-6084). On another `pulls.json` (a re-run) cards are matched by card and time; on
+the original that reproduces the index count exactly (tested on all five). The 34
+misses, read from the tags it prints plus the agent's evidence in `recovered.json`
+(agent figures are its rescan's best scores at 8 fps, not detection's frame margins):
+
+| What the data shows | Misses | Cards | Threshold fix? |
+|---|---|---|---|
+| Same-artwork printing near-tie (U trainer vs its UR/SIR, Enamorus U vs IR) | 14 | Custom Vest ×3, Zinnia's Trust ×5, Aarune ×2, Enamorus ×2, Emcee's Hype, Tate & Liza | No: the frame vote needs a 0.03 lead over the runner-up, which is the same art. Voting by name is the candidate rule. |
+| Second copy in the pack merged as a repeat showing | 6 | Azurill, Druddigon, Tornadus, Pawmot, Nidorina, Spinarak | No: a re-show rule. Keeping repeats in short packs as copies: 486 → 492 found, 4 → 7 extra. |
+| Weak or ambiguous reveal | 6 | Cacnea (0.727, lead 0.058), Cacturne (0.738, a copy), Vespiquen (0.718, a copy), Cyclizar (0.691, 0.029), Tauros (lead 0.012), Magmortar (~0.69–0.72) | Maybe: the only group thresholds can reach. Needs the frames. |
+| Split-art twin (Legendary #94/95, #96/97, #98/99) | 4 | Trench #99 ×2, Summit #97, Pyroduct #95 | No: collector-number OCR. |
+| Pack looked full (a false detection made 10) | 2 | Adventure Lantern (Raikou ex), Hakamo-o (Wishiwashi ex) | No: precision; the agent never looked. |
+| Two copies inside one segment | 1 | Darkrai (1353–1370 s) | Unknown (gap bridging). |
+| Two cards held together | 1 | Nidoran♀ | No. |
+
+- Raising thresholds only loses cards (`--what-if`): `min_peak ≥ 0.73` 482 found / 3
+  extra (drops 1 wrong, 4 right), 0.75 474 / 2; `min_frames ≥ 4` 477 / 3.
+- The 6 cards still missed *after* the agent (the 98.8% figure) are Trench #99 (twin),
+  Darkrai (bridged), Adventure Lantern and Hakamo-o (pack looked full), Tauros and
+  Magmortar (weak). Thresholds could at most reach the last two.
+- **What the fixtures cannot say:** `pulls.json` holds only segments that passed the
+  thresholds, so for a card with no trace it can't say which threshold stopped it
+  (frame score 0.68, frame margin 0.03, peak 0.72, 3 frames, 1 s bridging), or how
+  many false detections a lower setting adds. That needs the per-frame matches,
+  which only a GPU re-run on the footage produces.
+
+**3. The PC run (held-out threshold sweep).** Frames are threshold-independent (top-5
+matches per frame), so one default re-run per video is enough; `review recall
+--frames-dir` re-segments them offline over 144 settings (frame score 0.64–0.68,
+margin 0–0.03, peak 0.68–0.72, 2–3 frames, each also voting by name), picks a setting
+on four videos (most cards found, no more extra detections than the defaults there,
+`--extra-slack N` to relax) and scores it on the fifth.
+
+```powershell
+$videos = "box-live","img-6054","img-6065","img-6081","img-6084"
+# 1. re-run detection into a scratch folder, never into data\videos: the review
+#    links pulls.json by index, so overwriting it breaks the review
+foreach ($s in $videos) {
+  $video = (Get-Content data\videos\$s\pulls.json -Raw | ConvertFrom-Json).video
+  pokepipe detect run $video --set me6 --out data\reruns\$s --dump-frames
+}
+# 2. does today's detection reproduce the reviewed one? compare with `review recall --all`
+pokepipe review recall --all --no-misses
+foreach ($s in $videos) { pokepipe review recall $s --pulls data\reruns\$s\pulls.json --no-misses }
+# 3. the sweep, one video held out at a time
+pokepipe review recall --all --no-misses --frames-dir data\reruns
+```
+
+Adopt a setting only if (a) the folds mostly choose the same one, (b) held out it finds
+more cards on img-6081 / img-6084 / box-live without extra detections on any video, and
+(c) the newest video stays the held-out one when you confirm it. Leave
+`img-6054-graph` (the same footage as img-6054) out of any held-out run, or its twin
+leaks into training: `--testset` and the five `data\reruns` folders already do. Then expose it as
+detection defaults (`detect run` only has `--min-peak` today), and review the next
+video blind (`REVIEW_MODE=shadow`) as the real held-out test before trusting it.
+Extra detections feed auto-review, so a looser setting also needs `review replay`
+on re-detected pulls; the reviews are keyed to the old `pulls.json` by index, so that
+needs them re-mapped by card and time first (`recall.score` does the matching, not
+wired into replay yet).
 
 ## Commands
 
@@ -629,6 +736,9 @@ pokepipe review auto <slug> [--mode M]    # auto-review a video with no review y
 pokepipe review replay <slug>|--all       # score auto-review vs finished human reviews
 pokepipe review replay --all --off        # score fully automatic review: cards vs yours
 pokepipe review fit [--save]              # calibrate confidence on human reviews
+pokepipe review fit --heldout [--testset] # leave-one-video-out: is a refit safe on new footage?
+pokepipe review recall --all [--what-if]  # detector recall vs finished reviews, each miss explained
+pokepipe review recall --all --frames-dir data/reruns   # held-out threshold sweep on dumped frames
 pokepipe review export-testset --all      # freeze finished reviews into tests/fixtures
 pokepipe watch redo <slug>                # after fixing a finished review: redo changed posts
 pokepipe narrate captions <slug>          # (re)write posts/<n>/caption.txt for TikTok

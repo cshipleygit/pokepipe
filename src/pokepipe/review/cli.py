@@ -102,6 +102,8 @@ def replay(
     slot_lead: float = typer.Option(None, help="try another slot lead (0 turns it off)"),
     off: bool = typer.Option(False, "--off",
                              help="score REVIEW_MODE=off: the cards it keeps vs yours"),
+    testset: bool = typer.Option(False, "--testset",
+                                 help="use the reviews frozen in tests/fixtures"),
 ):
     """Score the auto-reviewer against finished human reviews: what it would have
     confirmed, what it would have asked you, and every silent error."""
@@ -121,7 +123,7 @@ def replay(
         policy = replace(policy, per_card=False)
     if slot_lead is not None:
         policy = replace(policy, slot_lead=slot_lead)
-    store = _store()
+    store = _review_store(testset)
     if not all_ and not slug:
         raise typer.BadParameter("give a video slug or --all")
     slugs = store.slugs() if all_ else [slug]
