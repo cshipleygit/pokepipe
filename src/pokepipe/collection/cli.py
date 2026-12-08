@@ -152,6 +152,9 @@ def value(slug: str):
     console.print(table)
     console.print(f"Total ${values.total_usd:,.2f} from {values.priced} priced pulls "
                   f"({values.unpriced} unpriced) → {files.root / 'values.json'}")
-    for x in unpriced_hits(values):
+    missing = unpriced_hits(values)
+    for x in missing:
         console.print(f"[yellow]no price for hit {x.pull_id} {x.name} ({x.variant}): add it "
                       f"to {s.prices_dir / (report.set_id + '.csv')}[/]")
+    if missing:
+        console.print(f"or let the price finder propose rows: `pokepipe prices find {slug}`")
