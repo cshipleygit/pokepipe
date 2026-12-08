@@ -33,8 +33,8 @@ Modes (`REVIEW_MODE`):
   them, and `review replay --all` scores how often it would have been right.
 - `exceptions`: decisions are applied; the run pauses only if something is left. A
   video with no exceptions goes straight on to collection, script and render.
-- `off`: never pause. Unresolved detected pulls keep detection's best guess, and
-  unresolved agent suggestions are dropped. Each is noted, for checking later.
+- `off`: never pause. What's left is decided the way the reviewer did on real videos
+  (`_settle_rest`), and each such decision is noted UNCHECKED, for checking later.
 """
 
 from __future__ import annotations
@@ -44,6 +44,7 @@ from itertools import combinations
 from pathlib import Path
 
 from pokepipe.cards.models import Card
+from pokepipe.cards.rarity import is_special
 from pokepipe.detection.layout import LAYOUTS, PackLayout, apply_layout
 from pokepipe.detection.models import Pull, PullsFile
 from pokepipe.recover.evidence import synthetic_pull
@@ -331,22 +332,131 @@ def auto_review(
             result.confirmed += 1
 
     if mode == "off":
-        _settle_rest(state)
+        _settle_rest(state, det, cards, set_layout, expected)
     return result
 
 
-def _settle_rest(state: ReviewState) -> None:
-    """`off` mode: no human is coming, so decide what's left the cautious way."""
+# Fewer kept cards than this in a group: not an opened pack but a card shown on its own
+# (a re-show, a binder card). Same cut-off as narration's pack numbers.
+LONE_GROUP = 3
+# Special rarities seen in slot 9 (the reverse-or-special slot): 5 of 52 reviewed Delta
+# Reign packs had one, all Illustration Rares; 151 also gave a Special Illustration Rare.
+SLOT9_SPECIALS = frozenset({"Illustration Rare", "Special Illustration Rare"})
+TIE = 0.05  # "neck and neck" for the off-mode rules below
+
+
+def _decide(p: ReviewedPull, keep: bool, why: str) -> None:
+    p.status = Status.CONFIRMED if keep else Status.REJECTED
+    p.decided_by = "auto"
+    p.auto_note = f"UNCHECKED, {why} ({p.auto_note})"
+
+
+def _settle_rest(state: ReviewState, det: PullsFile, cards: dict[str, Card],
+                 layout: PackLayout | None, expected: dict[int, int]) -> None:
+    """`off` mode: no person is coming, so decide what's left the way the reviewer did
+    on the five reviewed videos. Every decision here is noted UNCHECKED.
+
+    1. A group of fewer than `LONE_GROUP` cards is no opened pack: rejected.
+    2. The agent's unsure cards are kept unless they'd make the pack too long (all 10
+       medium ones so far were right).
+    3. A doubtful card neck and neck with another printing of the same name, of another
+       rarity, that is already in the pack is that card re-shown: rejected.
+    4. A special card already kept in an earlier pack, in a pack that doesn't fit the
+       layout, is a hit re-shown: rejected.
+    5. A doubtful Ultra Rare or Double Rare in slot 9, neck and neck with its base
+       printing, is the base printing (slot 9 has only held base rarities and IRs).
+    6. The rest keep detection's best guess, and a full pack that fits the layout gets
+       its reverse holos re-inferred for every card decided here.
+    """
+    by_pack: dict[int, list[ReviewedPull]] = {}
     for p in state.pulls:
-        if p.status != Status.PENDING:
+        by_pack.setdefault(p.pack, []).append(p)
+    seen_specials: set[str] = set()
+    for pack, pulls in sorted(by_pack.items()):
+        pending = [p for p in pulls if p.status == Status.PENDING]
+        live = [p for p in pulls if p.status != Status.REJECTED]
+        if pending and len(live) < LONE_GROUP:
+            for p in pending:
+                _decide(p, False, f"{len(live)} card(s) shown on their own, not an opened pack")
             continue
-        p.decided_by = "auto"
-        if p.detected_index is not None:
-            p.status = Status.CONFIRMED
-            p.auto_note = f"UNCHECKED, kept detection's best guess ({p.auto_note})"
-        else:
-            p.status = Status.REJECTED
-            p.auto_note = f"UNCHECKED, agent suggestion dropped ({p.auto_note})"
+        decided = {p.id for p in pending}
+
+        unsure = [p for p in pending if p.detected_index is None]
+        want = expected.get(pack)
+        fits = want is None or len(live) <= want
+        for s in unsure:
+            _decide(s, fits, "agent suggestion kept" if fits
+                    else "agent suggestion dropped: the pack would be too long")
+
+        live = [p for p in pulls if p.status != Status.REJECTED]
+        for p in (q for q in pending if q.detected_index is not None):
+            twin = _reshown_printing(p, det.pulls[p.detected_index], live, cards, det)
+            if twin:
+                _decide(p, False, f"re-show of {twin} already in this pack")
+            else:
+                _decide(p, True, "kept detection's best guess")
+
+        live = [p for p in pulls if p.status == Status.CONFIRMED]
+        if layout is not None and _layout_reverse(live, cards, pack, layout) is None:
+            for p in live:
+                if p.id in decided and p.card_id in seen_specials:
+                    _decide(p, False, f"{cards[p.card_id].name} was already pulled in an "
+                                      "earlier pack, and this one doesn't fit the layout")
+            live = [p for p in pulls if p.status == Status.CONFIRMED]
+
+        ordered = sorted(live, key=lambda p: p.time)
+        if layout is not None and len(ordered) == len(layout):
+            _slot9_prior(ordered[8], det, cards, decided)
+            reverse = _layout_reverse(ordered, cards, pack, layout)
+            for p in ordered:
+                if reverse is not None and p.id in decided:
+                    p.reverse_holo = reverse[p.id]
+        elif layout is not None and decided and layout.tail <= len(ordered) < len(layout):
+            # Short pack: a reverse holo every possible placement agrees on.
+            fakes = [synthetic_pull(cards[p.card_id], pack, p.time) for p in ordered]
+            if apply_layout(fakes, layout).mode == "partial":
+                for p, f in zip(ordered, fakes, strict=True):
+                    if p.id in decided and f.reverse_guess:
+                        p.reverse_holo = True
+        seen_specials |= {p.card_id for p in live if is_special(cards[p.card_id].rarity)}
+
+
+def _reshown_printing(p: ReviewedPull, pull: Pull, live: list[ReviewedPull],
+                      cards: dict[str, Card], det: PullsFile) -> str | None:
+    """The other printing this doubtful card is a re-show of, if any (rule 3)."""
+    rival = next((a for a in pull.alternatives if a.card_id != pull.card_id
+                  and not a.card_id.startswith("decoy:") and a.card_id in cards), None)
+    if rival is None or pull.peak_score - rival.score >= TIE:
+        return None
+    mine, theirs = cards[p.card_id], cards[rival.card_id]
+    if mine.name != theirs.name or mine.rarity == theirs.rarity:
+        return None
+    twins = [q for q in live if q.id != p.id and q.card_id == rival.card_id
+             and q.status != Status.REJECTED]
+    # Two doubtful printings can each look like the other re-shown: only the weaker goes.
+    if not any(q.detected_index is None or q.status == Status.CONFIRMED
+               or det.pulls[q.detected_index].confidence > pull.confidence for q in twins):
+        return None
+    return f"{theirs.name} #{theirs.number}"
+
+
+def _slot9_prior(p: ReviewedPull, det: PullsFile, cards: dict[str, Card],
+                 decided: set[int]) -> None:
+    """Rule 5: a doubtful special card in slot 9 that ties with its base printing."""
+    card = cards[p.card_id]
+    if (p.id not in decided or p.detected_index is None or not is_special(card.rarity)
+            or card.rarity in SLOT9_SPECIALS):
+        return
+    pull = det.pulls[p.detected_index]
+    base = next((a for a in pull.alternatives if a.card_id in cards
+                 and cards[a.card_id].name == card.name
+                 and not is_special(cards[a.card_id].rarity)
+                 and pull.peak_score - a.score < TIE), None)
+    if base is not None:
+        other = cards[base.card_id]
+        p.card_id = base.card_id
+        p.auto_note += (f"; slot 9 has only held base rarities and Illustration Rares, so "
+                        f"{card.rarity} #{card.number} → {other.rarity} #{other.number}")
 
 
 def info(result: AutoResult, mode: str, policy: AutoPolicy, completed: bool) -> AutoReviewInfo:

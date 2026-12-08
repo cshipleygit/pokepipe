@@ -307,7 +307,10 @@ shows, per finished review, what it would have confirmed, what it would have ask
 you, and every **silent error** (something it confirmed that you changed). Once
 replay stays at zero silent errors over several videos, switch to `exceptions` (the
 run only pauses for what's left; a clean video goes straight to render) and later
-`off`. `pokepipe review fit --save` learns a confidence cut-off from your reviews.
+`off`, which never pauses: it decides the rest the way your reviews did and marks
+those decisions UNCHECKED. `pokepipe review replay --all --off` scores it: the cards
+it would keep against yours. `pokepipe review fit --save` learns a confidence cut-off
+from your reviews.
 
 `pokepipe review export-testset --all` freezes finished reviews (JSON only) into
 `tests/fixtures/`, so every test run replays auto-review against real decisions.

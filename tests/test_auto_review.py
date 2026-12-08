@@ -14,7 +14,8 @@ from pokepipe.review.store import ReviewStore
 
 SLUG = "vid"
 RARITY = {**{n: "Common" for n in range(1, 7)}, **{n: "Uncommon" for n in range(7, 11)},
-          11: "Rare", 12: "Rare", 13: "Double Rare", 14: "Illustration Rare"}
+          11: "Rare", 12: "Rare", 13: "Double Rare", 14: "Illustration Rare",
+          15: "Ultra Rare"}
 # a normal modern pack in reveal order: 4 C, 3 U, two reverse slots, the rare slot
 PACK = [1, 2, 3, 4, 7, 8, 9, 5, 10, 13]
 REVERSE_SLOTS = {7, 8}  # 0-based positions of the reverse-holo slots
@@ -39,10 +40,13 @@ def make_pack(pack: int, t0: float, cards=PACK, skip=(), tweak=None) -> list[Pul
             for i, n in enumerate(cards) if i not in skip]
 
 
-def make_env(tmp_path):
-    """(store, write(packs, layouts, suggestions), video dir) for a test set of 14 cards."""
+def make_env(tmp_path, names=None):
+    """(store, write(packs, layouts, suggestions), video dir) for a test set of 15 cards.
+    `names` renames cards ({15: "Mon13"}: two printings of one card)."""
     sets_root, videos_root = tmp_path / "sets", tmp_path / "videos"
-    cards = [Card(id=f"s-{n}", name=f"Mon{n}", number=str(n), set_id="s", rarity=r)
+    names = names or {}
+    cards = [Card(id=f"s-{n}", name=names.get(n, f"Mon{n}"), number=str(n), set_id="s",
+                  rarity=r)
              for n, r in RARITY.items()]
     SetCache(sets_root, "s").save(CardSet(id="s", name="Test"), cards)
     store = ReviewStore(videos_root, sets_root)
@@ -282,11 +286,81 @@ def test_off_mode_decides_everything(env):
         pack=1, card_id="s-10", time=26.0, confidence="medium", evidence="maybe")])
     res = decide(store, mode="off")
     assert not any(p.status == Status.PENDING for p in res.state.pulls)
+    # the agent's card completes the pack, so it's kept and the slots are re-inferred
     agent = next(p for p in res.state.pulls if p.detected_index is None)
-    assert agent.status == Status.REJECTED and "UNCHECKED" in agent.auto_note
+    assert agent.status == Status.CONFIRMED and agent.reverse_holo
+    assert "UNCHECKED, agent suggestion kept" in agent.auto_note
+    assert not next(p for p in res.state.pulls if p.card_id == "s-9").reverse_holo
     # what the evidence settled is confirmed; whatever was left is marked UNCHECKED
     unchecked = {p.card_id for p in res.state.pulls if "UNCHECKED" in p.auto_note}
     assert unchecked == {"s-1", "s-9", "s-10"}
+
+
+def test_off_mode_rejects_a_card_shown_on_its_own(env):
+    store, write, _ = env
+    write([make_pack(1, 10), make_pack(2, 200, cards=[13], tweak={0: {"conf": 0.3}})])
+    lone = decide(store, mode="off").state.pulls[-1]
+    assert lone.status == Status.REJECTED and "shown on their own" in lone.auto_note
+
+
+def test_off_mode_drops_agent_cards_that_would_make_the_pack_too_long(env):
+    store, write, _ = env
+    write([make_pack(1, 10)], suggestions=[Suggestion(
+        pack=1, card_id="s-11", time=27.0, confidence="medium", evidence="maybe")])
+    res = decide(store, mode="off")
+    agent = next(p for p in res.state.pulls if p.detected_index is None)
+    assert agent.status == Status.REJECTED and "too long" in agent.auto_note
+    assert sum(p.status == Status.CONFIRMED for p in res.state.pulls) == 10
+
+
+def _printings(pulls, alts):
+    """Give pulls (by position) these alternatives: {position: [(card number, score)]}."""
+    for i, pairs in alts.items():
+        pulls[i].alternatives = [Alternative(card_id=f"s-{n}", score=s) for n, s in pairs]
+    return pulls
+
+
+def test_off_mode_drops_the_weaker_of_two_printings_shown_together(tmp_path):
+    """img-6084 pack 4: Wishiwashi ex's Ultra Rare in slot 9 was its Double Rare (slot
+    10) shown again. Each looks like the other re-shown; only the weaker goes."""
+    store, write, _ = make_env(tmp_path, names={15: "Mon13"})
+    cards = [1, 2, 3, 4, 7, 8, 9, 5, 15, 13]
+    pulls = make_pack(1, 10, cards=cards, tweak={8: {"conf": 0.4}, 9: {"conf": 0.5}})
+    write([_printings(pulls, {8: [(15, 0.85), (13, 0.83)], 9: [(13, 0.85), (15, 0.82)]})])
+    by_card = {p.card_id: p for p in decide(store, mode="off").state.pulls}
+    assert by_card["s-15"].status == Status.REJECTED
+    assert "re-show of Mon13 #13" in by_card["s-15"].auto_note
+    assert by_card["s-13"].status == Status.CONFIRMED
+
+
+def test_off_mode_reads_a_tied_ultra_rare_in_slot_9_as_its_base_printing(tmp_path):
+    """box-live pack 2: Custom Vest read as its full-art UR in slot 9; it was the
+    Uncommon, a reverse holo. Slot 9 has only ever held base rarities and IRs."""
+    store, write, _ = make_env(tmp_path, names={15: "Mon10"})
+    pulls = make_pack(1, 10, cards=[1, 2, 3, 4, 7, 8, 9, 5, 15, 13], tweak={8: {"conf": 0.45}})
+    write([_printings(pulls, {8: [(15, 0.85), (10, 0.83)]})])
+    vest = decide(store, mode="off").state.pulls[8]
+    assert vest.card_id == "s-10" and vest.reverse_holo and vest.status == Status.CONFIRMED
+    assert "slot 9 has only held base rarities" in vest.auto_note
+
+
+def test_off_mode_keeps_a_tied_illustration_rare_in_slot_9(tmp_path):
+    store, write, _ = make_env(tmp_path, names={14: "Mon10"})
+    pulls = make_pack(1, 10, cards=[1, 2, 3, 4, 7, 8, 9, 5, 14, 13], tweak={8: {"conf": 0.45}})
+    write([_printings(pulls, {8: [(14, 0.85), (10, 0.83)]})])
+    assert decide(store, mode="off").state.pulls[8].card_id == "s-14"
+
+
+def test_off_mode_rejects_a_hit_reshown_in_a_later_pack(env):
+    """box-live pack 20: pack 10's Raikou ex shown again among pack 20's cards, so the
+    pack no longer fits the layout."""
+    store, write, _ = env
+    reshown = [1, 2, 3, 4, 13, 7, 8, 9, 5, 12]  # the Double Rare can't be slot 5
+    write([make_pack(1, 10), make_pack(2, 100, cards=reshown)], layouts={2: None})
+    res = decide(store, mode="off")
+    again = next(p for p in res.state.pulls if p.pack == 2 and p.card_id == "s-13")
+    assert again.status == Status.REJECTED and "earlier pack" in again.auto_note
+    assert sum(p.status == Status.CONFIRMED for p in res.state.pulls if p.pack == 2) == 9
 
 
 # --- the pipeline step -------------------------------------------------------------------

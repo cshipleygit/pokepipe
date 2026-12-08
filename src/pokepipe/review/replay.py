@@ -14,6 +14,7 @@ the *current* policy, and compares each decision with what the person did:
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass, field
 
 from pokepipe.review.auto import AutoPolicy, auto_review
@@ -57,7 +58,7 @@ def _diff(auto: ReviewedPull, human: ReviewedPull | None, name: str, namer) -> s
     return None
 
 
-def replay(store: ReviewStore, slug: str, policy: AutoPolicy) -> ReplayResult:
+def _ground_truth(store: ReviewStore, slug: str) -> ReviewState:
     human = store.load(slug)
     if not human.completed:
         raise ValueError(f"{slug}: review isn't finished, nothing to compare against")
@@ -65,6 +66,51 @@ def replay(store: ReviewStore, slug: str, policy: AutoPolicy) -> ReplayResult:
         # decisions the auto-reviewer applied and nobody touched aren't ground truth
         raise ValueError(f"{slug}: review contains untouched auto decisions; replay needs a "
                          "review done by a person (shadow or always mode)")
+    return human
+
+
+@dataclass
+class OffResult:
+    """`off` mode scored on what it hands on: the kept cards (pack, card, reverse holo)
+    against the person's. A wrong printing or reverse holo is one extra and one missing."""
+
+    slug: str
+    cards: int = 0  # cards the person kept
+    extra: list[str] = field(default_factory=list)  # kept by auto, not by the person
+    missing: list[str] = field(default_factory=list)  # kept by the person, not by auto
+
+    @property
+    def matched(self) -> int:
+        return self.cards - len(self.missing)
+
+
+def replay_off(store: ReviewStore, slug: str, policy: AutoPolicy) -> OffResult:
+    """What a fully automatic review (`REVIEW_MODE=off`) would have kept, vs the person."""
+    human = _ground_truth(store, slug)
+    det = store.detection(slug)
+    cards = store.cards(det.set_id)
+    fresh = store.initial_state(slug)
+    auto_review(det, fresh, cards, policy, mode="off")
+
+    def kept(state: ReviewState) -> Counter:
+        return Counter((p.pack, p.card_id, p.reverse_holo) for p in state.pulls
+                       if p.status == Status.CONFIRMED)
+
+    def show(key: tuple) -> str:
+        pack, card_id, rev = key
+        c = cards.get(card_id)
+        return (f"{c.name if c else card_id} #{c.number if c else '?'}"
+                f"{' reverse' if rev else ''} (pack {pack})")
+
+    auto_kept, human_kept = kept(fresh), kept(human)
+    res = OffResult(slug, cards=sum(human_kept.values()))
+    res.extra = [show(k) for k in sorted((auto_kept - human_kept).elements())]
+    res.missing = [show(k) for k in sorted((human_kept - auto_kept).elements())]
+    return res
+
+
+def replay(store: ReviewStore, slug: str, policy: AutoPolicy) -> ReplayResult:
+    human = _ground_truth(store, slug)
     det = store.detection(slug)
     cards = store.cards(det.set_id)
     fresh: ReviewState = store.initial_state(slug)

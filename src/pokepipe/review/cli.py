@@ -98,6 +98,8 @@ def replay(
     per_pack: bool = typer.Option(False, "--per-pack",
                                   help="hold a whole pack for one doubtful card (old policy)"),
     slot_lead: float = typer.Option(None, help="try another slot lead (0 turns it off)"),
+    off: bool = typer.Option(False, "--off",
+                             help="score REVIEW_MODE=off: the cards it keeps vs yours"),
 ):
     """Score the auto-reviewer against finished human reviews: what it would have
     confirmed, what it would have asked you, and every silent error."""
@@ -121,6 +123,9 @@ def replay(
     if not all_ and not slug:
         raise typer.BadParameter("give a video slug or --all")
     slugs = store.slugs() if all_ else [slug]
+    if off:
+        _replay_off(store, slugs, policy)
+        return
     table = Table("video", "auto-confirmed", "asked you", "asked but already right",
                   "clean packs", "silent errors")
     errors: list[str] = []
@@ -142,6 +147,28 @@ def replay(
         console.print(f"[dim]skipped {msg}[/]")
     if errors:
         raise typer.Exit(1)
+
+
+def _replay_off(store, slugs: list[str], policy) -> None:
+    from pokepipe.review.replay import replay_off
+
+    table = Table("video", "your cards", "same", "kept wrongly", "missed")
+    details: list[str] = []
+    total = [0, 0, 0, 0]
+    for sl in slugs:
+        try:
+            r = replay_off(store, sl, policy)
+        except ValueError as exc:
+            console.print(f"[dim]skipped {exc}[/]")
+            continue
+        table.add_row(sl, str(r.cards), str(r.matched), str(len(r.extra)), str(len(r.missing)))
+        for i, n in enumerate((r.cards, r.matched, len(r.extra), len(r.missing))):
+            total[i] += n
+        details += [f"{sl}: + {e}" for e in r.extra] + [f"{sl}: - {m}" for m in r.missing]
+    table.add_row("[b]total[/]", *(f"[b]{n}[/]" for n in total))
+    console.print(table)
+    for d in details:
+        console.print(f"  {d}")
 
 
 @app.command()

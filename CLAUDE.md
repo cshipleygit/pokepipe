@@ -558,8 +558,25 @@ agent card, 10 in a pack that doesn't fit the layout, 8 unsure agent cards.
 - Modes: `always` (off), `shadow` (default: predictions to `auto_review.json`, human
   reviews blind — not pre-filled, so the human labels stay unbiased), `exceptions`
   (applied; completed automatically if nothing is left, then narrate uses the
-  suggested post plan), `off` (never pauses: unresolved detected pulls keep
-  detection's guess, unresolved suggestions are rejected, both noted "UNCHECKED").
+  suggested post plan), `off` (never pauses; decides the rest by the rules below,
+  every such decision noted "UNCHECKED").
+- **Fully automatic review (`off`, `_settle_rest`)**: decides what `exceptions` would
+  ask, the way the reviewer did on the 5 videos. (1) A group of < 3 cards is no
+  opened pack: rejected (a re-show, a binder card). (2) Unsure agent cards are kept
+  unless the pack would be too long (all 10 medium ones were right). (3) A doubtful
+  card neck and neck (< 0.05) with another-rarity printing of the same name already in
+  the pack is that card re-shown: rejected, only the weaker of two doubtful ones
+  (Wishiwashi ex UR beside its DR). (4) A special card already kept in an earlier
+  pack, in a pack that doesn't fit the layout, is a hit re-shown: rejected (Raikou ex).
+  (5) A doubtful UR/DR in slot 9 tied with its base printing becomes the base printing
+  (slot 9 held a special in 5 of 52 packs, all IRs: Custom Vest). (6) The rest keep
+  detection's guess; reverse holos are re-inferred for everything decided here (full
+  pack: the layout; short pack: what every placement agrees on). **`review replay --all
+  --off` (2026-12-07): 513/520 cards the same as the person, 0 questions** (was
+  489/520 with the old drop-the-agent's-cards rule). The 7 left: the 6 cards nobody
+  detected (the agent's misses: Trench #99, Darkrai, Adventure Lantern, Tauros,
+  Hakamo-o, Magmortar) and one reverse holo in a pack short of one of them. Rules
+  3–5 rest on one or two cases each; `off_baseline.json` (below) guards them.
 - `review replay` re-runs auto-review on a fresh state and diffs it with a finished
   human review. **Silent errors** = auto-confirmed but the person rejected / changed
   card / flipped reverse / moved pack, or added a card to a pack auto called complete
@@ -577,7 +594,10 @@ agent card, 10 in a pack that doesn't fit the layout, 8 unsure agent cards.
   each and fails if silent errors exceed `reviews/baseline.json` (a ratchet: lower it
   as the rules improve). Holds 5 videos, all at baseline 0: img-6054, img-6065,
   img-6081, img-6084, box-live. `img-6054-graph` is a re-run of img-6054's footage,
-  so it is left out.
+  so it is left out. `reviews/off_baseline.json` is the same ratchet for `off` mode
+  (cards kept wrongly + missed per video: box-live 5, img-6084 3, others 0). box-live
+  was re-exported 2026-12-07 to add its `recovered.json` (the agent ran after its
+  first export).
 - Not handled yet: duplicate-vs-reshow judgement beyond detection's merge, post-plan choice
   (uses `posts.suggest`), missing prices (logged only). No vision check on ambiguous
   crops yet — candidate next step for the exceptions that remain.
@@ -601,6 +621,7 @@ pokepipe review prefill <slug>            # copy reverse guesses onto pending pu
 pokepipe review status                    # progress per video (+ auto-review summary)
 pokepipe review auto <slug> [--mode M]    # auto-review a video with no review yet
 pokepipe review replay <slug>|--all       # score auto-review vs finished human reviews
+pokepipe review replay --all --off        # score fully automatic review: cards vs yours
 pokepipe review fit [--save]              # calibrate confidence on human reviews
 pokepipe review export-testset --all      # freeze finished reviews into tests/fixtures
 pokepipe watch redo <slug>                # after fixing a finished review: redo changed posts
