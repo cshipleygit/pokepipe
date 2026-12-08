@@ -65,6 +65,7 @@ src/pokepipe/
     service.py       #   High-level ops used by CLI and later stages
     cli.py           #   `pokepipe cards ...`
   detection/ review/ collection/ narration/ render/ watch/   # later stages
+  mcp_server/        # read-only MCP server: collection + pipeline status for chat clients
 tests/               # pytest; network mocked with `responses`; GPU tests marked `gpu`
 data/                # gitignored runtime data
 ```
@@ -411,6 +412,36 @@ Public mechanics worth knowing:
 - iPhone note: Safari's Photos picker may hand over a compressed copy. Sending from
   the Files app, or with LocalSend into `data/inbox/<set>/`, keeps the original.
 
+### MCP server (`mcp_server/`)
+
+- `pokepipe mcp serve` exposes the collection and the pipeline to a chat client (Claude
+  Desktop) over **stdio**; `--http` serves streamable HTTP on 127.0.0.1 only (port
+  8811, the SDK's DNS-rebinding guard limited to loopback Host/Origin). Chat-client
+  configs launch `python -m pokepipe.mcp_server serve`, which doesn't import the other
+  stages' CLIs, so torch never loads and startup is well under a second.
+- **Read-only by construction.** Every tool is a `PipelineReader` method (`reader.py`)
+  that reads the JSON each stage already writes; nothing calls a store's `save`, a
+  stage operation, a process or the network, and nothing returns source-footage paths
+  or settings. Tools are annotated `readOnlyHint` / not destructive / closed-world.
+  Tests run every registered tool (good and bad arguments) on a populated data dir and
+  diff the tree, scan the package's AST for write/process/network names, and
+  `build_server` refuses a `ToolSpec` with `read_only=False`.
+- Tools: `list_collections`, `set_progress`, `missing_cards` (printing / rarity /
+  `hits` filters), `video_pulls` (hits, new, per-pack progress, values.json),
+  `pipeline_status` (job status or, for videos run by hand, a status inferred from
+  their files; failures, review, posts rendered, drafts sent, next step as a command
+  the user would run), `recent_activity`. Outputs are Pydantic models (published as
+  output schemas); lists are bounded (`limit` with a max in the input schema) and say
+  `truncated`. Unknown sets, slugs or collections raise `QueryError` with what exists.
+  A set argument accepts the id or the name ("151").
+- Layering: `models.py` (outputs) ← `reader.py` (tools + pure helpers) ← `registry.py`
+  (names, descriptions, server instructions; SDK-free) ← `server.py` (the only module
+  importing `mcp`, optional extra `[mcp]`, pinned to the 2.x `MCPServer` API) and
+  `cli.py`. A new tool = one reader method + one `ToolSpec` + a `SAMPLE_CALLS` entry
+  in the read-only test (the test fails without it). The P/L tool slots in the same way.
+- `pokepipe mcp tools` / `mcp call <tool> key=value ...` run the same tools without the SDK
+  or a chat client, with the schema's limits applied (`validate_call`).
+
 ### LangGraph engine, recovery agent, script critic
 
 Claude is always called through the official `anthropic` SDK (fallbacks, budget checks
@@ -654,6 +685,9 @@ pokepipe watch run --lan                  # + control room reachable from phones
 pokepipe ui code                          # the access code phones sign in with
 pokepipe watch status                     # where every video is
 pokepipe watch retry <slug>               # resume a failed video at its failed stage
+pokepipe mcp serve                        # read-only MCP server (stdio) for Claude Desktop
+pokepipe mcp serve --http                 # same over streamable HTTP, 127.0.0.1:8811/mcp
+pokepipe mcp call missing_cards set_id=sv3pt5 rarity=hits  # one tool, no chat client
 pytest                                    # unit tests (no network, no GPU)
 pytest -m gpu                             # GPU/model tests
 ruff check src tests
