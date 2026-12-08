@@ -97,3 +97,20 @@ def test_empty_reads():
 
 def test_clean_keeps_only_what_matters():
     assert clean("  G  MEW·EN  001 , / 165 ") == "G MEW EN 001/165"
+
+
+@pytest.mark.parametrize("text, code, regulation, number", [
+    ("GMEWEN025/165", "MEW", "G", "25"),  # what RapidOCR returned for a rendered corner
+    ("MEWEN 025/165", "MEW", None, "25"),
+    ("H DRIEN112/182", "DRI", "H", "112"),
+    ("PAFEN", "PAF", None, None),
+])
+def test_runs_with_the_spaces_lost(text, code, regulation, number):
+    r = parse_text(text)
+    assert (r.set_code, r.regulation) == (code, regulation)
+    assert (str(r.number) if r.number else None) == number
+
+
+def test_a_four_letter_expected_code_is_not_split():
+    assert parse_text("SWSHEN 001/202", known_codes=["SWSH"]).set_code == "SWSH"
+    assert parse_text("GSVPEN 001").set_code == "SVP"

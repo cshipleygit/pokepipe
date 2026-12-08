@@ -122,13 +122,34 @@ def _as_code(token: str) -> str | None:
     return code if _CODE.fullmatch(code) else None
 
 
+# Regulation marks printed on cards so far (Sword & Shield's D onward).
+_REGULATION = "DEFGHIJK"
+_LANG_ALT = "|".join(sorted(LANGUAGES))
+# Capitals run into a language and then digits or the end: "GMEWEN025/165", "MEWEN".
+_JOINED = re.compile(rf"(?<![A-Za-z0-9])(?P<run>[A-Z0-9]{{2,5}}?)(?P<lang>{_LANG_ALT})"
+                     rf"(?=[{_DIGITISH}/ ]|$)")
+
+
+def _split_joined(s: str, known: frozenset[str]) -> str:
+    """Put back the spaces OCR drops between regulation mark, code, language and number
+    ("GMEWEN025/165" → "G MEW EN 025/165"). Four capitals before the language are read
+    as a regulation mark + a three-letter code (most modern codes have three letters)
+    unless the four-letter run is itself an expected code."""
+
+    def split(m: re.Match) -> str:
+        run, lang = m.group("run"), m.group("lang")
+        if (len(run) >= 4 and run not in known and run[0] in _REGULATION) or len(run) == 5:
+            run = f"{run[0]} {run[1:]}"
+        return f"{run} {lang} "
+
+    return re.sub(r"\s+", " ", _JOINED.sub(split, s)).strip()
+
+
 def _code(tokens: list[str], known: frozenset[str]) -> tuple[str, str | None, int, int] | None:
     """(set code, language, index of the code's token, index of the token after it)."""
     for i, tok in enumerate(tokens):
         if tok in LANGUAGES and i > 0 and (code := _as_code(tokens[i - 1])):
             return code, tok, i - 1, i + 1
-        if 4 <= len(tok) <= 6 and tok[-2:] in LANGUAGES and (code := _as_code(tok[:-2])):
-            return code, tok[-2:], i, i + 1  # "MEWEN": the space was lost
     for i, tok in enumerate(tokens):
         if known and (code := _as_code(tok)) in known:
             return code, None, i, i + 1
@@ -138,9 +159,9 @@ def _code(tokens: list[str], known: frozenset[str]) -> tuple[str, str | None, in
 def parse_text(text: str, known_codes: Iterable[str] = ()) -> CornerRead:
     """Parse one line (or a whole crop's text). `known_codes`: set codes worth
     accepting even without a language beside them (the codes of the candidate sets)."""
-    s = clean(text)
-    tokens = s.split(" ") if s else []
     known = frozenset(c.upper() for c in known_codes)
+    s = _split_joined(clean(text), known)
+    tokens = s.split(" ") if s else []
     number = _number(s)
     found = _code(tokens, known)
     code, language, at, after = found if found else (None, None, 0, 0)

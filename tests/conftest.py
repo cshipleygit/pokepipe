@@ -56,3 +56,50 @@ class FakeEmbedder:
 @pytest.fixture
 def fake_embedder() -> FakeEmbedder:
     return FakeEmbedder()
+
+
+# --- corner OCR (pokepipe.ocr) -----------------------------------------------------------
+
+
+def render_card_frame(corner_text: str, frame_size=(1080, 1920), card_height=1000,
+                      card_center=(0.5, 0.5), blur: float = 0.0, seed: int = 0):
+    """A synthetic frame with one card held up, its corner line printed where modern
+    cards print it (about 95% down, from 5% across). Returns (RGB frame, card box as
+    fractions of the frame), the box shaped like detection's whole-card boxes."""
+    from PIL import ImageDraw, ImageFilter, ImageFont
+
+    w, h = frame_size
+    rng = np.random.default_rng(seed)
+    frame = Image.fromarray(rng.integers(60, 120, (h, w, 3), dtype=np.uint8))
+    ch = card_height
+    cw = round(ch * 63 / 88)
+    x1, y1 = round(card_center[0] * w - cw / 2), round(card_center[1] * h - ch / 2)
+    card = Image.new("RGB", (cw, ch), (240, 236, 220))
+    draw = ImageDraw.Draw(card)
+    draw.rectangle((0.06 * cw, 0.1 * ch, 0.94 * cw, 0.5 * ch), fill=(90, 140, 200))  # art
+    font = ImageFont.load_default(size=max(10, round(0.028 * ch)))
+    draw.text((0.05 * cw, 0.945 * ch), corner_text, fill=(20, 20, 20), font=font)
+    if blur:
+        card = card.filter(ImageFilter.GaussianBlur(blur))
+    frame.paste(card, (x1, y1))
+    box = (x1 / w, y1 / h, (x1 + cw) / w, (y1 + ch) / h)
+    return np.asarray(frame), box
+
+
+class ScriptedOcr:
+    """A deterministic `OcrEngine`: returns the given text lines for each call in turn
+    (the last one repeats), and records the crops it was shown."""
+
+    name = "scripted"
+
+    def __init__(self, *outputs):
+        self.outputs = [list(o) for o in outputs] or [[]]
+        self.seen: list[np.ndarray] = []
+
+    def read(self, image):
+        from pokepipe.ocr.engine import TextBox
+
+        out = self.outputs[min(len(self.seen), len(self.outputs) - 1)]
+        self.seen.append(image)
+        return [TextBox(text, score, 0, 30 * i, 100, 30 * i + 20)
+                for i, (text, score) in enumerate(out)]

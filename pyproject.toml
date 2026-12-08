@@ -45,6 +45,8 @@ Repository = "https://github.com/cshipleygit/pokepipe"
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "pytest-timeout>=2.3,<3", "responses>=0.25,<1", "ruff>=0.5,<1",
        "httpx>=0.27,<1"]
+# Corner OCR (pokepipe.ocr), opt-in: RapidOCR with its models bundled (no download).
+ocr = ["rapidocr_onnxruntime>=1.2,<2"]
 
 [project.scripts]
 pokepipe = "pokepipe.cli:app"
@@ -54,7 +56,8 @@ packages = ["src/pokepipe"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["gpu: needs CUDA and downloads model weights"]
+markers = ["gpu: needs CUDA and downloads model weights",
+           "ocr: runs the real OCR engine (CPU, offline); skipped without the ocr extra"]
 addopts = "-m 'not gpu'"
 timeout = 300  # pytest-timeout: a hung test (e.g. an ffmpeg stall) fails by name, fast
 
