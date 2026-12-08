@@ -3,6 +3,10 @@
 Pure reads of the files each stage already writes (job.json, pulls.json, review.json,
 costs.json, posts/<n>/post.mp4), so the page works whether or not the watcher runs in
 the same process, and showing it never changes anything.
+
+With a `Ledger`, every video also carries its profit/loss and the page gets a summary per
+series (collection/pnl.py). That is private to the creator, which is why it lives here
+and in the CLI and nowhere near the code that makes the videos.
 """
 
 from __future__ import annotations
@@ -12,9 +16,13 @@ import threading
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from pokepipe.watch.intake import PARTIAL_SUFFIXES, VIDEO_EXTS, JobStore
 from pokepipe.watch.models import ORDER, Job, Status
+
+if TYPE_CHECKING:
+    from pokepipe.collection.pnl import Ledger
 
 # What each step is called on the page, in pipeline order.
 STEPS: list[tuple[Status, str]] = [
@@ -131,13 +139,40 @@ def set_names(sets_root: Path) -> dict[str, str]:
     return names
 
 
-def build(jobs: JobStore, inbox: Path, sets_root: Path, live: LiveStatus | None) -> dict:
-    names = set_names(sets_root)
-    videos = [job_view(j, jobs.root / j.slug, names) for j in jobs.all()]
-    videos.reverse()  # newest first
+def pnl_view(ledger: Ledger, set_names: dict[str, str]) -> dict:
+    """Series totals for the summary panel (each video's own P/L is on its card)."""
+    from pokepipe.collection.pnl import PRICE_BASIS
+
+    try:
+        series = ledger.all_series()
+    except ValueError:  # e.g. an invalid collection name in the settings
+        series = []
     return {
+        "collection": ledger.collection,
+        "basis": PRICE_BASIS,
+        "series": [{
+            **s.model_dump(mode="json", exclude={"videos"}),
+            "set_name": set_names.get(s.set_id, s.set_id),
+            "videos": len(s.videos),
+        } for s in series],
+    }
+
+
+def build(jobs: JobStore, inbox: Path, sets_root: Path, live: LiveStatus | None,
+          ledger: Ledger | None = None) -> dict:
+    names = set_names(sets_root)
+    videos = []
+    for job in reversed(jobs.all()):  # newest first
+        view = job_view(job, jobs.root / job.slug, names)
+        if ledger is not None:
+            view["pnl"] = ledger.video(job.slug).model_dump(mode="json")
+        videos.append(view)
+    out = {
         "watcher": live.view() if live else {"running": False},
         "steps": [label for _, label in STEPS],
         "inbox": inbox_waiting(inbox),
         "videos": videos,
     }
+    if ledger is not None:
+        out["pnl"] = pnl_view(ledger, names)
+    return out

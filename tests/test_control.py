@@ -9,6 +9,11 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from pokepipe.collection.models import Collection, Contribution
+from pokepipe.collection.pnl import Ledger
+from pokepipe.collection.purchases import PurchaseStore
+from pokepipe.collection.service import CollectionStore
+from pokepipe.collection.values import VideoValues
 from pokepipe.control import dashboard
 from pokepipe.control.access import MAX_FAILURES, Access, normalise
 from pokepipe.control.app import COOKIE, ControlConfig, create_app
@@ -210,6 +215,7 @@ def test_status_reads_each_stage_files(tmp_path):
     assert out["steps"][a["step"]] == "Review"
     assert b["failed"] and out["steps"][b["step"]] == "Rendering"
     assert out["watcher"] == {"running": False}
+    assert "pnl" not in out and "pnl" not in a  # P/L only when a ledger is configured
 
 
 # --- HTTP ----------------------------------------------------------------------------
@@ -222,10 +228,12 @@ def cfg(tmp_path):
     (tmp_path / "sets" / "sve").mkdir(parents=True)
     (tmp_path / "sets" / "sve" / "set.json").write_text(json.dumps({"id": "sve", "name": "E"}))
     jobs = JobStore(tmp_path / "videos")
+    ledger = Ledger(tmp_path / "videos", PurchaseStore(tmp_path / "purchases"),
+                    CollectionStore(tmp_path / "collection"))
     return ControlConfig(
         jobs=jobs, uploads=_store(tmp_path), access=Access(tmp_path / "access.json"),
         inbox=tmp_path / "inbox", sets_root=tmp_path / "sets", decoy_set="sve",
-        lan=True, review_url="http://127.0.0.1:8765/",
+        lan=True, review_url="http://127.0.0.1:8765/", ledger=ledger,
     )
 
 
@@ -283,3 +291,62 @@ def test_retry_and_post_video(cfg):
     assert pc.post("/api/jobs/vid/retry", headers=H).json() == {"status": "rendering"}
     assert cfg.jobs.load("vid").status == Status.RENDERING
     assert pc.post("/api/jobs/vid/retry", headers=H).status_code == 400  # not failed now
+
+
+# --- profit / loss -------------------------------------------------------------------
+
+
+def _valued(cfg, slug: str, total: float, unpriced: int = 0) -> None:
+    _job(cfg.jobs, slug, Status.DONE)
+    (cfg.jobs.root / slug / "values.json").write_text(VideoValues(
+        video_slug=slug, set_id="me6", total_usd=total, priced=4, unpriced=unpriced,
+        per_pack_usd={}, pulls=[]).model_dump_json())
+
+
+def test_cost_is_entered_from_the_page_and_shown_with_the_series(cfg):
+    _valued(cfg, "etb", 80.0)
+    _valued(cfg, "packs", 12.0, unpriced=2)
+    cfg.ledger.collections.save(Collection(name="main", set_id="me6", contributions={
+        s: Contribution(source=s) for s in ("etb", "packs")}))
+    pc = TestClient(create_app(cfg), client=("127.0.0.1", 5000))
+
+    res = pc.post("/api/videos/etb/purchases", headers=H, json={
+        "product": "Elite Trainer Box", "unit_cost": 49.99, "store": "Target",
+        "bought_on": "2026-11-10"})
+    assert res.status_code == 201
+    assert (res.json()["cost_usd"], res.json()["net_usd"]) == (49.99, 30.01)
+
+    status = pc.get("/api/status").json()
+    videos = {v["slug"]: v["pnl"] for v in status["videos"]}
+    assert videos["etb"]["purchases"][0]["store"] == "Target"
+    assert videos["packs"]["net_usd"] is None
+    assert videos["packs"]["problems"][-1] == "no cost recorded"
+    [series] = status["pnl"]["series"]
+    assert (series["set_name"], series["videos"], series["counted"]) == ("DR", 2, ["etb"])
+    assert series["net_usd"] == 30.01 and series["problems"] == ["packs left out: no cost recorded"]
+    assert "TCGplayer market" in status["pnl"]["basis"]
+
+    pid = videos["etb"]["purchases"][0]["id"]
+    assert pc.delete(f"/api/videos/etb/purchases/{pid}", headers=H).json()["cost_usd"] is None
+    assert pc.delete(f"/api/videos/etb/purchases/{pid}", headers=H).status_code == 404
+
+
+def test_cost_entry_is_validated_and_guarded(cfg):
+    _valued(cfg, "etb", 80.0)
+    body = {"product": "ETB", "unit_cost": 49.99}
+    phone = TestClient(create_app(cfg), client=("10.0.0.50", 5000))
+    assert phone.post("/api/videos/etb/purchases", json=body, headers=H).status_code == 401
+    phone.post("/api/login", json={"code": cfg.access.code}, headers=H)
+    assert phone.post("/api/videos/etb/purchases", json=body).status_code == 403  # no header
+    assert phone.post("/api/videos/etb/purchases", json=body, headers=H).status_code == 201
+
+    for bad in ({"unit_cost": -1}, {"quantity": 0}, {"currency": "euro"}, {"product": ""}):
+        res = phone.post("/api/videos/etb/purchases", json={**body, **bad}, headers=H)
+        assert res.status_code == 422
+    eur = phone.post("/api/videos/etb/purchases", headers=H,
+                     json={**body, "currency": "eur"}).json()
+    assert eur["cost_usd"] is None and eur["problems"] == ["1 cost in EUR without a USD rate"]
+
+    assert phone.post("/api/videos/nope/purchases", json=body, headers=H).status_code == 404
+    assert phone.post("/api/videos/..%2Fx/purchases", json=body, headers=H).status_code == 404
+    assert not list((cfg.jobs.root / "etb").glob("*purchase*"))  # kept out of the video folder
