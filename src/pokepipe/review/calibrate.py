@@ -50,6 +50,9 @@ class Example:
     x: list[float]
     right: bool
     why: str = ""  # for wrong ones: rejected / corrected to X
+    # the detection itself, so a held-out evaluation can apply the auto-reviewer's own
+    # trust() rule (confidence *and* lead) rather than a re-implementation of it
+    pull: Pull | None = field(default=None, repr=False, compare=False)
 
 
 def examples(det: PullsFile, review: ReviewState) -> list[Example]:
@@ -64,7 +67,7 @@ def examples(det: PullsFile, review: ReviewState) -> list[Example]:
         rejected = p.status == Status.REJECTED
         why = "rejected" if rejected else (f"corrected to {p.card_id}" if p.corrected else "")
         out.append(Example(review.video_slug, pull.name, pull.confidence, features(pull),
-                           right=not why, why=why))
+                           right=not why, why=why, pull=pull))
     return out
 
 
@@ -97,13 +100,14 @@ class Calibration:
         return cls(**json.loads(path.read_text(encoding="utf-8")))
 
 
-def fit(data: list[Example], l2: float = 1.0, steps: int = 50) -> Calibration:
+def fit(data: list[Example], l2: float = 1.0, steps: int = 50,
+        min_wrong: int = MIN_WRONG) -> Calibration:
     """L2-regularised logistic regression (Newton's method), threshold chosen so no
     training example that was wrong scores at or above it."""
     wrong = sum(not e.right for e in data)
-    if wrong < MIN_WRONG:
+    if wrong < min_wrong:
         raise ValueError(f"only {wrong} wrong pulls in {len(data)} labelled; need "
-                         f"{MIN_WRONG}+ to fit (use the confidence table instead)")
+                         f"{min_wrong}+ to fit (use the confidence table instead)")
     X = np.asarray([e.x for e in data], dtype=float)
     y = np.asarray([e.right for e in data], dtype=float)
     mean, std = X.mean(0), X.std(0) + 1e-9

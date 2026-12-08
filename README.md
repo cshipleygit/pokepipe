@@ -40,8 +40,9 @@ zoomed and labelled, and the master-set bar updates.</sub></p>
   a video. See [Agent for the gaps](#engineering-notes).
 - **Evaluation built into the repo.** Finished human reviews are frozen as test
   fixtures and CI replays the auto-reviewer against them, failing if its silent errors
-  rise above a baseline of zero, or if the fully automatic mode gets more cards wrong
-  than it does today. `recover eval`, `review replay` and `narrate critique`
+  rise above a baseline of zero, if the fully automatic mode gets more cards wrong
+  than it does today, or if a confidence refit would have let a wrong pull through on
+  a video it was not fitted on. `recover eval`, `review replay` and `narrate critique`
   score each AI component. See [Measuring the AI parts](#measuring-the-ai-parts).
 - **A critic that checks the LLM against the footage.** Scripts are checked for timing,
   spoilers and wrong facts, then rewritten. 7 of 8 earlier drafts broke a rule; all 4
@@ -150,6 +151,7 @@ human labels, not the pipeline's own output. Three of the videos (a 30-card clip
 | Agent suggestions | 28 correct, **0 wrong**, $0.13–$0.53 per video |
 | Auto-review | **0** silent errors; confirms **431 of 518** pulls on its own and asks about 87 |
 | Fully automatic review (`REVIEW_MODE=off`) | **513 / 520** cards the same as the person's, with no questions |
+| Confidence cut-off, one video held out at a time | refit on the other four: **0** silent errors, 85 questions vs 87 for the hand-set cut; not adopted (below) |
 | API cost | about **$0.35 per 60 s post** (script + voice; $0.23–0.40 per minute across clean runs) |
 
 | Video | Cards | Detector recall | After agent |
@@ -161,9 +163,21 @@ human labels, not the pipeline's own output. Three of the videos (a 30-card clip
 | Livestream, 24 packs (720p) | 240 | 94% | 98.8% |
 
 Recall was lower on the newer footage than on the video the thresholds were tuned on,
-which is the generalisation gap to expect from one camera and one room. The agent was run
-on the livestream only after its review was finished, so that video is a held-out test:
-it found 11 of 14 missed cards ($0.53). Its 6 misses across all five are understood:
+which is the generalisation gap to expect from one camera and one room. The reviews say
+what kind of gap it is (`pokepipe review recall --all --testset`): of the 34 cards
+detection missed, 14 were a printing that shares its artwork with another card in the
+set (an Uncommon trainer and its full-art Ultra Rare score a few hundredths apart,
+Custom Vest 0.002, so frames rarely clear the 0.03 lead a vote needs), 6 were a second
+copy of a card in the same pack folded in as a repeat showing, 4 were split-art twins
+and 2 sat in packs a false detection had filled to ten. Only 6 were weak reveals, the
+only kind a lower threshold could plausibly catch, and raising `min_peak` or
+`min_frames` only loses cards. Which thresholds would help can't be read from the
+reviews, because a card below them left no trace in `pulls.json`: `review recall
+--frames-dir` sweeps them on per-frame dumps from a GPU re-run, choosing on four videos
+and scoring the fifth.
+
+The agent was run on the livestream only after its review was finished, so that video
+is a held-out test: it found 11 of 14 missed cards ($0.53). Its 6 misses across all five are understood:
 near-ties it flagged for a person instead of guessing, a split-art twin read as its other
 half, a second copy of a card already in the pack (same card id, so a rescan sees one
 card), and two packs that didn't look short because a false detection filled the tenth
@@ -177,6 +191,15 @@ not; letting the pack slot rule out a lookalike printing of another rarity (an
 Uncommon trainer can't be its full-art Ultra Rare in slot 6); and a fully automatic mode
 that decides the rest the way the reviewer did. That mode matches the person on 513 of
 520 cards; the 7 it gets wrong trace back to the 6 cards nothing detected.
+
+Auto-review's confidence cut-off was also checked one video held out at a time
+(`pokepipe review fit --heldout --testset`): each video scored by a cut fitted on the
+other four. A logistic refit made 0 silent errors and asked 85 questions instead of 87,
+but the livestream holds 3 of the 5 wrong pulls, and without it there are too few to
+fit; forced to fit on the 2 left, it let a wrong Custom Vest printing through on the
+livestream. Two questions don't justify that, so the hand-set cut stays, and a CI
+ratchet now fails any refit that would have let a wrong pull through on a video it
+never saw.
 
 *Five videos are still not a benchmark. Thresholds were calibrated on the first footage,
 and other cameras, rooms and lighting may need recalibrating (see
@@ -404,7 +427,8 @@ claims in this README can be re-run:
 | `pokepipe recover eval <slug>` | The missed-card agent: recall and precision against every missed card a person confirmed, plus its turns and cost. |
 | `pokepipe review replay --all` | The auto-reviewer against finished human reviews: what it would have confirmed, what it would have asked, and every **silent error**. `--per-pack` and `--slot-lead X` replay older or alternative rules for comparison. |
 | `pokepipe review replay --all --off` | Fully automatic review: the cards it would keep (pack, card, reverse holo) against the person's, listing every difference. |
-| `pokepipe review fit` | Fits a confidence cut-off on human labels and shows how many wrong pulls each threshold would let through. |
+| `pokepipe review fit` | Fits a confidence cut-off on human labels and shows how many wrong pulls each threshold would let through. `--heldout` fits on all videos but one and scores the one left out, for every video. |
+| `pokepipe review recall --all` | Detector recall and precision against the person's cards, each miss tagged with what the files record about it. `--frames-dir` sweeps detection thresholds on per-frame dumps, held out per video. |
 | `pokepipe narrate critique <slug> --all` | Runs the script checks over every script on disk, with no API calls. |
 
 The replay also runs in the test suite, and so in CI. `tests/fixtures/reviews/` holds
@@ -414,7 +438,9 @@ five finished reviews (JSON only, no footage: an Elite Trainer Box, a short clip
 for all five. A change that makes auto-review confirm a wrong card fails the build.
 `off_baseline.json` does the same for fully automatic review: the cards it may get
 wrong per video, today only those that trace back to cards nothing detected (3 in the
-booster box, 5 in the livestream, 0 elsewhere). Replayed on all five (54 pack groups,
+booster box, 5 in the livestream, 0 elsewhere). `heldout_baseline.json` holds the
+silent errors of each confidence setting fitted without the video it is replayed on
+(all zero). Replayed on all five (54 pack groups,
 518 pulls), auto-review confirms 431 pulls on its own with no silent errors and asks
 about 87. `SCRIPT_CRITIC=false` turns the critic off.
 
@@ -466,7 +492,10 @@ CI runs the CPU suite and lint on every push.
 ## What didn't work
 
 - **Recall did not carry over to new footage.** 97% on the video the thresholds were
-  tuned on, 89% on the newest. More labelled videos, not more tuning, is the fix.
+  tuned on, 89% on the newest. Most of the misses aren't a threshold problem: 14 of
+  34 are lookalike printings and 6 are second copies merged as re-shows. The likely
+  fixes are a vote by card name and a re-show rule, each to be checked one video held
+  out at a time.
 - **OCR as the main identifier.** Reading the set code and number from the card's corner
   got 97 of 120 right and ran 5× slower than CLIP, so it is kept as a future tie-breaker.
 - **Zero-shot CLIP for sound-like events.** Prompts such as "tearing a booster pack"

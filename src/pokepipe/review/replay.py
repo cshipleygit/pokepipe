@@ -48,8 +48,11 @@ def _diff(auto: ReviewedPull, human: ReviewedPull | None, name: str, namer) -> s
     if human.status == Status.REJECTED:
         return f"{name} (pack {auto.pack}): auto confirmed, person rejected"
     if human.card_id != auto.card_id:
-        return (f"{name} (pack {auto.pack}): auto kept {name}, person chose "
-                f"{namer(human.card_id)}")
+        theirs = namer(human.card_id)
+        if theirs == name:  # another printing of the same card: name them by id
+            return (f"{name} (pack {auto.pack}): auto kept {auto.card_id}, person chose "
+                    f"{human.card_id}")
+        return f"{name} (pack {auto.pack}): auto kept {name}, person chose {theirs}"
     if human.reverse_holo != auto.reverse_holo:
         return (f"{name} (pack {auto.pack}): auto reverse holo={auto.reverse_holo}, "
                 f"person {human.reverse_holo}")

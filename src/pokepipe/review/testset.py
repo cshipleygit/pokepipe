@@ -10,6 +10,9 @@ the current policy scores, and is a ratchet: lower it as the auto-reviewer impro
 and a change that lets a new mistake through fails the tests. `off_baseline.json` does
 the same for `REVIEW_MODE=off`: the cards it would keep that differ from the person's
 (kept wrongly + missed), so its decide-the-rest rules can't quietly get worse.
+`heldout_baseline.json` holds, per confidence setting and video, the silent errors of
+the leave-one-video-out check (`review fit --heldout`): a refit that would have let a
+wrong pull through on footage it never saw fails the tests too.
 """
 
 from __future__ import annotations
@@ -22,11 +25,13 @@ from pokepipe.cards.cache import SetCache
 from pokepipe.detection.models import PullsFile
 from pokepipe.recover.models import FILENAME as RECOVERED
 from pokepipe.review.auto import AutoPolicy
+from pokepipe.review.heldout import evaluate
 from pokepipe.review.replay import replay, replay_off
 from pokepipe.review.store import ReviewStore
 
 BASELINE = "baseline.json"
 OFF_BASELINE = "off_baseline.json"
+HELDOUT_BASELINE = "heldout_baseline.json"
 
 
 def export(store: ReviewStore, slug: str, dest: Path, policy: AutoPolicy) -> int:
@@ -54,6 +59,19 @@ def export(store: ReviewStore, slug: str, dest: Path, policy: AutoPolicy) -> int
     return len(result.silent_errors)
 
 
+def record_heldout(dest: Path, policy: AutoPolicy) -> dict[str, dict[str, int]]:
+    """Re-run the leave-one-video-out check over the whole test set and freeze its silent
+    errors. Every fold changes when a video is added, so this runs after an export, over
+    all of them, rather than per video."""
+    result = evaluate(fixture_store(dest), policy)
+    out: dict[str, dict[str, int]] = {}
+    for r in result.rows:
+        out.setdefault(r.candidate, {})[r.slug] = r.silent_errors or 0
+    path = dest / "reviews" / HELDOUT_BASELINE
+    path.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return out
+
+
 def _record(path: Path, slug: str, value: int) -> None:
     baseline = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     baseline[slug] = value
@@ -64,6 +82,6 @@ def fixture_store(root: Path) -> ReviewStore:
     return ReviewStore(root / "reviews", root / "sets")
 
 
-def load_baseline(root: Path, name: str = BASELINE) -> dict[str, int]:
+def load_baseline(root: Path, name: str = BASELINE) -> dict:
     path = root / "reviews" / name
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
