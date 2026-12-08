@@ -531,7 +531,7 @@ Design notes for each stage, with calibration data, are in [CLAUDE.md](CLAUDE.md
 ## Testing
 
 ```bash
-pytest            # ~280 tests: no network, no GPU (a few render tiny clips with ffmpeg)
+pytest            # ~500 tests: no network, no GPU (a few render tiny clips with ffmpeg)
 pytest -m gpu     # real CLIP model on CUDA
 ruff check src tests
 ```
@@ -574,35 +574,36 @@ CI runs the CPU suite and lint on every push.
 
 ## Roadmap
 
-**Shipped recently:** auto-review that asks about single cards, settles the cards around
-the agent's unsure finds and uses the pack slot to rule out lookalike printings (190 →
-431 of 518 confirmed on its own, still zero silent errors); a fully automatic review
-mode scored against the person (513 / 520); the recovery agent and its eval, the
-writer ⇄ critic loop, the LangGraph engine with checkpointed review, the phone control
-room, and TikTok drafts.
+**Shipped recently:** profit/loss per video and per series, in the CLI and the control
+room only (a test keeps costs out of every video); a price-finder agent that proposes
+price-sheet rows, checks them in code and writes nothing until a person approves; a
+read-only MCP server so a chat client can ask about the collection and the pipeline; a
+leave-one-video-out check of the confidence cut-off and a recall breakdown of every
+missed card; and corner OCR of the set code and collector number, built but off by
+default until it is measured on real footage. Before that: auto-review that asks about
+single cards and uses the pack slot (190 → 431 of 518 confirmed on its own, zero silent
+errors), a fully automatic review mode (513 / 520), the recovery agent, the writer ⇄
+critic loop, the LangGraph engine, the phone control room and TikTok drafts.
 
 **Next, in order:**
 
-1. **Close the generalisation gap.** Detector recall fell from 97% on the footage it was
-   tuned on to 89% on the newest. Refit the confidence cut-off on the five labelled
-   videos (all now frozen in the test fixtures) and keep a held-out video for every
-   change.
-2. **Prove auto-review on new footage.** Its rules were worked out on the five reviewed
-   videos, so the next one is reviewed blind (`shadow`) as a held-out test before the
-   default moves to `exceptions` or `off`. What it still asks about is mostly
-   same-rarity twins (split-art cards), which the slot can't separate: corner-OCR of
-   the collector number is the tie-breaker for those.
-3. **Teach the agent the cases it missed.** Its 6 misses are now the only cards the
-   fully automatic review gets wrong. Telling a reverse-holo copy from a repeat showing
-   (one of the three booster-box misses was exactly that), and a corner-OCR tool for
-   near-identical art.
-4. **Set auto-detection** from the card's corner text, so a video no longer needs `--set`
-   and one video can mix sets.
-5. **Profit/loss:** record what each product cost and report value pulled minus cost per
-   video and across a series (`values.json` is the input).
-6. **More agents on the same graph:** a price finder that proposes rows for the price
-   sheet and waits for approval, and an MCP server exposing collection status to chat
-   clients.
+1. **Measure corner OCR on the five reviewed videos** (`pokepipe ocr read` / `ocr eval` /
+   `ocr sets`): accuracy and time per card, and how many of auto-review's remaining
+   questions the tie-breaker settles. Turn on `OCR_TIEBREAK` / `OCR_RECOVER` only if it
+   holds up with zero silent errors.
+2. **Re-run detection with per-frame data and sweep it held out** (`review recall
+   --frames-dir`). The held-out check showed a cut-off refit gains 2 questions of 87, so
+   the default stays; 27 of the 34 missed cards are same-art printings, second copies
+   merged as repeats, split-art twins or packs that looked full, which no threshold
+   fixes. Next: vote by card
+   name, a second-copy rule for short packs, and OCR for the twins.
+3. **Prove auto-review on new footage.** Review the next video blind (`shadow`) as a
+   held-out test before the default moves to `exceptions` or `off`.
+4. **Teach the agent the cases it missed:** a reverse-holo copy vs a repeat showing.
+5. **Set auto-detection** from the corner-text vote, replacing `--set` once measured.
+6. **Run the price finder and the MCP server for real:** the price finder against the
+   live API and Claude, the MCP server in Claude Desktop. Tune the price checks on real
+   proposals.
 7. **TikTok analytics in the control room**, and creator profiles (style guide, voice,
    intro and collection per creator).
 
