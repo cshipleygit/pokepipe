@@ -127,8 +127,10 @@ def find(
     from pokepipe.pricefind.targets import set_targets, video_targets
 
     s = get_settings()
-    if bool(slug) == bool(set_id):
+    if slug and set_id:
         _fail("give a video slug or --set, not both")
+    if not slug and not set_id:
+        _fail("give a video slug or --set")
     report = None
     if slug:
         try:

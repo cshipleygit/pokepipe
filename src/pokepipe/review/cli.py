@@ -333,6 +333,9 @@ def recall(
         raise typer.BadParameter("give a video slug or --all")
     if pulls is not None and all_:
         raise typer.BadParameter("--pulls scores one video")
+    if not all_ and not store.load(slug).completed:
+        console.print(f"[red]{slug}: the review isn't finished, so there's no ground truth[/]")
+        raise typer.Exit(1)
     slugs = [sl for sl in (store.slugs() if all_ else [slug]) if store.load(sl).completed]
     table = Table("video", "cards", "detected", "recall", "detections", "right printing",
                   "extra", "precision")

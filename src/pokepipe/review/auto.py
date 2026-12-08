@@ -233,7 +233,10 @@ def _corner_settles(members: list[ReviewedPull], doubtful: dict[int, str], det: 
         pull = det.pulls[p.detected_index]
         if not trust(pull, no_lead)[0]:
             continue
-        verdict = corner.settle(p.detected_index, pull)
+        try:
+            verdict = corner.settle(p.detected_index, pull)
+        except Exception:  # noqa: BLE001 — a failed read (decode, OCR) leaves it to a person
+            verdict = None
         if verdict is None:
             continue
         p.card_id = verdict.card_id

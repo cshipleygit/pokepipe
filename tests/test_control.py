@@ -350,3 +350,17 @@ def test_cost_entry_is_validated_and_guarded(cfg):
     assert phone.post("/api/videos/nope/purchases", json=body, headers=H).status_code == 404
     assert phone.post("/api/videos/..%2Fx/purchases", json=body, headers=H).status_code == 404
     assert not list((cfg.jobs.root / "etb").glob("*purchase*"))  # kept out of the video folder
+
+
+def test_an_unreadable_purchases_file_does_not_break_the_status_page(cfg):
+    _valued(cfg, "etb", 80.0)
+    _valued(cfg, "packs", 12.0)
+    bad = cfg.ledger.purchases.path("etb")
+    bad.parent.mkdir(parents=True, exist_ok=True)
+    bad.write_text("{not json", encoding="utf-8")  # a hand edit gone wrong
+    pc = TestClient(create_app(cfg), client=("127.0.0.1", 5000))
+
+    res = pc.get("/api/status")
+    assert res.status_code == 200
+    videos = {v["slug"]: v["pnl"] for v in res.json()["videos"]}
+    assert videos["etb"] is None and videos["packs"]["problems"][-1] == "no cost recorded"

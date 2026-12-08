@@ -30,6 +30,8 @@ def test_a_clean_modern_corner():
     ("0I2/I65", "12", "165"),          # I read for 1
     ("0S8/165", "58", "165"),          # S read for 5
     ("1B5/165", "185", "165"),         # B read for 8
+    ("0Z5/165", "25", "165"),          # Z read for 2
+    ("02g/165", "29", "165"),          # g read for 9
     ("001|165", "1", "165"),           # slash read as a bar
     ("001\\165", "1", "165"),          # ... or a backslash
     ("001l165", "1", "165"),           # ... or an l between real digits

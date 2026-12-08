@@ -67,8 +67,13 @@ class PriceStore:
     def runs(self) -> list[PriceRun]:
         if not self.runs_dir.exists():
             return []
-        return sorted((PriceRun.model_validate_json(p.read_text(encoding="utf-8"))
-                       for p in self.runs_dir.glob("*.json")), key=lambda r: r.created_at)
+        out = []
+        for p in self.runs_dir.glob("*.json"):
+            try:
+                out.append(PriceRun.model_validate_json(p.read_text(encoding="utf-8")))
+            except (OSError, ValueError):  # one unreadable file mustn't hide the rest
+                continue
+        return sorted(out, key=lambda r: r.created_at)
 
     def log(self, *events: AuditEvent) -> None:
         """Append-only: past lines are never rewritten."""

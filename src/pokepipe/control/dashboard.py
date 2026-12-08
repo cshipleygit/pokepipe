@@ -158,6 +158,15 @@ def pnl_view(ledger: Ledger, set_names: dict[str, str]) -> dict:
     }
 
 
+def _video_pnl(ledger: Ledger, slug: str) -> dict | None:
+    """One video's P/L, or None if its files can't be read (a hand-edited purchases
+    file with a typo): one odd file must not take the whole status page down."""
+    try:
+        return ledger.video(slug).model_dump(mode="json")
+    except (OSError, ValueError):  # pydantic's ValidationError is a ValueError
+        return None
+
+
 def build(jobs: JobStore, inbox: Path, sets_root: Path, live: LiveStatus | None,
           ledger: Ledger | None = None) -> dict:
     names = set_names(sets_root)
@@ -165,7 +174,7 @@ def build(jobs: JobStore, inbox: Path, sets_root: Path, live: LiveStatus | None,
     for job in reversed(jobs.all()):  # newest first
         view = job_view(job, jobs.root / job.slug, names)
         if ledger is not None:
-            view["pnl"] = ledger.video(job.slug).model_dump(mode="json")
+            view["pnl"] = _video_pnl(ledger, job.slug)
         videos.append(view)
     out = {
         "watcher": live.view() if live else {"running": False},

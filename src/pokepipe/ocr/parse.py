@@ -32,7 +32,7 @@ PROMO_PREFIXES = ("SWSH", "SM", "XY", "BW")
 
 # Characters OCR confuses with digits (inside a number) and with letters (inside a code).
 _DIGITISH = "0-9OoQDIliSsBZzgq"
-_TO_DIGIT = str.maketrans("OoQDIliSsBZzgq", "00001115588229")
+_TO_DIGIT = str.maketrans("OoQDIliSsBZzgq", "00001115582299")
 _TO_LETTER = str.maketrans("0158264", "OISBZGA")
 
 _P = "|".join(PREFIXES)

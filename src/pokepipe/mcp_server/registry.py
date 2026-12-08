@@ -5,12 +5,10 @@ and server.py all enumerate the same `ToolSpec`s, so a tool cannot reach the cha
 client without also being covered by the test that checks it writes nothing.
 
 Adding a tool is two steps: a method on `PipelineReader` that only reads files and
-returns a Pydantic model, and one `ToolSpec` below. For example, the profit/loss tool
-(once `collection pnl` lands) would be a `PipelineReader.pnl(slug | None)` that reads
-values.json and the cost file, plus
+returns a Pydantic model, and one `ToolSpec` below.
 
-    ToolSpec("pnl", "Profit / loss", "What each video's cards are worth against what "
-             "the product cost ...", reader.pnl),
+Profit/loss is deliberately *not* a tool: what the creator paid stays in the CLI and
+the control room (collection/pnl.py, tests/test_pnl_guard.py).
 """
 
 from __future__ import annotations
