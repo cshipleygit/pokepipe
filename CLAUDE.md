@@ -646,9 +646,8 @@ replay is the whole auto-reviewer. Summed over the five held-out videos:
   error: the pack-layout rules hold it. The confidence cut is not the lever for
   auto-review any more; pack rules and the agent are.
 - **Ratchet:** `reviews/heldout_baseline.json` freezes the held-out silent errors per
-  setting and video (all 0); `test_confidence_refits_make_no_silent_errors_on_the_
-  video_they_never_saw` fails if a change to `fit()` or `MIN_WRONG` would have let a
-  wrong pull through on footage it never saw. `review export-testset` re-records it
+  setting and video (all 0). A test in `test_review_testset.py` fails if a change to
+  `fit()` or `MIN_WRONG` would have let a wrong pull through on footage it never saw. `review export-testset` re-records it
   over the whole test set (every fold changes when a video is added).
 
 **2. Detector recall, from the reviews** (`review recall --all --testset --what-if`).
