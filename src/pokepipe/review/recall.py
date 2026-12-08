@@ -102,12 +102,12 @@ def _spans(pull: Pull) -> list[tuple[float, float]]:
 
 
 def _overlap(pull: Pull, lo: float, hi: float, slack: float = SLACK) -> float:
-    """How long the pull (or one of its showings) overlaps [lo, hi], with slack; -1 if
-    it doesn't. A zero-length overlap within the slack still counts."""
+    """How long the pull (or one of its showings) overlaps [lo, hi]: 0 if it only comes
+    within `slack` of it, -1 if not even that."""
     best = -1.0
     for s, e in _spans(pull):
         if s <= hi + slack and e >= lo - slack:
-            best = max(best, min(e, hi) - max(s, lo))
+            best = max(best, min(e, hi) - max(s, lo), 0.0)
     return best
 
 

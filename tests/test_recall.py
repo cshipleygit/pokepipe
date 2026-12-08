@@ -139,6 +139,13 @@ def test_a_hand_added_card_is_looked_for_across_its_pack():
     assert rc.score(truth, rerun).recall == 1.0
 
 
+def test_a_rerun_a_little_off_in_time_still_lines_up():
+    det = _det([_pull("a", 10, 12)])
+    truth = rc.truth_cards(det, _review(_kept(0, "a", 0)))
+    assert rc.score(truth, [_pull("a", 12.5, 14)]).found  # within the 1 s slack
+    assert rc.score(truth, [_pull("a", 13.5, 15)]).missed
+
+
 # --- re-segmenting dumped frames (synthetic) --------------------------------------------
 
 
