@@ -114,3 +114,11 @@ def test_runs_with_the_spaces_lost(text, code, regulation, number):
 def test_a_four_letter_expected_code_is_not_split():
     assert parse_text("SWSHEN 001/202", known_codes=["SWSH"]).set_code == "SWSH"
     assert parse_text("GSVPEN 001").set_code == "SVP"
+
+
+def test_a_stray_letter_snaps_to_an_expected_code():
+    # RapidOCR read a rendered "G MEW EN 025/165" as "MEWE EN025/165"
+    assert parse_text("MEWE EN025/165", known_codes=["MEW"]).set_code == "MEW"
+    assert parse_text("MEWE EN025/165").set_code == "MEWE"  # nothing expected: as read
+    # two expected codes that both fit: keep the read rather than pick one
+    assert parse_text("MEWE EN", known_codes=["MEW", "EWE"]).set_code == "MEWE"

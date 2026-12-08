@@ -128,13 +128,16 @@ _LANG_ALT = "|".join(sorted(LANGUAGES))
 # Capitals run into a language and then digits or the end: "GMEWEN025/165", "MEWEN".
 _JOINED = re.compile(rf"(?<![A-Za-z0-9])(?P<run>[A-Z0-9]{{2,5}}?)(?P<lang>{_LANG_ALT})"
                      rf"(?=[{_DIGITISH}/ ]|$)")
+_LANG_DIGITS = re.compile(rf"(?<![A-Za-z0-9])({_LANG_ALT})(?=[0-9])")
 
 
 def _split_joined(s: str, known: frozenset[str]) -> str:
     """Put back the spaces OCR drops between regulation mark, code, language and number
-    ("GMEWEN025/165" → "G MEW EN 025/165"). Four capitals before the language are read
-    as a regulation mark + a three-letter code (most modern codes have three letters)
-    unless the four-letter run is itself an expected code."""
+    ("GMEWEN025/165" → "G MEW EN 025/165", "MEW EN025/165" → "MEW EN 025/165").
+
+    Four capitals before the language are read as a regulation mark + a three-letter
+    code (most modern codes have three letters) unless the four-letter run is itself an
+    expected code."""
 
     def split(m: re.Match) -> str:
         run, lang = m.group("run"), m.group("lang")
@@ -142,14 +145,24 @@ def _split_joined(s: str, known: frozenset[str]) -> str:
             run = f"{run[0]} {run[1:]}"
         return f"{run} {lang} "
 
-    return re.sub(r"\s+", " ", _JOINED.sub(split, s)).strip()
+    s = _JOINED.sub(split, s)
+    s = _LANG_DIGITS.sub(r"\1 ", s)  # "EN025/165": the language glued to the number
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _snap(code: str, known: frozenset[str]) -> str:
+    """An expected code inside a read with one stray letter ("MEWE", "GMEW" → "MEW")."""
+    if code in known:
+        return code
+    near = [k for k in known if len(code) - len(k) == 1 and k in code]
+    return near[0] if len(near) == 1 else code
 
 
 def _code(tokens: list[str], known: frozenset[str]) -> tuple[str, str | None, int, int] | None:
     """(set code, language, index of the code's token, index of the token after it)."""
     for i, tok in enumerate(tokens):
         if tok in LANGUAGES and i > 0 and (code := _as_code(tokens[i - 1])):
-            return code, tok, i - 1, i + 1
+            return _snap(code, known), tok, i - 1, i + 1
     for i, tok in enumerate(tokens):
         if known and (code := _as_code(tok)) in known:
             return code, None, i, i + 1

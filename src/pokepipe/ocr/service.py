@@ -86,6 +86,25 @@ def video_reader(video: Path, engine: OcrEngine | None = None,
     return VideoCornerReader(video, reader, decode, locator)
 
 
+def self_test(engine: OcrEngine, text: str = "G MEW EN 025/165",
+              height: int = 28) -> tuple[str, float]:
+    """OCR a rendered corner line: (what the engine read, seconds). Checks an install
+    without footage; it says nothing about accuracy on real cards."""
+    import time
+
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFont
+
+    from pokepipe.ocr.engine import text_lines
+
+    font = ImageFont.load_default(size=height)
+    image = Image.new("RGB", (int(font.getlength(text)) + 40, height * 3), "white")
+    ImageDraw.Draw(image).text((20, height), text, fill="black", font=font)
+    t0 = time.perf_counter()
+    lines = text_lines(engine.read(np.asarray(image)))
+    return " | ".join(t for t, _ in lines), time.perf_counter() - t0
+
+
 def live_tiebreaker(video_dir: Path, sets_root: Path, engine: OcrEngine | None = None,
                     policy: TieBreakPolicy | None = None) -> OcrTieBreaker:
     """The tie-breaker the pipeline uses when `OCR_TIEBREAK` is on: it reads a pull's

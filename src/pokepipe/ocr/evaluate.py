@@ -24,7 +24,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from pokepipe.cards.cache import SetCache
-from pokepipe.ocr.match import SetInfo
+from pokepipe.ocr.match import SetInfo, resolve
 from pokepipe.ocr.models import CornerReadsFile, _now
 from pokepipe.ocr.tiebreak import OcrTieBreaker, TieBreakPolicy
 from pokepipe.ocr.vote import VotePolicy, settled_code
@@ -102,6 +102,16 @@ class OcrEvalReport(BaseModel):
         return Counter(o.status for o in self.outcomes if o.outcome == "unread")
 
 
+def reresolve(reads: CornerReadsFile, info: SetInfo, policy: VotePolicy) -> CornerReadsFile:
+    """The same votes mapped to cards under another vote policy: tuning `min_support` /
+    `min_share` needs no new OCR, because each vote keeps its support and share."""
+    out = reads.model_copy(deep=True)
+    for r in out.reads:
+        res = resolve(r.vote, info, policy)
+        r.status, r.card_id, r.why = res.status, res.card_id, res.why
+    return out
+
+
 def score_reads(reads: CornerReadsFile, review: ReviewState) -> list[PullOutcome]:
     human = {p.detected_index: p for p in review.pulls if p.detected_index is not None}
     out = []
@@ -158,6 +168,9 @@ def evaluate(store: ReviewStore, slug: str, reads: CornerReadsFile, policy: Auto
     cache = SetCache(store.sets_root, reads.set_id)
     code = cache.load_set().ptcgo_code
     vote_policy = vote_policy or VotePolicy()
+    info = SetInfo.from_set(cache.load_set(), cache.load_cards())
+    reads = reresolve(reads, info, vote_policy)
+    tie_policy = tie_policy or TieBreakPolicy(vote=vote_policy)
     outcomes = score_reads(reads, review)
     report = OcrEvalReport(
         video_slug=slug, set_id=reads.set_id, set_code=code, engine=reads.engine,
