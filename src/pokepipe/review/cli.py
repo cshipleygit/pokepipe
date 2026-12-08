@@ -80,7 +80,16 @@ def auto_cmd(
 
     s = get_settings()
     mode = mode or s.review_mode
-    res = auto.run(_store(), slug, mode, s.auto_policy())
+    corner = None
+    if s.ocr_tiebreak:  # opt-in corner OCR tie-breaker (pokepipe.ocr)
+        from pokepipe.ocr.engine import INSTALL_HINT, ocr_available
+        from pokepipe.ocr.service import live_tiebreaker
+
+        if not ocr_available():
+            console.print(f"[red]OCR_TIEBREAK is on, but {INSTALL_HINT}[/]")
+            raise typer.Exit(1)
+        corner = live_tiebreaker(s.videos_dir / slug, s.sets_dir)
+    res = auto.run(_store(), slug, mode, s.auto_policy(), corner)
     if res is None:
         console.print("Nothing done: mode is 'always', or a review already exists")
         return

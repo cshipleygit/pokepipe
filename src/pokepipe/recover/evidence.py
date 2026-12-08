@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Any, Protocol
 
 from pokepipe.cards.models import Card
 from pokepipe.cards.service import is_decoy
@@ -24,6 +24,7 @@ from pokepipe.detection.layout import PackLayout, apply_layout, placements
 from pokepipe.detection.matcher import FrameResult
 from pokepipe.detection.models import Pack, Pull, PullsFile
 from pokepipe.detection.segment import SegmentParams, segment
+from pokepipe.ocr.match import SetInfo, resolve
 
 # Looser than detection's defaults (0.68 / 0.03 / 0.72 / 3 frames): a near-tie never
 # leads by 0.03, so we keep every frame and let the agent weigh the tie.
@@ -31,12 +32,20 @@ NEAR_MISS = SegmentParams(
     frame_min_score=0.62, frame_min_margin=0.0, max_gap=0.75, min_frames=2, min_peak=0.66
 )
 MAX_SCAN_SECONDS = 90.0
+MAX_CORNER_SECONDS = 4.0  # one card's worth of footage: OCR at full resolution is slow
 
 
 class Scanner(Protocol):
     """Re-matches a stretch of the video (GPU). Faked in tests."""
 
     def frames(self, start: float, end: float, fps: float) -> list[FrameResult]: ...
+
+
+class CornerWindow(Protocol):
+    """Reads the corner text of the card in a stretch of footage (`ocr.video.
+    VideoCornerReader` with a locator). Opt-in; faked in tests."""
+
+    def read_window(self, start: float, end: float, box: Any = None) -> Any: ...
 
 
 # --- pure helpers ----------------------------------------------------------------------
@@ -119,6 +128,10 @@ class Evidence:
     layout: PackLayout | None
     scanner: Scanner | None = None
     scans_left: int = 8
+    # Opt-in corner OCR (`read_corner`): the reader, and the set its reads map into.
+    corner: CornerWindow | None = None
+    corner_set: SetInfo | None = None
+    corner_reads_left: int = 6
 
     # helpers
 
@@ -270,6 +283,36 @@ class Evidence:
                        "already_in_pack_at": [round(p.start, 1) for p in trial
                                               if p.card_id == n.card_id]}
                       for n in new],
+        }
+
+    def read_corner(self, pack: int, start: float, end: float) -> dict:
+        """Read the collector number printed in the card's corner over [start, end].
+
+        For near-identical art (an Uncommon and its Illustration Rare, split-art twins)
+        CLIP can't choose, but the printed numbers differ. Only the number, total and
+        set code leave the machine, never frames.
+        """
+        if self.corner is None or self.corner_set is None:
+            raise ToolError("corner OCR is not available in this run")
+        if self.corner_reads_left <= 0:
+            raise ToolError("corner read limit reached; decide with the evidence you have")
+        self._pack(pack)
+        if end <= start:
+            raise ToolError("end must be after start")
+        end = min(end, start + MAX_CORNER_SECONDS)
+        self.corner_reads_left -= 1
+        v = self.corner.read_window(max(0.0, start), end).vote
+        res = resolve(v, self.corner_set)
+
+        def field_(f) -> dict:
+            return {"value": f.value, "frames_agreeing": f.support, "share": f.share}
+
+        return {
+            "window": [round(start, 2), round(end, 2)], "frames_read": v.frames,
+            "number": field_(v.number), "printed_total": field_(v.printed_total),
+            "set_code": field_(v.set_code), "status": res.status, "note": res.why,
+            "card": self._describe(res.card_id) if res.card_id else None,
+            "corner_reads_left": self.corner_reads_left,
         }
 
     def find_cards(self, query: str) -> dict:

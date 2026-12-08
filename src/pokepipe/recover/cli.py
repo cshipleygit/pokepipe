@@ -19,6 +19,8 @@ def run(
     slug: str,
     force: bool = typer.Option(False, help="Run again even if recovered.json exists"),
     force_budget: bool = typer.Option(False, help="Allow this video to exceed the budget"),
+    ocr: bool = typer.Option(None, "--ocr/--no-ocr",
+                             help="give the agent read_corner (corner OCR; default OCR_RECOVER)"),
 ):
     """Look for cards detection missed in short packs → recovered.json."""
     from pokepipe.cards import service as cards
@@ -39,12 +41,22 @@ def run(
     emb = OpenClipEmbedder(s.clip_model, s.clip_pretrained, fit=s.clip_fit)
     scanner = VideoScanner(Path(det.video), emb,
                            cards.load_index(s.sets_dir, det.set_id, emb.model_tag))
+    corner = None
+    if s.ocr_recover if ocr is None else ocr:
+        from pokepipe.ocr.engine import INSTALL_HINT, ocr_available
+        from pokepipe.ocr.service import recovery_corner
+
+        if not ocr_available():
+            console.print(f"[red]{INSTALL_HINT}[/]")
+            raise typer.Exit(1)
+        corner = recovery_corner(Path(det.video), scanner.matcher, s.sets_dir, det.set_id)
     out = recover(
         root, s.sets_dir, anthropic_client(s.anthropic_api_key, s.anthropic_workspace_id),
         scanner,
         AgentSettings(model=s.recover_model, effort=s.recover_effort,
                       max_turns=s.recover_max_turns),
         Budget(usd=s.budget_usd_per_video, force=force_budget),
+        corner=corner,
     )
     table = Table("pack", "card", "time", "rev", "conf", "evidence")
     for x in out.suggestions:

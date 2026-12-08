@@ -36,6 +36,11 @@ class CardSet(BaseModel):
     printed_total: int = Field(0, alias="printedTotal")
     total: int = 0
     release_date: str = Field("", alias="releaseDate")
+    # The code printed in each card's bottom-left corner ("MEW" for 151), which corner
+    # OCR reads (pokepipe.ocr). pokemontcg.io calls it ptcgoCode and leaves it out for
+    # some sets; caches written before this field existed have None until
+    # `cards fetch <set> --refresh`.
+    ptcgo_code: str | None = Field(None, alias="ptcgoCode")
     logo_url: str | None = None
     symbol_url: str | None = None
 

@@ -222,6 +222,52 @@ uses instead:
    art reprinted in another set or a promo. Only OCR the sharpest few frames of those
    reveals, on GPU, to keep the cost down.
 
+**Built 2026-12-08 as an opt-in building block (`src/pokepipe/ocr/`), not yet measured
+on real footage.** Everything is off by default; the auto-review baselines are unchanged.
+Install with `pip install -e .[ocr]` (`rapidocr_onnxruntime`, models inside the wheel).
+- **Read path** (`reader.py`, `video.py`): decode a short window (±0.6 s at 8 fps) around
+  the pull's best frame at *native* resolution (detection's 960 px leaves the text
+  ~10 px tall), crop a generous bottom-left region of detection's card box (`image.py`,
+  `CornerRegion`, default x −0.08…0.62, y 0.80…1.08 of the card: a guess to tune), keep
+  only the crops, rank them by variance of the Laplacian, OCR the sharpest 6.
+  `--locate` boxes each frame with detection's CLIP matcher instead of the peak box.
+- **Parse** (`parse.py`, pure): forgiving about OCR shape (O/Q/D→0, I/l→1, S→5, B→8, Z→2
+  in numbers; 0→O, 1→I, 5→S, 8→B in codes; `|`, `\`, `l`/`I` between digits, full-width
+  `／` as the slash; spaces lost: `GMEWEN025/165`, `EN025/165`; a stray letter in an
+  expected code `MEWE`→`MEW`), strict about content (a number needs a real digit; a code
+  needs capitals and a language beside it unless it's an expected code). Formats:
+  `001/165`, `207/165`, `TG12/TG30`, `GG01/GG70`, `SV001/SV122`, `SWSH123`, code +
+  digits with no total. The space and stray-letter rules came from RapidOCR's output on
+  rendered corners in tests, not from real cards.
+- **Vote** (`vote.py`): number, total, code and language voted separately, weighted by
+  the engine's score; a field counts only with ≥ 2 frames and ≥ 0.6 of the weight
+  (`VotePolicy`, guesses; `ocr eval --min-support/--min-share` re-tunes from saved votes).
+- **Map** (`match.py`): within a set the number names one card; a read set code or
+  printed total that disagrees with the set is a `conflict` (reprint, promo or misread),
+  never forced onto the same number here. Set codes come from `CardSet.ptcgo_code`
+  (pokemontcg.io's `ptcgoCode`, new field): caches written before it have none until
+  `cards fetch <set> --refresh` (or add `"ptcgo_code": "XXX"` to `set.json` by hand);
+  without it only the printed total cross-checks, and `ocr sets` shows the code read.
+- **Tie-breaker** (`tiebreak.py`, hook in `review/auto.py`, `OCR_TIEBREAK=true`): asked
+  only about a card that clears the confidence bar but not `min_lead`, in a pack with
+  no other problem and not hedged on unsure agent cards. It confirms detection's card
+  if the number names it, or switches to a near-tie rival (within 0.05) of the *same
+  rarity*, so reverse holos stay valid; anything else stays with a person. The live
+  hook reads only the pulls it is asked about. `replay(..., corner=)` scores it.
+- **Recovery tool** (`OCR_RECOVER=true` or `recover run --ocr`): `read_corner(pack,
+  start, end)` (≤ 4 s, 6 reads per video), locating the card per frame with the
+  scanner's CLIP matcher. Without it the agent's tools and prompt are byte-identical.
+- **Set vote** (`ocr sets <slug>`): reads support a set by code (strong) or number +
+  printed total (weaker), overall and per pack. It reports beside `--set`; it can't
+  replace `--set` yet, because the reads use detection's boxes, which need a set index.
+- **Measuring on the PC** (no numbers exist yet): `ocr check` (install, rendered line
+  only), then per reviewed video `ocr read <slug>` (slow: writes `corner_reads.json`
+  after every pull) and `ocr eval <slug>` (free: correct / misread / unread vs your
+  review, CLIP beside it, time per card, auto-review questions without → with the
+  tie-breaker, and what the corner says about every remaining question →
+  `ocr_eval.json`). Tune with `ocr read --only 3,17 --force` and its options. GPU OCR
+  (`--cuda`) needs `onnxruntime-gpu` in place of `onnxruntime`; untested.
+
 ### Stage 3 design
 
 - `pokepipe review serve` runs FastAPI and uvicorn on **127.0.0.1 only**. The API can
@@ -864,6 +910,11 @@ pokepipe review fit --heldout [--testset] # leave-one-video-out: is a refit safe
 pokepipe review recall --all [--what-if]  # detector recall vs finished reviews, each miss explained
 pokepipe review recall --all --frames-dir data/reruns   # held-out threshold sweep on dumped frames
 pokepipe review export-testset --all      # freeze finished reviews into tests/fixtures
+pip install -e .[ocr]                     # corner OCR extra (opt-in, CPU by default)
+pokepipe ocr check                        # OCR engine loads + reads a rendered line
+pokepipe ocr read <slug>                  # corner OCR of every pull → corner_reads.json
+pokepipe ocr eval <slug>                  # vs your review + auto-review replay → ocr_eval.json
+pokepipe ocr sets <slug>                  # which set(s) the corner reads point to
 pokepipe watch redo <slug>                # after fixing a finished review: redo changed posts
 pokepipe narrate captions <slug>          # (re)write posts/<n>/caption.txt for TikTok
 pokepipe tiktok login                     # once: sign in (token in data/tiktok/, gitignored)

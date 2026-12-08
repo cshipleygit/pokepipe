@@ -16,10 +16,14 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 from pokepipe.review.auto import AutoPolicy, auto_review
 from pokepipe.review.models import ReviewedPull, ReviewState, Status
 from pokepipe.review.store import ReviewStore
+
+if TYPE_CHECKING:
+    from pokepipe.ocr.tiebreak import OcrTieBreaker
 
 
 @dataclass
@@ -87,13 +91,14 @@ class OffResult:
         return self.cards - len(self.missing)
 
 
-def replay_off(store: ReviewStore, slug: str, policy: AutoPolicy) -> OffResult:
+def replay_off(store: ReviewStore, slug: str, policy: AutoPolicy,
+               corner: OcrTieBreaker | None = None) -> OffResult:
     """What a fully automatic review (`REVIEW_MODE=off`) would have kept, vs the person."""
     human = _ground_truth(store, slug)
     det = store.detection(slug)
     cards = store.cards(det.set_id)
     fresh = store.initial_state(slug)
-    auto_review(det, fresh, cards, policy, mode="off")
+    auto_review(det, fresh, cards, policy, mode="off", corner=corner)
 
     def kept(state: ReviewState) -> Counter:
         return Counter((p.pack, p.card_id, p.reverse_holo) for p in state.pulls
@@ -112,12 +117,15 @@ def replay_off(store: ReviewStore, slug: str, policy: AutoPolicy) -> OffResult:
     return res
 
 
-def replay(store: ReviewStore, slug: str, policy: AutoPolicy) -> ReplayResult:
+def replay(store: ReviewStore, slug: str, policy: AutoPolicy,
+           corner: OcrTieBreaker | None = None) -> ReplayResult:
+    """`corner`: also let the (opt-in) corner OCR tie-breaker decide, e.g. from saved
+    reads (`pokepipe ocr eval`)."""
     human = _ground_truth(store, slug)
     det = store.detection(slug)
     cards = store.cards(det.set_id)
     fresh: ReviewState = store.initial_state(slug)
-    out = auto_review(det, fresh, cards, policy, mode="exceptions")
+    out = auto_review(det, fresh, cards, policy, mode="exceptions", corner=corner)
     res = ReplayResult(slug, exceptions=out.exceptions)
 
     by_detected = {p.detected_index: p for p in human.pulls if p.detected_index is not None}
