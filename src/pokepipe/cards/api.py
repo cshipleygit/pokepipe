@@ -85,6 +85,12 @@ class PokemonTCGClient:
             sets = [s for s in sets if q in s.name.lower() or q in s.id.lower()]
         return sets
 
+    def get_card_payload(self, card_id: str) -> dict:
+        """One card's raw API record. The price finder reads its `tcgplayer` and
+        `cardmarket` blocks, which `Card` doesn't keep, and fetches it live because the
+        set cache may predate the API's first prices for a new set."""
+        return self._get(f"cards/{card_id}")["data"]
+
     def get_cards(self, set_id: str) -> list[Card]:
         """Full checklist for a set (including secret rares), sorted by collector number."""
         cards = [Card.from_api(c) for c in self._paginate("cards", {"q": f"set.id:{set_id}"})]

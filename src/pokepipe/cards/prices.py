@@ -41,6 +41,9 @@ class PriceBook:
     def get(self, card_id: str, variant: str) -> Price | None:
         return self._prices.get((card_id, variant))
 
+    def items(self) -> list[Price]:
+        return list(self._prices.values())
+
     @classmethod
     def load(cls, sets_root: Path, set_id: str, sheets_dir: Path) -> PriceBook:
         prices: dict[tuple[str, str], Price] = {}
@@ -65,9 +68,27 @@ def read_sheet(path: Path) -> list[Price]:
 
 
 def write_sheet(path: Path, rows: list[Price]) -> None:
+    """Write via a temp file and rename, so a crash never leaves half a sheet."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", newline="", encoding="utf-8") as f:
+    tmp = path.with_suffix(".csv.tmp")
+    with tmp.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=SHEET_FIELDS)
         w.writeheader()
         for r in rows:
             w.writerow(r.model_dump())
+    tmp.replace(path)
+
+
+def upsert_sheet(path: Path, rows: list[Price]) -> list[Price]:
+    """Add rows to a sheet, replacing any row for the same printing. Returns the rows
+    that were replaced, so the caller can record what it overwrote. Rows the caller
+    doesn't mention are kept as they are, in their order."""
+    new = {(r.card_id, r.variant): r for r in rows}
+    kept, replaced = [], []
+    for old in read_sheet(path):
+        if (old.card_id, old.variant) in new:
+            replaced.append(old)
+        else:
+            kept.append(old)
+    write_sheet(path, [*kept, *new.values()])
+    return replaced

@@ -40,16 +40,17 @@ class VideoValues(BaseModel):
     created_at: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
-def unpriced_hits(values: VideoValues) -> list[PricedPull]:
-    """Hits (the rare slot and better, not reverse holos) with no price: worth adding to
-    data/prices/<set>.csv before posting, since their price tag would be missing."""
+def is_hit(rarity: str | None, variant: str) -> bool:
+    """The rare slot and better, not reverse holos: the cards that get a price tag."""
     from pokepipe.cards.rarity import is_special
 
-    def hit(x: PricedPull) -> bool:
-        return x.variant != "reverse" and (x.rarity in ("Rare", "Rare Holo")
-                                           or is_special(x.rarity))
+    return variant != "reverse" and (rarity in ("Rare", "Rare Holo") or is_special(rarity))
 
-    return [x for x in values.pulls if x.usd is None and hit(x)]
+
+def unpriced_hits(values: VideoValues) -> list[PricedPull]:
+    """Hits with no price: worth adding to data/prices/<set>.csv before posting (or
+    `pokepipe prices find <slug>`), since their price tag would be missing."""
+    return [x for x in values.pulls if x.usd is None and is_hit(x.rarity, x.variant)]
 
 
 def write_values(video_dir: Path, report: VideoReport, book: PriceBook) -> VideoValues:
