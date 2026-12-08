@@ -442,7 +442,15 @@ not used.
 - `recover eval` scores against every missed card a person confirmed: added by hand,
   or an agent suggestion the reviewer kept (reported separately, a weaker label);
   rejected or corrected suggestions count as wrong, untouched auto decisions are
-  ignored. Across the 3 reviewed videos: 10/10 suggestions kept, none missed.
+  ignored. **Re-scored 2026-12-07 on all 5 reviewed videos (520 cards): 28 of 34 missed
+  cards found, 28/28 suggestions correct, $1.13 in total. Detection + agent find 514/520
+  (98.8%).** Per video: img-6054 3/3, img-6081 4/4, img-6065 nothing missed,
+  img-6084 10/13, box-live 11/14 ($0.53, 11 turns; run after its review, so it's
+  held-out). The 6 misses: 2 near-ties the agent named as unresolved in its notes
+  (Tauros and Magmortar reverses), split-art twin Trench #99 read as #98 throughout, a
+  second Darkrai held with the first (same card id, so a rescan sees one card), and 2
+  packs that weren't short at detection time because a false detection (a re-shown hit,
+  a misread) filled the 10th slot, so the agent never looked at them.
   **Delta Reign: 3/3 (Enamorus U in pack 9; Nidoran♀ and a second Tornadus as
   reverse holos in pack 10, shown together in one stretch), 0 wrong, 5 turns, $0.13.**
   This video was also used to design the tools: validate on new footage.
@@ -486,28 +494,99 @@ not used.
 
 ### Auto-review (`review/auto.py`, `replay.py`, `calibrate.py`)
 
-Goal: no manual review. Built 2026-11-14, before any new footage, so **untested on
-real reviews**: run `review replay --all` on the existing finished reviews first.
+Goal: no manual review. Built 2026-11-14, before any new footage. **Replayed
+2026-12-07 on all 5 reviewed videos (54 pack groups, 518 pulls, test set below), 0
+silent errors either way:**
+
+| Policy | Auto-confirmed | Asked you | …already right |
+|---|---|---|---|
+| per pack (one doubtful card holds its pack) | 190 | 328 | 318 |
+| per card, packs with an unsure agent card still held | 361 | 157 | 148 |
+| per card + settle around unsure agent cards | 418 | 100 | 91 |
+| **+ slot rules out lookalike printings** (default) | **431** | **87** | 78 |
+
+Of the 37 untrusted pulls, only 4 were wrong (3 re-shows rejected, Custom Vest UR → U),
+so holding the 9 clear cards beside each one cost ~170 needless questions. Lowering
+`AUTO_MIN_CONFIDENCE` is not the lever: at 0.45 the first silent error appears (Custom
+Vest). The agent's 10 medium suggestions were all kept, but 10 is too few to trust them,
+so the clear cards around them are settled instead (below): 98 questions → 18.
+The slot check then settled 13 lookalikes (trainer U vs full-art UR ×7, Enamorus U vs
+IR ×3, Pawmot, Purrloin, Cyclizar), all kept by the reviewer.
+Left (87): 38 in packs with a wrong count and no suggestion (the agent's job: it found
+no card), 21 single doubtful cards (split-art Legendary twins and other same-rarity
+near-ties, rare-slot DR vs UR, weak reveals), 10 cards whose slot hinges on an unsure
+agent card, 10 in a pack that doesn't fit the layout, 8 unsure agent cards.
 
 - Runs after recover (`auto_review` node in the graph; inside the detecting step of
   the old runner). Never touches an existing `review.json`.
-- A **pack** is auto-confirmed iff, with the agent's *high* suggestions, it has exactly
-  `expected_cards`, it has a slot layout (re-inferred over all 10 if the agent filled
-  it), and every detected pull is trusted. Otherwise the whole pack stays pending with
-  `auto_note` saying why.
+- A **pack** is settled iff, with the agent's *high* suggestions, it has exactly
+  `expected_cards` and a slot layout (re-inferred over all 10 if the agent filled it).
+  Otherwise the whole pack stays pending with `auto_note` saying why (a missing or
+  extra card shifts every slot after it, so no reverse holo in it is safe).
+- In a settled pack, trusted pulls are confirmed and only untrusted ones stay pending
+  (`AutoPolicy.per_card`, `AUTO_PER_CARD=true`). A full pack's slots come from reveal
+  order, so a doubtful card's identity can't move the others' reverse holos.
+  `review replay --per-pack` scores the old whole-pack policy for comparison.
+- **Unsure agent cards** (medium/low) that would complete the pack exactly
+  (`settled_reverse`, also under `per_card`): if they're real, the full pack must fit
+  the layout; if they aren't, the other cards sit in the slots some other way, so
+  every order-keeping placement of them is tried (doubtful cards allowed in any slot).
+  A clear card is confirmed only if its reverse holo is the same in all of them. The
+  unsure cards and any card whose slot hinges on them wait. The test
+  `test_a_wrong_medium_suggestion_cannot_flip_a_confirmed_reverse_holo` covers the
+  case the real data never hit (every medium suggestion so far was right): trusting
+  a wrong one would have pushed a rare-slot holo into the reverse slot. Unsure cards
+  that leave the pack short or long still hold it whole.
 - A **pull** is trusted iff `confidence ≥ AUTO_MIN_CONFIDENCE` (0.6; or the fitted
   calibration's threshold if `data/review_calibration.json` exists) and it leads the
   best *different* non-decoy card by `AUTO_MIN_LEAD` (0.02; Enamorus U vs IR was 0.007).
+- **Slot rules out lookalikes** (`slot_lead()`, `AUTO_SLOT_LEAD` 0.10, 0 = off;
+  `review replay --slot-lead X` to try others): in a settled pack each card's possible
+  slots are known (detection's slots; reveal order if the agent completed it; every
+  placement if it waits on unsure agent cards). A doubtful card is confirmed when its
+  plain lead is under 0.10 but it beats every card that could be in one of its slots by
+  ≥ 0.10: the close rival was a printing of another rarity (Tate & Liza's U in slot 6
+  vs its full-art UR). If no listed alternative fits, the weakest listed one bounds the
+  lead. Cards already ≥ 0.10 ahead of everything but still untrusted (few frames, weak
+  peak: re-shows, binder cards) are *not* settled this way: the slot answers "which
+  printing", not "is this a real reveal". Measured: the two wrong untrusted cards in
+  settled packs led their slot rivals by 0.033 (Custom Vest, U and UR both fit slot 9)
+  and 0.036; every card ≥ 0.10 was right. Same-rarity twins (Legendary Trench #98/#99)
+  can't be helped by the slot; the collector number (OCR, see above) is what would.
 - `ReviewedPull.decided_by = "auto"` marks untouched auto decisions; every store edit
   clears it. `ReviewState.auto` records mode, policy, exceptions.
 - Modes: `always` (off), `shadow` (default: predictions to `auto_review.json`, human
   reviews blind — not pre-filled, so the human labels stay unbiased), `exceptions`
   (applied; completed automatically if nothing is left, then narrate uses the
-  suggested post plan), `off` (never pauses: unresolved detected pulls keep
-  detection's guess, unresolved suggestions are rejected, both noted "UNCHECKED").
+  suggested post plan), `off` (never pauses; decides the rest by the rules below,
+  every such decision noted "UNCHECKED").
+- **Fully automatic review (`off`, `_settle_rest`)**: decides what `exceptions` would
+  ask, the way the reviewer did on the 5 videos. (1) A group of < 3 cards is no
+  opened pack: rejected (a re-show, a binder card). (2) Unsure agent cards are kept
+  unless the pack would be too long (all 10 medium ones were right). (3) A doubtful
+  card neck and neck (< 0.05) with another-rarity printing of the same name already in
+  the pack is that card re-shown: rejected, only the weaker of two doubtful ones
+  (Wishiwashi ex UR beside its DR). (4) A special card already kept in an earlier
+  pack, in a pack that doesn't fit the layout, is a hit re-shown: rejected (Raikou ex).
+  (5) A doubtful UR/DR in slot 9 tied with its base printing becomes the base printing
+  (slot 9 held a special in 5 of 52 packs, all IRs: Custom Vest). (6) The rest keep
+  detection's guess; reverse holos are re-inferred for everything decided here (full
+  pack: the layout; short pack: what every placement agrees on). **`review replay --all
+  --off` (2026-12-07): 513/520 cards the same as the person, 0 questions** (was
+  489/520 with the old drop-the-agent's-cards rule). The 7 left: the 6 cards nobody
+  detected (the agent's misses: Trench #99, Darkrai, Adventure Lantern, Tauros,
+  Hakamo-o, Magmortar) and one reverse holo in a pack short of one of them. Rules
+  3–5 rest on one or two cases each; `off_baseline.json` (below) guards them.
+  Held-out check (2026-12-07) on the third-party 151 calibration video (12 packs,
+  detection verified 120/120, never reviewed in the UI): `exceptions` and `off` both
+  confirm all 120 with no questions, and `off` changes nothing. Every card there clears
+  the confidence bar, so the new rules never fired: it shows they don't misfire on
+  another set and camera, not that they're right. Its `pulls.json` names the layout
+  `scarlet-violet` (the pre-rename name), which `LAYOUTS` now also accepts.
 - `review replay` re-runs auto-review on a fresh state and diffs it with a finished
   human review. **Silent errors** = auto-confirmed but the person rejected / changed
-  card / flipped reverse / moved pack, or added a card to a pack auto called complete.
+  card / flipped reverse / moved pack, or added a card to a pack auto called complete
+  (every card confirmed; a pack with a pending card was in front of the person).
   Refuses reviews containing untouched auto decisions (not ground truth).
 - `review fit`: logistic regression (numpy, Newton, L2) on peak score, mean margin,
   log frames, lead; human decisions only; threshold = just above the highest-scoring
@@ -519,7 +598,12 @@ real reviews**: run `review replay --all` on the existing finished reviews first
   (pulls/review/recovered JSON + set cards.json, no footage, local paths stripped)
   into `tests/fixtures/`; `tests/test_review_testset.py` replays the default policy on
   each and fails if silent errors exceed `reviews/baseline.json` (a ratchet: lower it
-  as the rules improve).
+  as the rules improve). Holds 5 videos, all at baseline 0: img-6054, img-6065,
+  img-6081, img-6084, box-live. `img-6054-graph` is a re-run of img-6054's footage,
+  so it is left out. `reviews/off_baseline.json` is the same ratchet for `off` mode
+  (cards kept wrongly + missed per video: box-live 5, img-6084 3, others 0). box-live
+  was re-exported 2026-12-07 to add its `recovered.json` (the agent ran after its
+  first export).
 - Not handled yet: duplicate-vs-reshow judgement beyond detection's merge, post-plan choice
   (uses `posts.suggest`), missing prices (logged only). No vision check on ambiguous
   crops yet — candidate next step for the exceptions that remain.
@@ -543,6 +627,7 @@ pokepipe review prefill <slug>            # copy reverse guesses onto pending pu
 pokepipe review status                    # progress per video (+ auto-review summary)
 pokepipe review auto <slug> [--mode M]    # auto-review a video with no review yet
 pokepipe review replay <slug>|--all       # score auto-review vs finished human reviews
+pokepipe review replay --all --off        # score fully automatic review: cards vs yours
 pokepipe review fit [--save]              # calibrate confidence on human reviews
 pokepipe review export-testset --all      # freeze finished reviews into tests/fixtures
 pokepipe watch redo <slug>                # after fixing a finished review: redo changed posts

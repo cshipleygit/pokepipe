@@ -1,0 +1,10269 @@
+{
+ "video": "source.mp4",
+ "set_id": "me6",
+ "model_tag": "ViT-B-32__laion2b_s34b_b79k__full",
+ "duration": 3606.1,
+ "params": {
+  "fps": 4.0,
+  "frame_min_score": 0.68,
+  "frame_min_margin": 0.03,
+  "max_gap": 1.0,
+  "min_frames": 3,
+  "min_peak": 0.72
+ },
+ "pack_layout": "modern",
+ "packs": [
+  {
+   "index": 1,
+   "start": 94.5,
+   "end": 95.0,
+   "clip_start": 79.5,
+   "clip_end": 97.0,
+   "cards": 1,
+   "expected_cards": 10,
+   "layout": null,
+   "layout_note": "1 cards; expected 10"
+  },
+  {
+   "index": 2,
+   "start": 273.25,
+   "end": 317.25,
+   "clip_start": 258.25,
+   "clip_end": 319.25,
+   "cards": 10,
+   "expected_cards": 10,
+   "layout": "full",
+   "layout_note": ""
+  },
+  {
+   "index": 3,
+   "start": 392.75,
+   "end": 460.0,
+   "clip_start": 377.75,
+   "clip_end": 462.0,
+   "cards": 10,
+   "expected_cards": 10,
+   "layout": "full",
+   "layout_note": ""
+  },
+  {
+   "index": 4,
+   "start": 530.0,
+   "end": 587.0,
+   "clip_start": 515.0,
+   "clip_end": 589.0,
+   "cards": 9,
+   "expected_cards": 10,
+   "layout": "partial",
+   "layout_note": "1 card(s) missing; only unambiguous slots inferred"
+  },
+  {
+   "index": 5,
+   "start": 659.5,
+   "end": 697.5,
+   "clip_start": 644.5,
+   "clip_end": 699.5,
+   "cards": 9,
+   "expected_cards": 10,
+   "layout": "partial",
+   "layout_note": "1 card(s) missing; only unambiguous slots inferred"
+  },
+  {
+   "index": 6,
+   "start": 923.75,
+   "end": 967.25,
+   "clip_start": 908.75,
+   "clip_end": 969.25,
+   "cards": 10,
+   "expected_cards": 10,
+   "layout": "full",
+   "layout_note": ""
+  },
+  {
+   "index": 7,
+   "start": 1050.75,
+   "end": 1088.0,
+   "clip_start": 1035.75,
+   "clip_end": 1090.0,
+   "cards": 9,
+   "expected_cards": 10,
+   "layout": "partial",
+   "layout_note": "1 card(s) missing; only unambiguous slots inferred"
+  },
+  {
+   "index": 8,
+   "start": 1148.0,
+   "end": 1188.75,
+   "clip_start": 1133.0,
+   "clip_end": 1190.75,
+   "cards": 9,
+   "expected_cards": 10,
+   "layout": "partial",
+   "layout_note": "1 card(s) missing; only unambiguous slots inferred"
+  },
+  {
+   "index": 9,
+   "start": 1248.0,
+   "end": 1281.0,
+   "clip_start": 1233.0,
+   "clip_end": 1283.0,
+   "cards": 9,
+   "expected_cards": 10,
+   "layout": "partial",
+   "layout_note": "1 card(s) missing; only unambiguous slots inferred"
+  },
+  {
+   "index": 10,
+   "start": 1333.5,
+   "end": 1377.25,
+   "clip_start": 1318.5,
+   "clip_end": 1379.25,
+   "cards": 9,
+   "expected_cards": 10,
+   "layout": "partial",
+   "layout_note": "1 card(s) missing; only unambiguous slots inferred"
+  },
+  {
+   "index": 11,
+   "start": 1470.25,
+   "end": 1495.0,
+   "clip_start": 1455.25,
+   "clip_end": 1497.0,
+   "cards": 9,
+   "expected_cards": 10,
+   "layout": "partial",
+   "layout_note": "1 card(s) missing; only unambiguous slots inferred"
+  },
+  {
+   "index": 12,
+   "start": 1641.75,
+   "end": 1668.5,
+   "clip_start": 1626.75,
+   "clip_end": 1670.5,
+   "cards": 10,
+   "expected_cards": 10,
+   "layout": "full",
+   "layout_note": ""
+  },
+  {
+   "index": 13,
+   "start": 1732.75,
+   "end": 1760.5,
+   "clip_start": 1717.75,
+   "clip_end": 1762.5,
+   "cards": 9,
+   "expected_cards": 10,
+   "layout": "partial",
+   "layout_note": "1 card(s) missing; only unambiguous slots inferred"
+  },
+  {
+   "index": 14,
+   "start": 1842.75,
+   "end": 1868.0,
+   "clip_start": 1827.75,
+   "clip_end": 1870.0,
+   "cards": 10,
+   "expected_cards": 10,
+   "layout": "full",
+   "layout_note": ""
+  },
+  {
+   "index": 15,
+   "start": 1950.75,
+   "end": 1972.75,
+   "clip_start": 1935.75,
+   "clip_end": 1974.75,
+   "cards": 9,
+   "expected_cards": 10,
+   "layout": "partial",
+   "layout_note": "1 card(s) missing; only unambiguous slots inferred"
+  },
+  {
+   "index": 16,
+   "start": 2180.5,
+   "end": 2209.25,
+   "clip_start": 2165.5,
+   "clip_end": 2211.25,
+   "cards": 10,
+   "expected_cards": 10,
+   "layout": "full",
+   "layout_note": ""
+  },
+  {
+   "index": 17,
+   "start": 2312.0,
+   "end": 2334.5,
+   "clip_start": 2297.0,
+   "clip_end": 2336.5,
+   "cards": 9,
+   "expected_cards": 10,
+   "layout": "partial",
+   "layout_note": "1 card(s) missing; only unambiguous slots inferred"
+  },
+  {
+   "index": 18,
+   "start": 2452.0,
+   "end": 2473.5,
+   "clip_start": 2437.0,
+   "clip_end": 2475.5,
+   "cards": 9,
+   "expected_cards": 10,
+   "layout": "partial",
+   "layout_note": "1 card(s) missing; only unambiguous slots inferred"
+  },
+  {
+   "index": 19,
+   "start": 2537.0,
+   "end": 2568.25,
+   "clip_start": 2522.0,
+   "clip_end": 2570.25,
+   "cards": 9,
+   "expected_cards": 10,
+   "layout": "partial",
+   "layout_note": "1 card(s) missing; only unambiguous slots inferred"
+  },
+  {
+   "index": 20,
+   "start": 2610.25,
+   "end": 2651.0,
+   "clip_start": 2595.25,
+   "clip_end": 2653.0,
+   "cards": 10,
+   "expected_cards": 10,
+   "layout": null,
+   "layout_note": "card 7 (Rare) doesn't fit the uncommon slot — shuffled or misread?"
+  },
+  {
+   "index": 21,
+   "start": 2786.0,
+   "end": 2809.0,
+   "clip_start": 2771.0,
+   "clip_end": 2811.0,
+   "cards": 10,
+   "expected_cards": 10,
+   "layout": "full",
+   "layout_note": ""
+  },
+  {
+   "index": 22,
+   "start": 2850.0,
+   "end": 2873.25,
+   "clip_start": 2835.0,
+   "clip_end": 2875.25,
+   "cards": 9,
+   "expected_cards": 10,
+   "layout": "partial",
+   "layout_note": "1 card(s) missing; only unambiguous slots inferred"
+  },
+  {
+   "index": 23,
+   "start": 2966.75,
+   "end": 3001.25,
+   "clip_start": 2951.75,
+   "clip_end": 3003.25,
+   "cards": 10,
+   "expected_cards": 10,
+   "layout": "full",
+   "layout_note": ""
+  },
+  {
+   "index": 24,
+   "start": 3060.75,
+   "end": 3080.75,
+   "clip_start": 3045.75,
+   "clip_end": 3082.75,
+   "cards": 10,
+   "expected_cards": 10,
+   "layout": "full",
+   "layout_note": ""
+  },
+  {
+   "index": 25,
+   "start": 3157.5,
+   "end": 3181.5,
+   "clip_start": 3142.5,
+   "clip_end": 3183.5,
+   "cards": 10,
+   "expected_cards": 10,
+   "layout": "full",
+   "layout_note": ""
+  }
+ ],
+ "pulls": [
+  {
+   "card_id": "me6-94",
+   "name": "Legendary Pyroduct",
+   "number": "94",
+   "rarity": "Uncommon",
+   "start": 94.5,
+   "end": 95.0,
+   "peak_time": 94.5,
+   "peak_score": 0.7248,
+   "mean_margin": 0.0472,
+   "frames": 3,
+   "confidence": 0.275,
+   "box": [
+    0.36102081934611,
+    0.475,
+    0.7189791361490886,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-92",
+     "score": 0.6805
+    },
+    {
+     "card_id": "me6-95",
+     "score": 0.6654
+    },
+    {
+     "card_id": "me6-128",
+     "score": 0.6497
+    },
+    {
+     "card_id": "me6-123",
+     "score": 0.6318
+    }
+   ],
+   "thumbnail": "thumbs/p01_001_me6-94.jpg",
+   "pack": 1,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-64",
+   "name": "Purrloin",
+   "number": "64",
+   "rarity": "Common",
+   "start": 273.25,
+   "end": 275.75,
+   "peak_time": 273.5,
+   "peak_score": 0.7509,
+   "mean_margin": 0.065,
+   "frames": 11,
+   "confidence": 0.571,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-123",
+     "score": 0.6772
+    },
+    {
+     "card_id": "me6-117",
+     "score": 0.6703
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6598
+    },
+    {
+     "card_id": "me6-66",
+     "score": 0.6414
+    }
+   ],
+   "thumbnail": "thumbs/p02_002_me6-64.jpg",
+   "pack": 2,
+   "slot": 1,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-40",
+   "name": "Wattrel",
+   "number": "40",
+   "rarity": "Common",
+   "start": 276.75,
+   "end": 279.5,
+   "peak_time": 278.25,
+   "peak_score": 0.8144,
+   "mean_margin": 0.1237,
+   "frames": 12,
+   "confidence": 0.895,
+   "box": [
+    0.36102081934611,
+    0.475,
+    0.7189791361490886,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-117",
+     "score": 0.657
+    },
+    {
+     "card_id": "me6-138",
+     "score": 0.6564
+    },
+    {
+     "card_id": "me6-41",
+     "score": 0.6543
+    },
+    {
+     "card_id": "me6-10",
+     "score": 0.6443
+    }
+   ],
+   "thumbnail": "thumbs/p02_003_me6-40.jpg",
+   "pack": 2,
+   "slot": 2,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-10",
+   "name": "Wimpod",
+   "number": "10",
+   "rarity": "Common",
+   "start": 280.0,
+   "end": 284.25,
+   "peak_time": 282.5,
+   "peak_score": 0.7714,
+   "mean_margin": 0.0992,
+   "frames": 18,
+   "confidence": 0.717,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-117",
+     "score": 0.6501
+    },
+    {
+     "card_id": "me6-120",
+     "score": 0.6497
+    },
+    {
+     "card_id": "me6-7",
+     "score": 0.6465
+    },
+    {
+     "card_id": "me6-33",
+     "score": 0.6458
+    }
+   ],
+   "thumbnail": "thumbs/p02_004_me6-10.jpg",
+   "pack": 2,
+   "slot": 3,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-60",
+   "name": "Sableye",
+   "number": "60",
+   "rarity": "Common",
+   "start": 285.25,
+   "end": 288.25,
+   "peak_time": 286.5,
+   "peak_score": 0.7384,
+   "mean_margin": 0.0598,
+   "frames": 8,
+   "confidence": 0.471,
+   "box": [
+    0.36102081934611,
+    0.475,
+    0.7189791361490886,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-117",
+     "score": 0.6767
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.6677
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6547
+    },
+    {
+     "card_id": "me6-123",
+     "score": 0.6546
+    }
+   ],
+   "thumbnail": "thumbs/p02_005_me6-60.jpg",
+   "pack": 2,
+   "slot": 4,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-79",
+   "name": "Delibird",
+   "number": "79",
+   "rarity": "Uncommon",
+   "start": 289.25,
+   "end": 292.25,
+   "peak_time": 289.5,
+   "peak_score": 0.755,
+   "mean_margin": 0.0881,
+   "frames": 13,
+   "confidence": 0.641,
+   "box": [
+    0.36102081934611,
+    0.475,
+    0.7189791361490886,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-6",
+     "score": 0.6481
+    },
+    {
+     "card_id": "me6-123",
+     "score": 0.6435
+    },
+    {
+     "card_id": "me6-117",
+     "score": 0.6404
+    },
+    {
+     "card_id": "me6-16",
+     "score": 0.632
+    }
+   ],
+   "thumbnail": "thumbs/p02_006_me6-79.jpg",
+   "pack": 2,
+   "slot": 5,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-8",
+   "name": "Shaymin",
+   "number": "8",
+   "rarity": "Uncommon",
+   "start": 292.75,
+   "end": 296.0,
+   "peak_time": 292.75,
+   "peak_score": 0.7675,
+   "mean_margin": 0.0777,
+   "frames": 14,
+   "confidence": 0.652,
+   "box": [
+    0.36102081934611,
+    0.475,
+    0.7189791361490886,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-62",
+     "score": 0.6926
+    },
+    {
+     "card_id": "me6-61",
+     "score": 0.6659
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.6637
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6528
+    }
+   ],
+   "thumbnail": "thumbs/p02_007_me6-8.jpg",
+   "pack": 2,
+   "slot": 6,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-90",
+   "name": "Adventure Lantern",
+   "number": "90",
+   "rarity": "Uncommon",
+   "start": 296.25,
+   "end": 299.75,
+   "peak_time": 296.75,
+   "peak_score": 0.8042,
+   "mean_margin": 0.0524,
+   "frames": 15,
+   "confidence": 0.696,
+   "box": [
+    0.36102081934611,
+    0.475,
+    0.7189791361490886,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-126",
+     "score": 0.7556
+    },
+    {
+     "card_id": "me6-117",
+     "score": 0.6268
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6098
+    },
+    {
+     "card_id": "me6-31",
+     "score": 0.6094
+    }
+   ],
+   "thumbnail": "thumbs/p02_008_me6-90.jpg",
+   "pack": 2,
+   "slot": 7,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-41",
+   "name": "Kilowattrel",
+   "number": "41",
+   "rarity": "Uncommon",
+   "start": 300.25,
+   "end": 304.75,
+   "peak_time": 303.75,
+   "peak_score": 0.8341,
+   "mean_margin": 0.1251,
+   "frames": 14,
+   "confidence": 0.953,
+   "box": [
+    0.36102081934611,
+    0.475,
+    0.7189791361490886,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-108",
+     "score": 0.6643
+    },
+    {
+     "card_id": "me6-32",
+     "score": 0.6617
+    },
+    {
+     "card_id": "me6-88",
+     "score": 0.6579
+    },
+    {
+     "card_id": "me6-33",
+     "score": 0.6551
+    }
+   ],
+   "thumbnail": "thumbs/p02_009_me6-41.jpg",
+   "pack": 2,
+   "slot": 8,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-127",
+   "name": "Custom Vest",
+   "number": "127",
+   "rarity": "Ultra Rare",
+   "start": 308.25,
+   "end": 310.5,
+   "peak_time": 308.25,
+   "peak_score": 0.7675,
+   "mean_margin": 0.039,
+   "frames": 6,
+   "confidence": 0.455,
+   "box": [
+    0.15154166221618653,
+    0.3125,
+    0.6884583155314128,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-91",
+     "score": 0.734
+    },
+    {
+     "card_id": "me6-117",
+     "score": 0.6392
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.6178
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6122
+    }
+   ],
+   "thumbnail": "thumbs/p02_010_me6-127.jpg",
+   "pack": 2,
+   "slot": 9,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-11",
+   "name": "Mega Golisopod ex",
+   "number": "11",
+   "rarity": "Double Rare",
+   "start": 315.0,
+   "end": 317.25,
+   "peak_time": 316.0,
+   "peak_score": 0.7815,
+   "mean_margin": 0.057,
+   "frames": 9,
+   "confidence": 0.616,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-135",
+     "score": 0.7096
+    },
+    {
+     "card_id": "me6-118",
+     "score": 0.6994
+    },
+    {
+     "card_id": "me6-123",
+     "score": 0.6943
+    },
+    {
+     "card_id": "me6-47",
+     "score": 0.6905
+    }
+   ],
+   "thumbnail": "thumbs/p02_011_me6-11.jpg",
+   "pack": 2,
+   "slot": 10,
+   "reverse_guess": false,
+   "showings": [
+    {
+     "start": 318.75,
+     "end": 319.25,
+     "peak_time": 319.25,
+     "peak_score": 0.7407,
+     "box": [
+      0.36102081934611,
+      0.375,
+      0.7189791361490886,
+      0.625
+     ],
+     "frames": 3
+    },
+    {
+     "start": 320.5,
+     "end": 325.25,
+     "peak_time": 321.25,
+     "peak_score": 0.7657,
+     "box": [
+      0.36102081934611,
+      0.375,
+      0.7189791361490886,
+      0.625
+     ],
+     "frames": 13
+    },
+    {
+     "start": 327.0,
+     "end": 329.25,
+     "peak_time": 327.5,
+     "peak_score": 0.7606,
+     "box": [
+      0.19806249936421713,
+      0.34500001271565756,
+      0.6419375101725261,
+      0.6549999872843425
+     ],
+     "frames": 9
+    },
+    {
+     "start": 346.0,
+     "end": 349.25,
+     "peak_time": 349.25,
+     "peak_score": 0.7704,
+     "box": [
+      0.24102083841959634,
+      0.375,
+      0.5989791870117187,
+      0.625
+     ],
+     "frames": 10
+    },
+    {
+     "start": 350.5,
+     "end": 353.25,
+     "peak_time": 351.75,
+     "peak_score": 0.7521,
+     "box": [
+      0.36102081934611,
+      0.375,
+      0.7189791361490886,
+      0.625
+     ],
+     "frames": 8
+    }
+   ]
+  },
+  {
+   "card_id": "me6-50",
+   "name": "Sandslash",
+   "number": "50",
+   "rarity": "Common",
+   "start": 392.75,
+   "end": 398.25,
+   "peak_time": 393.0,
+   "peak_score": 0.7929,
+   "mean_margin": 0.0647,
+   "frames": 21,
+   "confidence": 0.694,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-49",
+     "score": 0.708
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6879
+    },
+    {
+     "card_id": "me6-117",
+     "score": 0.6822
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6814
+    }
+   ],
+   "thumbnail": "thumbs/p03_012_me6-50.jpg",
+   "pack": 3,
+   "slot": 1,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-76",
+   "name": "Cyclizar",
+   "number": "76",
+   "rarity": "Common",
+   "start": 398.75,
+   "end": 407.25,
+   "peak_time": 406.75,
+   "peak_score": 0.8113,
+   "mean_margin": 0.1192,
+   "frames": 31,
+   "confidence": 0.884,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-117",
+     "score": 0.6584
+    },
+    {
+     "card_id": "me6-44",
+     "score": 0.6458
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6433
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.6398
+    }
+   ],
+   "thumbnail": "thumbs/p03_013_me6-76.jpg",
+   "pack": 3,
+   "slot": 2,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-37",
+   "name": "Pawmi",
+   "number": "37",
+   "rarity": "Common",
+   "start": 409.0,
+   "end": 413.5,
+   "peak_time": 411.0,
+   "peak_score": 0.8548,
+   "mean_margin": 0.1035,
+   "frames": 19,
+   "confidence": 0.959,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-38",
+     "score": 0.7353
+    },
+    {
+     "card_id": "me6-39",
+     "score": 0.7027
+    },
+    {
+     "card_id": "me6-78",
+     "score": 0.6971
+    },
+    {
+     "card_id": "me6-49",
+     "score": 0.6893
+    }
+   ],
+   "thumbnail": "thumbs/p03_014_me6-37.jpg",
+   "pack": 3,
+   "slot": 3,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-59",
+   "name": "Ariados",
+   "number": "59",
+   "rarity": "Common",
+   "start": 414.0,
+   "end": 416.25,
+   "peak_time": 414.25,
+   "peak_score": 0.779,
+   "mean_margin": 0.0885,
+   "frames": 10,
+   "confidence": 0.712,
+   "box": [
+    0.36102081934611,
+    0.475,
+    0.7189791361490886,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-117",
+     "score": 0.681
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6679
+    },
+    {
+     "card_id": "me6-123",
+     "score": 0.665
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.6636
+    }
+   ],
+   "thumbnail": "thumbs/p03_015_me6-59.jpg",
+   "pack": 3,
+   "slot": 4,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-90",
+   "name": "Adventure Lantern",
+   "number": "90",
+   "rarity": "Uncommon",
+   "start": 417.25,
+   "end": 421.0,
+   "peak_time": 419.5,
+   "peak_score": 0.781,
+   "mean_margin": 0.0435,
+   "frames": 16,
+   "confidence": 0.606,
+   "box": [
+    0.36102081934611,
+    0.475,
+    0.7189791361490886,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-126",
+     "score": 0.7393
+    },
+    {
+     "card_id": "me6-35",
+     "score": 0.6219
+    },
+    {
+     "card_id": "me6-117",
+     "score": 0.6171
+    },
+    {
+     "card_id": "me6-54",
+     "score": 0.6149
+    }
+   ],
+   "thumbnail": "thumbs/p03_016_me6-90.jpg",
+   "pack": 3,
+   "slot": 5,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-31",
+   "name": "Electivire",
+   "number": "31",
+   "rarity": "Uncommon",
+   "start": 421.25,
+   "end": 423.25,
+   "peak_time": 421.75,
+   "peak_score": 0.7809,
+   "mean_margin": 0.0984,
+   "frames": 9,
+   "confidence": 0.718,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-138",
+     "score": 0.6613
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.6605
+    },
+    {
+     "card_id": "me6-123",
+     "score": 0.6505
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6494
+    }
+   ],
+   "thumbnail": "thumbs/p03_017_me6-31.jpg",
+   "pack": 3,
+   "slot": 6,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-72",
+   "name": "Druddigon",
+   "number": "72",
+   "rarity": "Uncommon",
+   "start": 424.0,
+   "end": 427.0,
+   "peak_time": 426.25,
+   "peak_score": 0.7828,
+   "mean_margin": 0.0949,
+   "frames": 13,
+   "confidence": 0.74,
+   "box": [
+    0.36102081934611,
+    0.475,
+    0.7189791361490886,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-53",
+     "score": 0.6553
+    },
+    {
+     "card_id": "me6-117",
+     "score": 0.6536
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.6513
+    },
+    {
+     "card_id": "me6-42",
+     "score": 0.6511
+    }
+   ],
+   "thumbnail": "thumbs/p03_018_me6-72.jpg",
+   "pack": 3,
+   "slot": 7,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-1",
+   "name": "Heracross",
+   "number": "1",
+   "rarity": "Common",
+   "start": 427.5,
+   "end": 431.75,
+   "peak_time": 429.25,
+   "peak_score": 0.8195,
+   "mean_margin": 0.1218,
+   "frames": 15,
+   "confidence": 0.91,
+   "box": [
+    0.36102081934611,
+    0.475,
+    0.7189791361490886,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-117",
+     "score": 0.6819
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6555
+    },
+    {
+     "card_id": "me6-123",
+     "score": 0.6525
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6448
+    }
+   ],
+   "thumbnail": "thumbs/p03_019_me6-1.jpg",
+   "pack": 3,
+   "slot": 8,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-78",
+   "name": "Eevee",
+   "number": "78",
+   "rarity": "Common",
+   "start": 432.25,
+   "end": 440.0,
+   "peak_time": 435.0,
+   "peak_score": 0.8647,
+   "mean_margin": 0.0721,
+   "frames": 28,
+   "confidence": 0.88,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-114",
+     "score": 0.7833
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6912
+    },
+    {
+     "card_id": "me6-37",
+     "score": 0.6772
+    },
+    {
+     "card_id": "me6-49",
+     "score": 0.6746
+    }
+   ],
+   "thumbnail": "thumbs/p03_020_me6-78.jpg",
+   "pack": 3,
+   "slot": 9,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-125",
+   "name": "Aarune",
+   "number": "125",
+   "rarity": "Ultra Rare",
+   "start": 440.25,
+   "end": 460.0,
+   "peak_time": 446.25,
+   "peak_score": 0.8286,
+   "mean_margin": 0.0516,
+   "frames": 68,
+   "confidence": 0.766,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-139",
+     "score": 0.7792
+    },
+    {
+     "card_id": "me6-89",
+     "score": 0.7549
+    },
+    {
+     "card_id": "me6-19",
+     "score": 0.6673
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6665
+    }
+   ],
+   "thumbnail": "thumbs/p03_021_me6-125.jpg",
+   "pack": 3,
+   "slot": 10,
+   "reverse_guess": false,
+   "showings": [
+    {
+     "start": 469.25,
+     "end": 470.75,
+     "peak_time": 470.25,
+     "peak_score": 0.728,
+     "box": [
+      0.24102083841959634,
+      0.475,
+      0.5989791870117187,
+      0.725
+     ],
+     "frames": 5
+    },
+    {
+     "start": 490.0,
+     "end": 491.75,
+     "peak_time": 491.75,
+     "peak_score": 0.7346,
+     "box": [
+      0.36102081934611,
+      0.475,
+      0.7189791361490886,
+      0.725
+     ],
+     "frames": 5
+    },
+    {
+     "start": 612.0,
+     "end": 614.0,
+     "peak_time": 613.25,
+     "peak_score": 0.7214,
+     "box": [
+      0.36102081934611,
+      0.475,
+      0.7189791361490886,
+      0.725
+     ],
+     "frames": 5
+    }
+   ]
+  },
+  {
+   "card_id": "me6-77",
+   "name": "Tauros",
+   "number": "77",
+   "rarity": "Common",
+   "start": 530.0,
+   "end": 532.25,
+   "peak_time": 530.5,
+   "peak_score": 0.7881,
+   "mean_margin": 0.108,
+   "frames": 9,
+   "confidence": 0.763,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-117",
+     "score": 0.6581
+    },
+    {
+     "card_id": "me6-9",
+     "score": 0.6428
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6418
+    },
+    {
+     "card_id": "me6-123",
+     "score": 0.6369
+    }
+   ],
+   "thumbnail": "thumbs/p04_022_me6-77.jpg",
+   "pack": 4,
+   "slot": 1,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-44",
+   "name": "Hypno",
+   "number": "44",
+   "rarity": "Common",
+   "start": 532.75,
+   "end": 535.5,
+   "peak_time": 533.5,
+   "peak_score": 0.7972,
+   "mean_margin": 0.1148,
+   "frames": 12,
+   "confidence": 0.832,
+   "box": [
+    0.36102081934611,
+    0.475,
+    0.7189791361490886,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-117",
+     "score": 0.6591
+    },
+    {
+     "card_id": "me6-84",
+     "score": 0.6485
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.6436
+    },
+    {
+     "card_id": "me6-123",
+     "score": 0.6405
+    }
+   ],
+   "thumbnail": "thumbs/p04_023_me6-44.jpg",
+   "pack": 4,
+   "slot": 2,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-66",
+   "name": "Zorua",
+   "number": "66",
+   "rarity": "Common",
+   "start": 536.25,
+   "end": 539.0,
+   "peak_time": 539.0,
+   "peak_score": 0.8355,
+   "mean_margin": 0.1315,
+   "frames": 12,
+   "confidence": 0.957,
+   "box": [
+    0.19806249936421713,
+    0.44500001271565753,
+    0.6419375101725261,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-123",
+     "score": 0.6939
+    },
+    {
+     "card_id": "me6-117",
+     "score": 0.6792
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6639
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6622
+    }
+   ],
+   "thumbnail": "thumbs/p04_024_me6-66.jpg",
+   "pack": 4,
+   "slot": 3,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-78",
+   "name": "Eevee",
+   "number": "78",
+   "rarity": "Common",
+   "start": 539.5,
+   "end": 544.25,
+   "peak_time": 543.0,
+   "peak_score": 0.8454,
+   "mean_margin": 0.0761,
+   "frames": 20,
+   "confidence": 0.877,
+   "box": [
+    0.36102081934611,
+    0.475,
+    0.7189791361490886,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-114",
+     "score": 0.7446
+    },
+    {
+     "card_id": "me6-117",
+     "score": 0.6593
+    },
+    {
+     "card_id": "me6-49",
+     "score": 0.6563
+    },
+    {
+     "card_id": "me6-37",
+     "score": 0.654
+    }
+   ],
+   "thumbnail": "thumbs/p04_025_me6-78.jpg",
+   "pack": 4,
+   "slot": 4,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-32",
+   "name": "Jolteon",
+   "number": "32",
+   "rarity": "Uncommon",
+   "start": 544.5,
+   "end": 547.25,
+   "peak_time": 547.25,
+   "peak_score": 0.8286,
+   "mean_margin": 0.1259,
+   "frames": 12,
+   "confidence": 0.937,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-33",
+     "score": 0.6857
+    },
+    {
+     "card_id": "me6-88",
+     "score": 0.6817
+    },
+    {
+     "card_id": "me6-34",
+     "score": 0.6814
+    },
+    {
+     "card_id": "me6-35",
+     "score": 0.6805
+    }
+   ],
+   "thumbnail": "thumbs/p04_026_me6-32.jpg",
+   "pack": 4,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-98",
+   "name": "Legendary Trench",
+   "number": "98",
+   "rarity": "Uncommon",
+   "start": 547.75,
+   "end": 563.25,
+   "peak_time": 548.25,
+   "peak_score": 0.7932,
+   "mean_margin": 0.112,
+   "frames": 55,
+   "confidence": 0.813,
+   "box": [
+    0.15154166221618653,
+    0.4125,
+    0.6884583155314128,
+    0.7875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-99",
+     "score": 0.6991
+    },
+    {
+     "card_id": "me6-95",
+     "score": 0.6788
+    },
+    {
+     "card_id": "me6-97",
+     "score": 0.6692
+    },
+    {
+     "card_id": "me6-96",
+     "score": 0.6635
+    }
+   ],
+   "thumbnail": "thumbs/p04_027_me6-98.jpg",
+   "pack": 4,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-85",
+   "name": "Tornadus",
+   "number": "85",
+   "rarity": "Uncommon",
+   "start": 570.75,
+   "end": 575.25,
+   "peak_time": 573.75,
+   "peak_score": 0.8124,
+   "mean_margin": 0.1148,
+   "frames": 18,
+   "confidence": 0.877,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-59",
+     "score": 0.697
+    },
+    {
+     "card_id": "me6-35",
+     "score": 0.6888
+    },
+    {
+     "card_id": "me6-1",
+     "score": 0.6842
+    },
+    {
+     "card_id": "me6-61",
+     "score": 0.675
+    }
+   ],
+   "thumbnail": "thumbs/p04_028_me6-85.jpg",
+   "pack": 4,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-40",
+   "name": "Wattrel",
+   "number": "40",
+   "rarity": "Common",
+   "start": 575.75,
+   "end": 579.0,
+   "peak_time": 576.0,
+   "peak_score": 0.875,
+   "mean_margin": 0.1394,
+   "frames": 14,
+   "confidence": 1.0,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-86",
+     "score": 0.6523
+    },
+    {
+     "card_id": "me6-120",
+     "score": 0.6517
+    },
+    {
+     "card_id": "me6-79",
+     "score": 0.6483
+    },
+    {
+     "card_id": "me6-10",
+     "score": 0.6481
+    }
+   ],
+   "thumbnail": "thumbs/p04_029_me6-40.jpg",
+   "pack": 4,
+   "slot": null,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-19",
+   "name": "Arcanine",
+   "number": "19",
+   "rarity": "Rare",
+   "start": 579.5,
+   "end": 587.0,
+   "peak_time": 582.25,
+   "peak_score": 0.834,
+   "mean_margin": 0.1375,
+   "frames": 29,
+   "confidence": 0.953,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-86",
+     "score": 0.6706
+    },
+    {
+     "card_id": "me6-139",
+     "score": 0.6636
+    },
+    {
+     "card_id": "me6-31",
+     "score": 0.6618
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6612
+    }
+   ],
+   "thumbnail": "thumbs/p04_030_me6-19.jpg",
+   "pack": 4,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-12",
+   "name": "Sprigatito",
+   "number": "12",
+   "rarity": "Common",
+   "start": 659.5,
+   "end": 662.0,
+   "peak_time": 660.75,
+   "peak_score": 0.7873,
+   "mean_margin": 0.0619,
+   "frames": 11,
+   "confidence": 0.671,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-105",
+     "score": 0.7253
+    },
+    {
+     "card_id": "me6-78",
+     "score": 0.6752
+    },
+    {
+     "card_id": "me6-66",
+     "score": 0.6627
+    },
+    {
+     "card_id": "me6-37",
+     "score": 0.6563
+    }
+   ],
+   "thumbnail": "thumbs/p05_031_me6-12.jpg",
+   "pack": 5,
+   "slot": 1,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-18",
+   "name": "Growlithe",
+   "number": "18",
+   "rarity": "Common",
+   "start": 662.25,
+   "end": 664.75,
+   "peak_time": 663.0,
+   "peak_score": 0.8218,
+   "mean_margin": 0.0679,
+   "frames": 11,
+   "confidence": 0.787,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-106",
+     "score": 0.7451
+    },
+    {
+     "card_id": "me6-49",
+     "score": 0.7023
+    },
+    {
+     "card_id": "me6-19",
+     "score": 0.686
+    },
+    {
+     "card_id": "me6-37",
+     "score": 0.6743
+    }
+   ],
+   "thumbnail": "thumbs/p05_032_me6-18.jpg",
+   "pack": 5,
+   "slot": 2,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-78",
+   "name": "Eevee",
+   "number": "78",
+   "rarity": "Common",
+   "start": 665.25,
+   "end": 667.0,
+   "peak_time": 666.75,
+   "peak_score": 0.8492,
+   "mean_margin": 0.0733,
+   "frames": 8,
+   "confidence": 0.831,
+   "box": [
+    0.19806249936421713,
+    0.44500001271565753,
+    0.6419375101725261,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-114",
+     "score": 0.7524
+    },
+    {
+     "card_id": "me6-38",
+     "score": 0.6639
+    },
+    {
+     "card_id": "me6-49",
+     "score": 0.6602
+    },
+    {
+     "card_id": "me6-37",
+     "score": 0.6556
+    }
+   ],
+   "thumbnail": "thumbs/p05_033_me6-78.jpg",
+   "pack": 5,
+   "slot": 3,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-30",
+   "name": "Electabuzz",
+   "number": "30",
+   "rarity": "Common",
+   "start": 667.5,
+   "end": 670.25,
+   "peak_time": 668.5,
+   "peak_score": 0.8482,
+   "mean_margin": 0.118,
+   "frames": 12,
+   "confidence": 0.99,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-31",
+     "score": 0.7098
+    },
+    {
+     "card_id": "me6-86",
+     "score": 0.6673
+    },
+    {
+     "card_id": "me6-87",
+     "score": 0.6643
+    },
+    {
+     "card_id": "me6-78",
+     "score": 0.6596
+    }
+   ],
+   "thumbnail": "thumbs/p05_034_me6-30.jpg",
+   "pack": 5,
+   "slot": 4,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-42",
+   "name": "Miraidon",
+   "number": "42",
+   "rarity": "Uncommon",
+   "start": 673.5,
+   "end": 680.25,
+   "peak_time": 675.5,
+   "peak_score": 0.8431,
+   "mean_margin": 0.1221,
+   "frames": 28,
+   "confidence": 0.98,
+   "box": [
+    0.31806249618530275,
+    0.44500001271565753,
+    0.7619375228881836,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-72",
+     "score": 0.6877
+    },
+    {
+     "card_id": "me6-9",
+     "score": 0.6786
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.6652
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6597
+    }
+   ],
+   "thumbnail": "thumbs/p05_035_me6-42.jpg",
+   "pack": 5,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-54",
+   "name": "Landorus",
+   "number": "54",
+   "rarity": "Uncommon",
+   "start": 680.5,
+   "end": 684.75,
+   "peak_time": 680.75,
+   "peak_score": 0.7785,
+   "mean_margin": 0.1039,
+   "frames": 18,
+   "confidence": 0.749,
+   "box": [
+    0.31806249618530275,
+    0.44500001271565753,
+    0.7619375228881836,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-50",
+     "score": 0.6688
+    },
+    {
+     "card_id": "me6-85",
+     "score": 0.6685
+    },
+    {
+     "card_id": "me6-35",
+     "score": 0.6549
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6485
+    }
+   ],
+   "thumbnail": "thumbs/p05_036_me6-54.jpg",
+   "pack": 5,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-59",
+   "name": "Ariados",
+   "number": "59",
+   "rarity": "Common",
+   "start": 685.25,
+   "end": 687.5,
+   "peak_time": 685.5,
+   "peak_score": 0.8247,
+   "mean_margin": 0.1209,
+   "frames": 9,
+   "confidence": 0.901,
+   "box": [
+    0.36102081934611,
+    0.475,
+    0.7189791361490886,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-122",
+     "score": 0.6575
+    },
+    {
+     "card_id": "me6-45",
+     "score": 0.6562
+    },
+    {
+     "card_id": "me6-58",
+     "score": 0.6554
+    },
+    {
+     "card_id": "me6-123",
+     "score": 0.6544
+    }
+   ],
+   "thumbnail": "thumbs/p05_037_me6-59.jpg",
+   "pack": 5,
+   "slot": 8,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-3",
+   "name": "Masquerain",
+   "number": "3",
+   "rarity": "Common",
+   "start": 688.0,
+   "end": 691.75,
+   "peak_time": 689.5,
+   "peak_score": 0.8674,
+   "mean_margin": 0.094,
+   "frames": 16,
+   "confidence": 0.935,
+   "box": [
+    0.36102081934611,
+    0.475,
+    0.7189791361490886,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-104",
+     "score": 0.7464
+    },
+    {
+     "card_id": "me6-1",
+     "score": 0.6711
+    },
+    {
+     "card_id": "me6-14",
+     "score": 0.6618
+    },
+    {
+     "card_id": "me6-61",
+     "score": 0.6602
+    }
+   ],
+   "thumbnail": "thumbs/p05_038_me6-3.jpg",
+   "pack": 5,
+   "slot": 9,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-75",
+   "name": "Kommo-o",
+   "number": "75",
+   "rarity": "Rare",
+   "start": 692.25,
+   "end": 697.5,
+   "peak_time": 695.5,
+   "peak_score": 0.7961,
+   "mean_margin": 0.1157,
+   "frames": 20,
+   "confidence": 0.831,
+   "box": [
+    0.31806249618530275,
+    0.44500001271565753,
+    0.7619375228881836,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-74",
+     "score": 0.6696
+    },
+    {
+     "card_id": "me6-41",
+     "score": 0.6692
+    },
+    {
+     "card_id": "me6-122",
+     "score": 0.6692
+    },
+    {
+     "card_id": "me6-121",
+     "score": 0.6631
+    }
+   ],
+   "thumbnail": "thumbs/p05_039_me6-75.jpg",
+   "pack": 5,
+   "slot": 10,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-18",
+   "name": "Growlithe",
+   "number": "18",
+   "rarity": "Common",
+   "start": 923.75,
+   "end": 926.5,
+   "peak_time": 925.25,
+   "peak_score": 0.8597,
+   "mean_margin": 0.0678,
+   "frames": 10,
+   "confidence": 0.869,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-106",
+     "score": 0.7543
+    },
+    {
+     "card_id": "me6-117",
+     "score": 0.6753
+    },
+    {
+     "card_id": "me6-49",
+     "score": 0.6691
+    },
+    {
+     "card_id": "me6-37",
+     "score": 0.6684
+    }
+   ],
+   "thumbnail": "thumbs/p06_040_me6-18.jpg",
+   "pack": 6,
+   "slot": 1,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-61",
+   "name": "Carvanha",
+   "number": "61",
+   "rarity": "Common",
+   "start": 927.0,
+   "end": 929.25,
+   "peak_time": 928.25,
+   "peak_score": 0.8776,
+   "mean_margin": 0.1686,
+   "frames": 10,
+   "confidence": 1.0,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-117",
+     "score": 0.6715
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6703
+    },
+    {
+     "card_id": "me6-45",
+     "score": 0.6653
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.6595
+    }
+   ],
+   "thumbnail": "thumbs/p06_041_me6-61.jpg",
+   "pack": 6,
+   "slot": 2,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-73",
+   "name": "Jangmo-o",
+   "number": "73",
+   "rarity": "Common",
+   "start": 929.75,
+   "end": 932.5,
+   "peak_time": 930.0,
+   "peak_score": 0.8128,
+   "mean_margin": 0.131,
+   "frames": 12,
+   "confidence": 0.891,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-117",
+     "score": 0.6909
+    },
+    {
+     "card_id": "me6-123",
+     "score": 0.6601
+    },
+    {
+     "card_id": "me6-32",
+     "score": 0.6535
+    },
+    {
+     "card_id": "me6-138",
+     "score": 0.6498
+    }
+   ],
+   "thumbnail": "thumbs/p06_042_me6-73.jpg",
+   "pack": 6,
+   "slot": 3,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-65",
+   "name": "Liepard",
+   "number": "65",
+   "rarity": "Common",
+   "start": 933.0,
+   "end": 935.25,
+   "peak_time": 933.75,
+   "peak_score": 0.8481,
+   "mean_margin": 0.1062,
+   "frames": 10,
+   "confidence": 0.96,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-123",
+     "score": 0.6868
+    },
+    {
+     "card_id": "me6-117",
+     "score": 0.6862
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6733
+    },
+    {
+     "card_id": "me6-135",
+     "score": 0.664
+    }
+   ],
+   "thumbnail": "thumbs/p06_043_me6-65.jpg",
+   "pack": 6,
+   "slot": 4,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-72",
+   "name": "Druddigon",
+   "number": "72",
+   "rarity": "Uncommon",
+   "start": 935.5,
+   "end": 937.5,
+   "peak_time": 936.25,
+   "peak_score": 0.8427,
+   "mean_margin": 0.1057,
+   "frames": 9,
+   "confidence": 0.918,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-111",
+     "score": 0.6905
+    },
+    {
+     "card_id": "me6-42",
+     "score": 0.6821
+    },
+    {
+     "card_id": "me6-53",
+     "score": 0.6779
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.6656
+    }
+   ],
+   "thumbnail": "thumbs/p06_044_me6-72.jpg",
+   "pack": 6,
+   "slot": 5,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-89",
+   "name": "Aarune",
+   "number": "89",
+   "rarity": "Uncommon",
+   "start": 939.75,
+   "end": 942.0,
+   "peak_time": 940.5,
+   "peak_score": 0.8197,
+   "mean_margin": 0.0397,
+   "frames": 9,
+   "confidence": 0.685,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-139",
+     "score": 0.7795
+    },
+    {
+     "card_id": "me6-125",
+     "score": 0.7371
+    },
+    {
+     "card_id": "me6-19",
+     "score": 0.6898
+    },
+    {
+     "card_id": "me6-49",
+     "score": 0.6648
+    }
+   ],
+   "thumbnail": "thumbs/p06_045_me6-89.jpg",
+   "pack": 6,
+   "slot": 6,
+   "reverse_guess": false,
+   "showings": [
+    {
+     "start": 945.5,
+     "end": 946.0,
+     "peak_time": 945.75,
+     "peak_score": 0.808,
+     "box": [
+      0.36102081934611,
+      0.475,
+      0.7189791361490886,
+      0.725
+     ],
+     "frames": 3
+    }
+   ]
+  },
+  {
+   "card_id": "me6-31",
+   "name": "Electivire",
+   "number": "31",
+   "rarity": "Uncommon",
+   "start": 947.75,
+   "end": 950.75,
+   "peak_time": 948.25,
+   "peak_score": 0.8382,
+   "mean_margin": 0.1348,
+   "frames": 13,
+   "confidence": 0.965,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-108",
+     "score": 0.6768
+    },
+    {
+     "card_id": "me6-138",
+     "score": 0.6744
+    },
+    {
+     "card_id": "me6-117",
+     "score": 0.673
+    },
+    {
+     "card_id": "me6-24",
+     "score": 0.668
+    }
+   ],
+   "thumbnail": "thumbs/p06_046_me6-31.jpg",
+   "pack": 6,
+   "slot": 7,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-30",
+   "name": "Electabuzz",
+   "number": "30",
+   "rarity": "Common",
+   "start": 951.0,
+   "end": 955.5,
+   "peak_time": 954.25,
+   "peak_score": 0.8299,
+   "mean_margin": 0.0944,
+   "frames": 19,
+   "confidence": 0.877,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-31",
+     "score": 0.7053
+    },
+    {
+     "card_id": "me6-86",
+     "score": 0.6818
+    },
+    {
+     "card_id": "me6-78",
+     "score": 0.6817
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.6659
+    }
+   ],
+   "thumbnail": "thumbs/p06_047_me6-30.jpg",
+   "pack": 6,
+   "slot": 8,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-111",
+   "name": "Groudon",
+   "number": "111",
+   "rarity": "Illustration Rare",
+   "start": 956.0,
+   "end": 964.75,
+   "peak_time": 959.5,
+   "peak_score": 0.8347,
+   "mean_margin": 0.0672,
+   "frames": 33,
+   "confidence": 0.823,
+   "box": [
+    0.15154166221618653,
+    0.4125,
+    0.6884583155314128,
+    0.7875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-53",
+     "score": 0.7695
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.7243
+    },
+    {
+     "card_id": "me6-107",
+     "score": 0.702
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.6824
+    }
+   ],
+   "thumbnail": "thumbs/p06_048_me6-111.jpg",
+   "pack": 6,
+   "slot": 9,
+   "reverse_guess": false,
+   "showings": [
+    {
+     "start": 969.75,
+     "end": 970.5,
+     "peak_time": 970.5,
+     "peak_score": 0.7308,
+     "box": [
+      0.36102081934611,
+      0.475,
+      0.7189791361490886,
+      0.725
+     ],
+     "frames": 4
+    },
+    {
+     "start": 980.0,
+     "end": 980.5,
+     "peak_time": 980.25,
+     "peak_score": 0.7564,
+     "box": [
+      0.24102083841959634,
+      0.475,
+      0.5989791870117187,
+      0.725
+     ],
+     "frames": 3
+    }
+   ]
+  },
+  {
+   "card_id": "me6-52",
+   "name": "Steelix",
+   "number": "52",
+   "rarity": "Rare",
+   "start": 965.25,
+   "end": 967.25,
+   "peak_time": 965.25,
+   "peak_score": 0.8335,
+   "mean_margin": 0.1487,
+   "frames": 9,
+   "confidence": 0.927,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-138",
+     "score": 0.6721
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.6691
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6678
+    },
+    {
+     "card_id": "me6-122",
+     "score": 0.654
+    }
+   ],
+   "thumbnail": "thumbs/p06_049_me6-52.jpg",
+   "pack": 6,
+   "slot": 10,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-61",
+   "name": "Carvanha",
+   "number": "61",
+   "rarity": "Common",
+   "start": 1050.75,
+   "end": 1052.5,
+   "peak_time": 1051.25,
+   "peak_score": 0.8153,
+   "mean_margin": 0.0955,
+   "frames": 8,
+   "confidence": 0.787,
+   "box": [
+    0.36102081934611,
+    0.475,
+    0.7189791361490886,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-117",
+     "score": 0.6607
+    },
+    {
+     "card_id": "me6-45",
+     "score": 0.6563
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.6546
+    },
+    {
+     "card_id": "me6-66",
+     "score": 0.6406
+    }
+   ],
+   "thumbnail": "thumbs/p07_050_me6-61.jpg",
+   "pack": 7,
+   "slot": 1,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-27",
+   "name": "Frillish",
+   "number": "27",
+   "rarity": "Common",
+   "start": 1053.25,
+   "end": 1056.0,
+   "peak_time": 1056.0,
+   "peak_score": 0.7946,
+   "mean_margin": 0.1176,
+   "frames": 12,
+   "confidence": 0.831,
+   "box": [
+    0.36102081934611,
+    0.475,
+    0.7189791361490886,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-81",
+     "score": 0.6874
+    },
+    {
+     "card_id": "me6-66",
+     "score": 0.6706
+    },
+    {
+     "card_id": "me6-120",
+     "score": 0.6523
+    },
+    {
+     "card_id": "me6-2",
+     "score": 0.6479
+    }
+   ],
+   "thumbnail": "thumbs/p07_051_me6-27.jpg",
+   "pack": 7,
+   "slot": 2,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-2",
+   "name": "Surskit",
+   "number": "2",
+   "rarity": "Common",
+   "start": 1056.5,
+   "end": 1059.0,
+   "peak_time": 1057.75,
+   "peak_score": 0.7694,
+   "mean_margin": 0.0908,
+   "frames": 11,
+   "confidence": 0.69,
+   "box": [
+    0.36102081934611,
+    0.475,
+    0.7189791361490886,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-81",
+     "score": 0.6672
+    },
+    {
+     "card_id": "me6-58",
+     "score": 0.6451
+    },
+    {
+     "card_id": "me6-1",
+     "score": 0.6291
+    },
+    {
+     "card_id": "me6-6",
+     "score": 0.6257
+    }
+   ],
+   "thumbnail": "thumbs/p07_052_me6-2.jpg",
+   "pack": 7,
+   "slot": 3,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-87",
+   "name": "Fletchinder",
+   "number": "87",
+   "rarity": "Common",
+   "start": 1059.5,
+   "end": 1062.25,
+   "peak_time": 1060.75,
+   "peak_score": 0.8023,
+   "mean_margin": 0.1192,
+   "frames": 12,
+   "confidence": 0.858,
+   "box": [
+    0.36102081934611,
+    0.475,
+    0.7189791361490886,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-86",
+     "score": 0.6946
+    },
+    {
+     "card_id": "me6-36",
+     "score": 0.6272
+    },
+    {
+     "card_id": "me6-123",
+     "score": 0.6221
+    },
+    {
+     "card_id": "me6-117",
+     "score": 0.6189
+    }
+   ],
+   "thumbnail": "thumbs/p07_053_me6-87.jpg",
+   "pack": 7,
+   "slot": 4,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-13",
+   "name": "Floragato",
+   "number": "13",
+   "rarity": "Uncommon",
+   "start": 1062.75,
+   "end": 1066.75,
+   "peak_time": 1065.75,
+   "peak_score": 0.8297,
+   "mean_margin": 0.1401,
+   "frames": 17,
+   "confidence": 0.94,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-27",
+     "score": 0.6733
+    },
+    {
+     "card_id": "me6-12",
+     "score": 0.6631
+    },
+    {
+     "card_id": "me6-1",
+     "score": 0.663
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6563
+    }
+   ],
+   "thumbnail": "thumbs/p07_054_me6-13.jpg",
+   "pack": 7,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-20",
+   "name": "Magmar",
+   "number": "20",
+   "rarity": "Uncommon",
+   "start": 1067.25,
+   "end": 1070.75,
+   "peak_time": 1069.5,
+   "peak_score": 0.8454,
+   "mean_margin": 0.0905,
+   "frames": 15,
+   "confidence": 0.913,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-21",
+     "score": 0.7606
+    },
+    {
+     "card_id": "me6-3",
+     "score": 0.6845
+    },
+    {
+     "card_id": "me6-6",
+     "score": 0.6734
+    },
+    {
+     "card_id": "me6-107",
+     "score": 0.6698
+    }
+   ],
+   "thumbnail": "thumbs/p07_055_me6-20.jpg",
+   "pack": 7,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-71",
+   "name": "Zarude",
+   "number": "71",
+   "rarity": "Uncommon",
+   "start": 1071.0,
+   "end": 1074.0,
+   "peak_time": 1071.0,
+   "peak_score": 0.8336,
+   "mean_margin": 0.0735,
+   "frames": 13,
+   "confidence": 0.836,
+   "box": [
+    0.31806249618530275,
+    0.44500001271565753,
+    0.7619375228881836,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-66",
+     "score": 0.7349
+    },
+    {
+     "card_id": "me6-112",
+     "score": 0.6875
+    },
+    {
+     "card_id": "me6-111",
+     "score": 0.6575
+    },
+    {
+     "card_id": "me6-117",
+     "score": 0.6549
+    }
+   ],
+   "thumbnail": "thumbs/p07_056_me6-71.jpg",
+   "pack": 7,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-10",
+   "name": "Wimpod",
+   "number": "10",
+   "rarity": "Common",
+   "start": 1074.5,
+   "end": 1078.75,
+   "peak_time": 1076.0,
+   "peak_score": 0.7823,
+   "mean_margin": 0.1174,
+   "frames": 18,
+   "confidence": 0.795,
+   "box": [
+    0.2715416590372721,
+    0.4125,
+    0.8084583282470703,
+    0.7875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-109",
+     "score": 0.6611
+    },
+    {
+     "card_id": "me6-117",
+     "score": 0.657
+    },
+    {
+     "card_id": "me6-123",
+     "score": 0.6515
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6509
+    }
+   ],
+   "thumbnail": "thumbs/p07_057_me6-10.jpg",
+   "pack": 7,
+   "slot": null,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-26",
+   "name": "Kyogre",
+   "number": "26",
+   "rarity": "Rare",
+   "start": 1083.0,
+   "end": 1088.0,
+   "peak_time": 1084.75,
+   "peak_score": 0.8497,
+   "mean_margin": 0.1663,
+   "frames": 21,
+   "confidence": 0.999,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-113",
+     "score": 0.6897
+    },
+    {
+     "card_id": "me6-68",
+     "score": 0.6625
+    },
+    {
+     "card_id": "me6-83",
+     "score": 0.6614
+    },
+    {
+     "card_id": "me6-41",
+     "score": 0.6532
+    }
+   ],
+   "thumbnail": "thumbs/p07_058_me6-26.jpg",
+   "pack": 7,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-64",
+   "name": "Purrloin",
+   "number": "64",
+   "rarity": "Common",
+   "start": 1148.0,
+   "end": 1150.75,
+   "peak_time": 1149.0,
+   "peak_score": 0.7802,
+   "mean_margin": 0.0957,
+   "frames": 12,
+   "confidence": 0.734,
+   "box": [
+    0.19806249936421713,
+    0.44500001271565753,
+    0.6419375101725261,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-117",
+     "score": 0.6648
+    },
+    {
+     "card_id": "me6-123",
+     "score": 0.6585
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6477
+    },
+    {
+     "card_id": "me6-62",
+     "score": 0.6329
+    }
+   ],
+   "thumbnail": "thumbs/p08_059_me6-64.jpg",
+   "pack": 8,
+   "slot": 1,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-44",
+   "name": "Hypno",
+   "number": "44",
+   "rarity": "Common",
+   "start": 1151.25,
+   "end": 1157.5,
+   "peak_time": 1153.5,
+   "peak_score": 0.8213,
+   "mean_margin": 0.1345,
+   "frames": 26,
+   "confidence": 0.915,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-117",
+     "score": 0.6666
+    },
+    {
+     "card_id": "me6-84",
+     "score": 0.6496
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6425
+    },
+    {
+     "card_id": "me6-121",
+     "score": 0.638
+    }
+   ],
+   "thumbnail": "thumbs/p08_060_me6-44.jpg",
+   "pack": 8,
+   "slot": 2,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-80",
+   "name": "Azurill",
+   "number": "80",
+   "rarity": "Common",
+   "start": 1157.75,
+   "end": 1163.5,
+   "peak_time": 1162.5,
+   "peak_score": 0.8282,
+   "mean_margin": 0.0961,
+   "frames": 24,
+   "confidence": 0.876,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-115",
+     "score": 0.7273
+    },
+    {
+     "card_id": "me6-37",
+     "score": 0.6726
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6591
+    },
+    {
+     "card_id": "me6-66",
+     "score": 0.6555
+    }
+   ],
+   "thumbnail": "thumbs/p08_061_me6-80.jpg",
+   "pack": 8,
+   "slot": 3,
+   "reverse_guess": false,
+   "showings": [
+    {
+     "start": 1181.0,
+     "end": 1185.0,
+     "peak_time": 1182.25,
+     "peak_score": 0.8486,
+     "box": [
+      0.24102083841959634,
+      0.375,
+      0.5989791870117187,
+      0.625
+     ],
+     "frames": 17
+    }
+   ]
+  },
+  {
+   "card_id": "me6-60",
+   "name": "Sableye",
+   "number": "60",
+   "rarity": "Common",
+   "start": 1164.0,
+   "end": 1166.5,
+   "peak_time": 1164.5,
+   "peak_score": 0.8301,
+   "mean_margin": 0.1369,
+   "frames": 11,
+   "confidence": 0.941,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-117",
+     "score": 0.6492
+    },
+    {
+     "card_id": "me6-2",
+     "score": 0.6417
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6417
+    },
+    {
+     "card_id": "me6-6",
+     "score": 0.6302
+    }
+   ],
+   "thumbnail": "thumbs/p08_062_me6-60.jpg",
+   "pack": 8,
+   "slot": 4,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-20",
+   "name": "Magmar",
+   "number": "20",
+   "rarity": "Uncommon",
+   "start": 1167.0,
+   "end": 1169.0,
+   "peak_time": 1167.25,
+   "peak_score": 0.8499,
+   "mean_margin": 0.0808,
+   "frames": 9,
+   "confidence": 0.877,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-21",
+     "score": 0.7716
+    },
+    {
+     "card_id": "me6-24",
+     "score": 0.6788
+    },
+    {
+     "card_id": "me6-3",
+     "score": 0.678
+    },
+    {
+     "card_id": "me6-69",
+     "score": 0.6764
+    }
+   ],
+   "thumbnail": "thumbs/p08_063_me6-20.jpg",
+   "pack": 8,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-98",
+   "name": "Legendary Trench",
+   "number": "98",
+   "rarity": "Uncommon",
+   "start": 1169.5,
+   "end": 1172.25,
+   "peak_time": 1170.5,
+   "peak_score": 0.7861,
+   "mean_margin": 0.1478,
+   "frames": 11,
+   "confidence": 0.812,
+   "box": [
+    0.2715416590372721,
+    0.4125,
+    0.8084583282470703,
+    0.7875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-96",
+     "score": 0.618
+    },
+    {
+     "card_id": "me6-99",
+     "score": 0.601
+    },
+    {
+     "card_id": "me6-117",
+     "score": 0.5801
+    },
+    {
+     "card_id": "me6-95",
+     "score": 0.576
+    }
+   ],
+   "thumbnail": "thumbs/p08_064_me6-98.jpg",
+   "pack": 8,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-99",
+   "name": "Legendary Trench",
+   "number": "99",
+   "rarity": "Uncommon",
+   "start": 1173.0,
+   "end": 1175.0,
+   "peak_time": 1174.25,
+   "peak_score": 0.7502,
+   "mean_margin": 0.053,
+   "frames": 7,
+   "confidence": 0.464,
+   "box": [
+    0.19806249936421713,
+    0.44500001271565753,
+    0.6419375101725261,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-97",
+     "score": 0.6987
+    },
+    {
+     "card_id": "me6-95",
+     "score": 0.658
+    },
+    {
+     "card_id": "me6-98",
+     "score": 0.6086
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.5923
+    }
+   ],
+   "thumbnail": "thumbs/p08_065_me6-99.jpg",
+   "pack": 8,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-53",
+   "name": "Groudon",
+   "number": "53",
+   "rarity": "Rare",
+   "start": 1175.75,
+   "end": 1180.5,
+   "peak_time": 1176.5,
+   "peak_score": 0.8401,
+   "mean_margin": 0.0721,
+   "frames": 19,
+   "confidence": 0.851,
+   "box": [
+    0.19806249936421713,
+    0.44500001271565753,
+    0.6419375101725261,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-111",
+     "score": 0.749
+    },
+    {
+     "card_id": "me6-72",
+     "score": 0.6906
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6624
+    },
+    {
+     "card_id": "me6-106",
+     "score": 0.6553
+    }
+   ],
+   "thumbnail": "thumbs/p08_066_me6-53.jpg",
+   "pack": 8,
+   "slot": null,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-5",
+   "name": "Cacturne",
+   "number": "5",
+   "rarity": "Rare",
+   "start": 1185.5,
+   "end": 1188.75,
+   "peak_time": 1187.5,
+   "peak_score": 0.7746,
+   "mean_margin": 0.1085,
+   "frames": 14,
+   "confidence": 0.749,
+   "box": [
+    0.31806249618530275,
+    0.34500001271565756,
+    0.7619375228881836,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-3",
+     "score": 0.6512
+    },
+    {
+     "card_id": "me6-19",
+     "score": 0.651
+    },
+    {
+     "card_id": "me6-1",
+     "score": 0.6385
+    },
+    {
+     "card_id": "me6-61",
+     "score": 0.6367
+    }
+   ],
+   "thumbnail": "thumbs/p08_067_me6-5.jpg",
+   "pack": 8,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-50",
+   "name": "Sandslash",
+   "number": "50",
+   "rarity": "Common",
+   "start": 1248.0,
+   "end": 1251.0,
+   "peak_time": 1249.25,
+   "peak_score": 0.8096,
+   "mean_margin": 0.0941,
+   "frames": 13,
+   "confidence": 0.817,
+   "box": [
+    0.19806249936421713,
+    0.44500001271565753,
+    0.6419375101725261,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-49",
+     "score": 0.7161
+    },
+    {
+     "card_id": "me6-61",
+     "score": 0.6888
+    },
+    {
+     "card_id": "me6-114",
+     "score": 0.6851
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6847
+    }
+   ],
+   "thumbnail": "thumbs/p09_068_me6-50.jpg",
+   "pack": 9,
+   "slot": 1,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-83",
+   "name": "Kecleon",
+   "number": "83",
+   "rarity": "Common",
+   "start": 1251.5,
+   "end": 1261.5,
+   "peak_time": 1256.5,
+   "peak_score": 0.8781,
+   "mean_margin": 0.1837,
+   "frames": 41,
+   "confidence": 1.0,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-117",
+     "score": 0.6752
+    },
+    {
+     "card_id": "me6-34",
+     "score": 0.6712
+    },
+    {
+     "card_id": "me6-86",
+     "score": 0.6621
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.6572
+    }
+   ],
+   "thumbnail": "thumbs/p09_069_me6-83.jpg",
+   "pack": 9,
+   "slot": 2,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-37",
+   "name": "Pawmi",
+   "number": "37",
+   "rarity": "Common",
+   "start": 1262.0,
+   "end": 1264.75,
+   "peak_time": 1263.75,
+   "peak_score": 0.8623,
+   "mean_margin": 0.1144,
+   "frames": 12,
+   "confidence": 0.986,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-38",
+     "score": 0.7345
+    },
+    {
+     "card_id": "me6-39",
+     "score": 0.7221
+    },
+    {
+     "card_id": "me6-49",
+     "score": 0.6869
+    },
+    {
+     "card_id": "me6-78",
+     "score": 0.6831
+    }
+   ],
+   "thumbnail": "thumbs/p09_070_me6-37.jpg",
+   "pack": 9,
+   "slot": 3,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-12",
+   "name": "Sprigatito",
+   "number": "12",
+   "rarity": "Common",
+   "start": 1265.0,
+   "end": 1267.25,
+   "peak_time": 1265.25,
+   "peak_score": 0.8194,
+   "mean_margin": 0.0769,
+   "frames": 9,
+   "confidence": 0.777,
+   "box": [
+    0.19806249936421713,
+    0.44500001271565753,
+    0.6419375101725261,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-105",
+     "score": 0.7471
+    },
+    {
+     "card_id": "me6-13",
+     "score": 0.6986
+    },
+    {
+     "card_id": "me6-15",
+     "score": 0.6659
+    },
+    {
+     "card_id": "me6-78",
+     "score": 0.6626
+    }
+   ],
+   "thumbnail": "thumbs/p09_071_me6-12.jpg",
+   "pack": 9,
+   "slot": 4,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-79",
+   "name": "Delibird",
+   "number": "79",
+   "rarity": "Uncommon",
+   "start": 1267.5,
+   "end": 1269.25,
+   "peak_time": 1268.25,
+   "peak_score": 0.7963,
+   "mean_margin": 0.1187,
+   "frames": 8,
+   "confidence": 0.789,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-6",
+     "score": 0.6597
+    },
+    {
+     "card_id": "me6-86",
+     "score": 0.6408
+    },
+    {
+     "card_id": "me6-1",
+     "score": 0.6388
+    },
+    {
+     "card_id": "me6-16",
+     "score": 0.6337
+    }
+   ],
+   "thumbnail": "thumbs/p09_072_me6-79.jpg",
+   "pack": 9,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-72",
+   "name": "Druddigon",
+   "number": "72",
+   "rarity": "Uncommon",
+   "start": 1269.75,
+   "end": 1271.5,
+   "peak_time": 1269.75,
+   "peak_score": 0.7955,
+   "mean_margin": 0.102,
+   "frames": 8,
+   "confidence": 0.745,
+   "box": [
+    0.19806249936421713,
+    0.44500001271565753,
+    0.6419375101725261,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-111",
+     "score": 0.6964
+    },
+    {
+     "card_id": "me6-53",
+     "score": 0.6604
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6585
+    },
+    {
+     "card_id": "me6-9",
+     "score": 0.6544
+    }
+   ],
+   "thumbnail": "thumbs/p09_073_me6-72.jpg",
+   "pack": 9,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": [
+    {
+     "start": 1277.25,
+     "end": 1279.25,
+     "peak_time": 1278.5,
+     "peak_score": 0.7693,
+     "box": [
+      0.24102083841959634,
+      0.375,
+      0.5989791870117187,
+      0.625
+     ],
+     "frames": 8
+    }
+   ]
+  },
+  {
+   "card_id": "me6-93",
+   "name": "Grisham",
+   "number": "93",
+   "rarity": "Uncommon",
+   "start": 1271.75,
+   "end": 1274.0,
+   "peak_time": 1272.0,
+   "peak_score": 0.7877,
+   "mean_margin": 0.1703,
+   "frames": 10,
+   "confidence": 0.817,
+   "box": [
+    0.19806249936421713,
+    0.44500001271565753,
+    0.6419375101725261,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-35",
+     "score": 0.629
+    },
+    {
+     "card_id": "me6-45",
+     "score": 0.6172
+    },
+    {
+     "card_id": "me6-49",
+     "score": 0.6122
+    },
+    {
+     "card_id": "me6-53",
+     "score": 0.6095
+    }
+   ],
+   "thumbnail": "thumbs/p09_074_me6-93.jpg",
+   "pack": 9,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-35",
+   "name": "Thundurus",
+   "number": "35",
+   "rarity": "Uncommon",
+   "start": 1274.5,
+   "end": 1276.75,
+   "peak_time": 1275.0,
+   "peak_score": 0.8006,
+   "mean_margin": 0.0916,
+   "frames": 10,
+   "confidence": 0.784,
+   "box": [
+    0.31806249618530275,
+    0.34500001271565756,
+    0.7619375228881836,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-33",
+     "score": 0.6961
+    },
+    {
+     "card_id": "me6-54",
+     "score": 0.6719
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.6708
+    },
+    {
+     "card_id": "me6-136",
+     "score": 0.6628
+    }
+   ],
+   "thumbnail": "thumbs/p09_075_me6-35.jpg",
+   "pack": 9,
+   "slot": null,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-75",
+   "name": "Kommo-o",
+   "number": "75",
+   "rarity": "Rare",
+   "start": 1279.75,
+   "end": 1281.0,
+   "peak_time": 1280.75,
+   "peak_score": 0.7864,
+   "mean_margin": 0.1037,
+   "frames": 6,
+   "confidence": 0.672,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-121",
+     "score": 0.6897
+    },
+    {
+     "card_id": "me6-33",
+     "score": 0.6837
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.6818
+    },
+    {
+     "card_id": "me6-74",
+     "score": 0.6757
+    }
+   ],
+   "thumbnail": "thumbs/p09_076_me6-75.jpg",
+   "pack": 9,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-34",
+   "name": "Rotom",
+   "number": "34",
+   "rarity": "Common",
+   "start": 1333.5,
+   "end": 1340.5,
+   "peak_time": 1340.0,
+   "peak_score": 0.8746,
+   "mean_margin": 0.1509,
+   "frames": 29,
+   "confidence": 1.0,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-23",
+     "score": 0.7117
+    },
+    {
+     "card_id": "me6-32",
+     "score": 0.7045
+    },
+    {
+     "card_id": "me6-121",
+     "score": 0.7012
+    },
+    {
+     "card_id": "me6-37",
+     "score": 0.6735
+    }
+   ],
+   "thumbnail": "thumbs/p10_077_me6-34.jpg",
+   "pack": 10,
+   "slot": 1,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-83",
+   "name": "Kecleon",
+   "number": "83",
+   "rarity": "Common",
+   "start": 1341.0,
+   "end": 1343.5,
+   "peak_time": 1342.25,
+   "peak_score": 0.8505,
+   "mean_margin": 0.1707,
+   "frames": 11,
+   "confidence": 1.0,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-117",
+     "score": 0.6555
+    },
+    {
+     "card_id": "me6-34",
+     "score": 0.6396
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6352
+    },
+    {
+     "card_id": "me6-9",
+     "score": 0.6344
+    }
+   ],
+   "thumbnail": "thumbs/p10_078_me6-83.jpg",
+   "pack": 10,
+   "slot": 2,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-3",
+   "name": "Masquerain",
+   "number": "3",
+   "rarity": "Common",
+   "start": 1343.75,
+   "end": 1345.5,
+   "peak_time": 1344.75,
+   "peak_score": 0.8421,
+   "mean_margin": 0.0911,
+   "frames": 8,
+   "confidence": 0.854,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-104",
+     "score": 0.756
+    },
+    {
+     "card_id": "me6-78",
+     "score": 0.6691
+    },
+    {
+     "card_id": "me6-1",
+     "score": 0.6627
+    },
+    {
+     "card_id": "me6-69",
+     "score": 0.6608
+    }
+   ],
+   "thumbnail": "thumbs/p10_079_me6-3.jpg",
+   "pack": 10,
+   "slot": 3,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-74",
+   "name": "Hakamo-o",
+   "number": "74",
+   "rarity": "Common",
+   "start": 1346.0,
+   "end": 1348.0,
+   "peak_time": 1347.75,
+   "peak_score": 0.8209,
+   "mean_margin": 0.1224,
+   "frames": 9,
+   "confidence": 0.889,
+   "box": [
+    0.19806249936421713,
+    0.44500001271565753,
+    0.6419375101725261,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-1",
+     "score": 0.6913
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.6699
+    },
+    {
+     "card_id": "me6-73",
+     "score": 0.6671
+    },
+    {
+     "card_id": "me6-33",
+     "score": 0.6529
+    }
+   ],
+   "thumbnail": "thumbs/p10_080_me6-74.jpg",
+   "pack": 10,
+   "slot": 4,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-93",
+   "name": "Grisham",
+   "number": "93",
+   "rarity": "Uncommon",
+   "start": 1348.25,
+   "end": 1350.0,
+   "peak_time": 1348.75,
+   "peak_score": 0.8181,
+   "mean_margin": 0.1655,
+   "frames": 8,
+   "confidence": 0.856,
+   "box": [
+    0.19806249936421713,
+    0.44500001271565753,
+    0.6419375101725261,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-97",
+     "score": 0.6017
+    },
+    {
+     "card_id": "me6-35",
+     "score": 0.5973
+    },
+    {
+     "card_id": "me6-139",
+     "score": 0.5943
+    },
+    {
+     "card_id": "me6-89",
+     "score": 0.594
+    }
+   ],
+   "thumbnail": "thumbs/p10_081_me6-93.jpg",
+   "pack": 10,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-85",
+   "name": "Tornadus",
+   "number": "85",
+   "rarity": "Uncommon",
+   "start": 1350.25,
+   "end": 1353.0,
+   "peak_time": 1352.25,
+   "peak_score": 0.7966,
+   "mean_margin": 0.1155,
+   "frames": 11,
+   "confidence": 0.832,
+   "box": [
+    0.31806249618530275,
+    0.44500001271565753,
+    0.7619375228881836,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-35",
+     "score": 0.6697
+    },
+    {
+     "card_id": "me6-54",
+     "score": 0.6538
+    },
+    {
+     "card_id": "me6-59",
+     "score": 0.6433
+    },
+    {
+     "card_id": "me6-1",
+     "score": 0.6378
+    }
+   ],
+   "thumbnail": "thumbs/p10_082_me6-85.jpg",
+   "pack": 10,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-63",
+   "name": "Darkrai",
+   "number": "63",
+   "rarity": "Uncommon",
+   "start": 1353.25,
+   "end": 1370.0,
+   "peak_time": 1360.75,
+   "peak_score": 0.8323,
+   "mean_margin": 0.1255,
+   "frames": 56,
+   "confidence": 0.948,
+   "box": [
+    0.31806249618530275,
+    0.44500001271565753,
+    0.7619375228881836,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-51",
+     "score": 0.6431
+    },
+    {
+     "card_id": "me6-62",
+     "score": 0.6425
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6407
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.6391
+    }
+   ],
+   "thumbnail": "thumbs/p10_083_me6-63.jpg",
+   "pack": 10,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-37",
+   "name": "Pawmi",
+   "number": "37",
+   "rarity": "Common",
+   "start": 1370.75,
+   "end": 1372.5,
+   "peak_time": 1372.25,
+   "peak_score": 0.8216,
+   "mean_margin": 0.1053,
+   "frames": 8,
+   "confidence": 0.83,
+   "box": [
+    0.2715416590372721,
+    0.4125,
+    0.8084583282470703,
+    0.7875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-38",
+     "score": 0.6941
+    },
+    {
+     "card_id": "me6-49",
+     "score": 0.692
+    },
+    {
+     "card_id": "me6-39",
+     "score": 0.6906
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6871
+    }
+   ],
+   "thumbnail": "thumbs/p10_084_me6-37.jpg",
+   "pack": 10,
+   "slot": null,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-121",
+   "name": "Raikou ex",
+   "number": "121",
+   "rarity": "Ultra Rare",
+   "start": 1373.0,
+   "end": 1377.25,
+   "peak_time": 1376.0,
+   "peak_score": 0.8336,
+   "mean_margin": 0.0683,
+   "frames": 10,
+   "confidence": 0.823,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-33",
+     "score": 0.7455
+    },
+    {
+     "card_id": "me6-123",
+     "score": 0.7212
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.6914
+    },
+    {
+     "card_id": "me6-47",
+     "score": 0.6855
+    }
+   ],
+   "thumbnail": "thumbs/p10_085_me6-121.jpg",
+   "pack": 10,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": [
+    {
+     "start": 1389.5,
+     "end": 1391.25,
+     "peak_time": 1391.0,
+     "peak_score": 0.7859,
+     "box": [
+      0.19806249936421713,
+      0.34500001271565756,
+      0.6419375101725261,
+      0.6549999872843425
+     ],
+     "frames": 7
+    }
+   ]
+  },
+  {
+   "card_id": "me6-49",
+   "name": "Sandshrew",
+   "number": "49",
+   "rarity": "Common",
+   "start": 1470.25,
+   "end": 1473.0,
+   "peak_time": 1470.5,
+   "peak_score": 0.8024,
+   "mean_margin": 0.1034,
+   "frames": 12,
+   "confidence": 0.819,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-78",
+     "score": 0.6933
+    },
+    {
+     "card_id": "me6-6",
+     "score": 0.6854
+    },
+    {
+     "card_id": "me6-50",
+     "score": 0.6743
+    },
+    {
+     "card_id": "me6-114",
+     "score": 0.67
+    }
+   ],
+   "thumbnail": "thumbs/p11_086_me6-49.jpg",
+   "pack": 11,
+   "slot": 1,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-76",
+   "name": "Cyclizar",
+   "number": "76",
+   "rarity": "Common",
+   "start": 1473.75,
+   "end": 1474.75,
+   "peak_time": 1474.0,
+   "peak_score": 0.7217,
+   "mean_margin": 0.0927,
+   "frames": 4,
+   "confidence": 0.404,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-122",
+     "score": 0.6356
+    },
+    {
+     "card_id": "me6-33",
+     "score": 0.6182
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.6171
+    },
+    {
+     "card_id": "me6-93",
+     "score": 0.6128
+    }
+   ],
+   "thumbnail": "thumbs/p11_087_me6-76.jpg",
+   "pack": 11,
+   "slot": 2,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-58",
+   "name": "Spinarak",
+   "number": "58",
+   "rarity": "Common",
+   "start": 1475.5,
+   "end": 1477.25,
+   "peak_time": 1476.25,
+   "peak_score": 0.806,
+   "mean_margin": 0.108,
+   "frames": 8,
+   "confidence": 0.791,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-105",
+     "score": 0.7072
+    },
+    {
+     "card_id": "me6-2",
+     "score": 0.6878
+    },
+    {
+     "card_id": "me6-32",
+     "score": 0.6633
+    },
+    {
+     "card_id": "me6-27",
+     "score": 0.6601
+    }
+   ],
+   "thumbnail": "thumbs/p11_088_me6-58.jpg",
+   "pack": 11,
+   "slot": 3,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-43",
+   "name": "Drowzee",
+   "number": "43",
+   "rarity": "Common",
+   "start": 1478.0,
+   "end": 1479.5,
+   "peak_time": 1478.5,
+   "peak_score": 0.77,
+   "mean_margin": 0.1353,
+   "frames": 7,
+   "confidence": 0.69,
+   "box": [
+    0.36102081934611,
+    0.275,
+    0.7189791361490886,
+    0.525
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-109",
+     "score": 0.6469
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.6207
+    },
+    {
+     "card_id": "me6-106",
+     "score": 0.6194
+    },
+    {
+     "card_id": "me6-122",
+     "score": 0.6178
+    }
+   ],
+   "thumbnail": "thumbs/p11_089_me6-43.jpg",
+   "pack": 11,
+   "slot": 4,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-31",
+   "name": "Electivire",
+   "number": "31",
+   "rarity": "Uncommon",
+   "start": 1479.75,
+   "end": 1481.25,
+   "peak_time": 1480.75,
+   "peak_score": 0.8038,
+   "mean_margin": 0.1289,
+   "frames": 7,
+   "confidence": 0.789,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-108",
+     "score": 0.6737
+    },
+    {
+     "card_id": "me6-78",
+     "score": 0.6534
+    },
+    {
+     "card_id": "me6-30",
+     "score": 0.644
+    },
+    {
+     "card_id": "me6-36",
+     "score": 0.6394
+    }
+   ],
+   "thumbnail": "thumbs/p11_090_me6-31.jpg",
+   "pack": 11,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-63",
+   "name": "Darkrai",
+   "number": "63",
+   "rarity": "Uncommon",
+   "start": 1481.75,
+   "end": 1483.0,
+   "peak_time": 1482.75,
+   "peak_score": 0.8012,
+   "mean_margin": 0.1355,
+   "frames": 6,
+   "confidence": 0.757,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-109",
+     "score": 0.639
+    },
+    {
+     "card_id": "me6-117",
+     "score": 0.637
+    },
+    {
+     "card_id": "me6-122",
+     "score": 0.6327
+    },
+    {
+     "card_id": "me6-123",
+     "score": 0.6326
+    }
+   ],
+   "thumbnail": "thumbs/p11_091_me6-63.jpg",
+   "pack": 11,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-8",
+   "name": "Shaymin",
+   "number": "8",
+   "rarity": "Uncommon",
+   "start": 1485.25,
+   "end": 1488.75,
+   "peak_time": 1486.0,
+   "peak_score": 0.8352,
+   "mean_margin": 0.1262,
+   "frames": 15,
+   "confidence": 0.957,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-81",
+     "score": 0.6864
+    },
+    {
+     "card_id": "me6-62",
+     "score": 0.6798
+    },
+    {
+     "card_id": "me6-61",
+     "score": 0.6767
+    },
+    {
+     "card_id": "me6-37",
+     "score": 0.6621
+    }
+   ],
+   "thumbnail": "thumbs/p11_092_me6-8.jpg",
+   "pack": 11,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-24",
+   "name": "Heatmor",
+   "number": "24",
+   "rarity": "Common",
+   "start": 1489.25,
+   "end": 1491.75,
+   "peak_time": 1491.0,
+   "peak_score": 0.8416,
+   "mean_margin": 0.1325,
+   "frames": 11,
+   "confidence": 0.975,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-31",
+     "score": 0.6666
+    },
+    {
+     "card_id": "me6-51",
+     "score": 0.6557
+    },
+    {
+     "card_id": "me6-95",
+     "score": 0.6538
+    },
+    {
+     "card_id": "me6-23",
+     "score": 0.6531
+    }
+   ],
+   "thumbnail": "thumbs/p11_093_me6-24.jpg",
+   "pack": 11,
+   "slot": null,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-53",
+   "name": "Groudon",
+   "number": "53",
+   "rarity": "Rare",
+   "start": 1492.5,
+   "end": 1495.0,
+   "peak_time": 1494.0,
+   "peak_score": 0.8149,
+   "mean_margin": 0.0768,
+   "frames": 9,
+   "confidence": 0.764,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-111",
+     "score": 0.7532
+    },
+    {
+     "card_id": "me6-72",
+     "score": 0.6903
+    },
+    {
+     "card_id": "me6-34",
+     "score": 0.6652
+    },
+    {
+     "card_id": "me6-106",
+     "score": 0.6636
+    }
+   ],
+   "thumbnail": "thumbs/p11_094_me6-53.jpg",
+   "pack": 11,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-16",
+   "name": "Dolliv",
+   "number": "16",
+   "rarity": "Common",
+   "start": 1641.75,
+   "end": 1646.25,
+   "peak_time": 1643.0,
+   "peak_score": 0.8318,
+   "mean_margin": 0.1369,
+   "frames": 19,
+   "confidence": 0.946,
+   "box": [
+    0.19806249936421713,
+    0.44500001271565753,
+    0.6419375101725261,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-15",
+     "score": 0.6734
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6544
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6293
+    },
+    {
+     "card_id": "me6-27",
+     "score": 0.6284
+    }
+   ],
+   "thumbnail": "thumbs/p12_095_me6-16.jpg",
+   "pack": 12,
+   "slot": 1,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-58",
+   "name": "Spinarak",
+   "number": "58",
+   "rarity": "Common",
+   "start": 1646.75,
+   "end": 1648.25,
+   "peak_time": 1646.75,
+   "peak_score": 0.8206,
+   "mean_margin": 0.1232,
+   "frames": 7,
+   "confidence": 0.839,
+   "box": [
+    0.19806249936421713,
+    0.44500001271565753,
+    0.6419375101725261,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-105",
+     "score": 0.6905
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6878
+    },
+    {
+     "card_id": "me6-2",
+     "score": 0.676
+    },
+    {
+     "card_id": "me6-27",
+     "score": 0.6759
+    }
+   ],
+   "thumbnail": "thumbs/p12_096_me6-58.jpg",
+   "pack": 12,
+   "slot": 2,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-24",
+   "name": "Heatmor",
+   "number": "24",
+   "rarity": "Common",
+   "start": 1648.75,
+   "end": 1650.0,
+   "peak_time": 1648.75,
+   "peak_score": 0.8187,
+   "mean_margin": 0.1394,
+   "frames": 6,
+   "confidence": 0.808,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-31",
+     "score": 0.6677
+    },
+    {
+     "card_id": "me6-52",
+     "score": 0.6548
+    },
+    {
+     "card_id": "me6-19",
+     "score": 0.6513
+    },
+    {
+     "card_id": "me6-1",
+     "score": 0.6422
+    }
+   ],
+   "thumbnail": "thumbs/p12_097_me6-24.jpg",
+   "pack": 12,
+   "slot": 3,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-49",
+   "name": "Sandshrew",
+   "number": "49",
+   "rarity": "Common",
+   "start": 1650.5,
+   "end": 1651.75,
+   "peak_time": 1651.5,
+   "peak_score": 0.7873,
+   "mean_margin": 0.1124,
+   "frames": 6,
+   "confidence": 0.697,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-6",
+     "score": 0.6712
+    },
+    {
+     "card_id": "me6-50",
+     "score": 0.6672
+    },
+    {
+     "card_id": "me6-78",
+     "score": 0.6662
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.6583
+    }
+   ],
+   "thumbnail": "thumbs/p12_098_me6-49.jpg",
+   "pack": 12,
+   "slot": 4,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-100",
+   "name": "Mega Rayquaza Cap",
+   "number": "100",
+   "rarity": "Uncommon",
+   "start": 1652.0,
+   "end": 1654.5,
+   "peak_time": 1652.25,
+   "peak_score": 0.8479,
+   "mean_margin": 0.1722,
+   "frames": 11,
+   "confidence": 0.994,
+   "box": [
+    0.19806249936421713,
+    0.44500001271565753,
+    0.6419375101725261,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-84",
+     "score": 0.6514
+    },
+    {
+     "card_id": "me6-122",
+     "score": 0.6396
+    },
+    {
+     "card_id": "me6-3",
+     "score": 0.6364
+    },
+    {
+     "card_id": "me6-14",
+     "score": 0.6345
+    }
+   ],
+   "thumbnail": "thumbs/p12_099_me6-100.jpg",
+   "pack": 12,
+   "slot": 5,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-28",
+   "name": "Jellicent",
+   "number": "28",
+   "rarity": "Uncommon",
+   "start": 1655.0,
+   "end": 1656.75,
+   "peak_time": 1655.25,
+   "peak_score": 0.8078,
+   "mean_margin": 0.1601,
+   "frames": 8,
+   "confidence": 0.826,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-32",
+     "score": 0.6413
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6179
+    },
+    {
+     "card_id": "me6-27",
+     "score": 0.6088
+    },
+    {
+     "card_id": "me6-123",
+     "score": 0.6078
+    }
+   ],
+   "thumbnail": "thumbs/p12_100_me6-28.jpg",
+   "pack": 12,
+   "slot": 6,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-35",
+   "name": "Thundurus",
+   "number": "35",
+   "rarity": "Uncommon",
+   "start": 1657.25,
+   "end": 1659.25,
+   "peak_time": 1657.25,
+   "peak_score": 0.7993,
+   "mean_margin": 0.1355,
+   "frames": 9,
+   "confidence": 0.826,
+   "box": [
+    0.19806249936421713,
+    0.44500001271565753,
+    0.6419375101725261,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-109",
+     "score": 0.6564
+    },
+    {
+     "card_id": "me6-33",
+     "score": 0.6447
+    },
+    {
+     "card_id": "me6-85",
+     "score": 0.6437
+    },
+    {
+     "card_id": "me6-54",
+     "score": 0.6398
+    }
+   ],
+   "thumbnail": "thumbs/p12_101_me6-35.jpg",
+   "pack": 12,
+   "slot": 7,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-82",
+   "name": "Altaria",
+   "number": "82",
+   "rarity": "Rare",
+   "start": 1660.0,
+   "end": 1662.5,
+   "peak_time": 1661.0,
+   "peak_score": 0.7462,
+   "mean_margin": 0.0434,
+   "frames": 6,
+   "confidence": 0.403,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-116",
+     "score": 0.708
+    },
+    {
+     "card_id": "me6-66",
+     "score": 0.6377
+    },
+    {
+     "card_id": "me6-61",
+     "score": 0.631
+    },
+    {
+     "card_id": "me6-45",
+     "score": 0.6289
+    }
+   ],
+   "thumbnail": "thumbs/p12_102_me6-82.jpg",
+   "pack": 12,
+   "slot": 8,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-2",
+   "name": "Surskit",
+   "number": "2",
+   "rarity": "Common",
+   "start": 1663.5,
+   "end": 1665.5,
+   "peak_time": 1664.25,
+   "peak_score": 0.7753,
+   "mean_margin": 0.0933,
+   "frames": 9,
+   "confidence": 0.689,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-81",
+     "score": 0.6651
+    },
+    {
+     "card_id": "me6-58",
+     "score": 0.6636
+    },
+    {
+     "card_id": "me6-61",
+     "score": 0.6626
+    },
+    {
+     "card_id": "me6-27",
+     "score": 0.6508
+    }
+   ],
+   "thumbnail": "thumbs/p12_103_me6-2.jpg",
+   "pack": 12,
+   "slot": 9,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-88",
+   "name": "Talonflame ex",
+   "number": "88",
+   "rarity": "Double Rare",
+   "start": 1666.0,
+   "end": 1668.5,
+   "peak_time": 1668.5,
+   "peak_score": 0.8269,
+   "mean_margin": 0.052,
+   "frames": 5,
+   "confidence": 0.637,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-124",
+     "score": 0.775
+    },
+    {
+     "card_id": "me6-121",
+     "score": 0.6657
+    },
+    {
+     "card_id": "me6-33",
+     "score": 0.6613
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.6508
+    }
+   ],
+   "thumbnail": "thumbs/p12_104_me6-88.jpg",
+   "pack": 12,
+   "slot": 10,
+   "reverse_guess": false,
+   "showings": [
+    {
+     "start": 1670.0,
+     "end": 1671.5,
+     "peak_time": 1670.75,
+     "peak_score": 0.8515,
+     "box": [
+      0.24102083841959634,
+      0.375,
+      0.5989791870117187,
+      0.625
+     ],
+     "frames": 6
+    }
+   ]
+  },
+  {
+   "card_id": "me6-4",
+   "name": "Cacnea",
+   "number": "4",
+   "rarity": "Common",
+   "start": 1732.75,
+   "end": 1735.5,
+   "peak_time": 1733.25,
+   "peak_score": 0.7891,
+   "mean_margin": 0.116,
+   "frames": 12,
+   "confidence": 0.811,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-6",
+     "score": 0.6532
+    },
+    {
+     "card_id": "me6-15",
+     "score": 0.6432
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6403
+    },
+    {
+     "card_id": "me6-2",
+     "score": 0.637
+    }
+   ],
+   "thumbnail": "thumbs/p13_105_me6-4.jpg",
+   "pack": 13,
+   "slot": 1,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-56",
+   "name": "Nidorina",
+   "number": "56",
+   "rarity": "Common",
+   "start": 1736.0,
+   "end": 1737.75,
+   "peak_time": 1737.5,
+   "peak_score": 0.7789,
+   "mean_margin": 0.1018,
+   "frames": 8,
+   "confidence": 0.695,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-55",
+     "score": 0.6775
+    },
+    {
+     "card_id": "me6-66",
+     "score": 0.6754
+    },
+    {
+     "card_id": "me6-78",
+     "score": 0.6684
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6465
+    }
+   ],
+   "thumbnail": "thumbs/p13_106_me6-56.jpg",
+   "pack": 13,
+   "slot": 2,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-83",
+   "name": "Kecleon",
+   "number": "83",
+   "rarity": "Common",
+   "start": 1738.25,
+   "end": 1739.75,
+   "peak_time": 1739.25,
+   "peak_score": 0.8506,
+   "mean_margin": 0.1652,
+   "frames": 7,
+   "confidence": 0.925,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-32",
+     "score": 0.6638
+    },
+    {
+     "card_id": "me6-34",
+     "score": 0.659
+    },
+    {
+     "card_id": "me6-1",
+     "score": 0.6578
+    },
+    {
+     "card_id": "me6-86",
+     "score": 0.6556
+    }
+   ],
+   "thumbnail": "thumbs/p13_107_me6-83.jpg",
+   "pack": 13,
+   "slot": 3,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-68",
+   "name": "Inkay",
+   "number": "68",
+   "rarity": "Common",
+   "start": 1740.0,
+   "end": 1744.75,
+   "peak_time": 1742.25,
+   "peak_score": 0.8505,
+   "mean_margin": 0.1032,
+   "frames": 20,
+   "confidence": 0.958,
+   "box": [
+    0.15154166221618653,
+    0.3125,
+    0.6884583155314128,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-113",
+     "score": 0.7147
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6574
+    },
+    {
+     "card_id": "me6-123",
+     "score": 0.653
+    },
+    {
+     "card_id": "me6-117",
+     "score": 0.6341
+    }
+   ],
+   "thumbnail": "thumbs/p13_108_me6-68.jpg",
+   "pack": 13,
+   "slot": 4,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-54",
+   "name": "Landorus",
+   "number": "54",
+   "rarity": "Uncommon",
+   "start": 1745.25,
+   "end": 1747.0,
+   "peak_time": 1746.25,
+   "peak_score": 0.7767,
+   "mean_margin": 0.1,
+   "frames": 8,
+   "confidence": 0.684,
+   "box": [
+    0.31806249618530275,
+    0.44500001271565753,
+    0.7619375228881836,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-35",
+     "score": 0.6759
+    },
+    {
+     "card_id": "me6-50",
+     "score": 0.6609
+    },
+    {
+     "card_id": "me6-85",
+     "score": 0.6588
+    },
+    {
+     "card_id": "me6-111",
+     "score": 0.6465
+    }
+   ],
+   "thumbnail": "thumbs/p13_109_me6-54.jpg",
+   "pack": 13,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-20",
+   "name": "Magmar",
+   "number": "20",
+   "rarity": "Uncommon",
+   "start": 1747.25,
+   "end": 1749.0,
+   "peak_time": 1747.5,
+   "peak_score": 0.8337,
+   "mean_margin": 0.0934,
+   "frames": 8,
+   "confidence": 0.836,
+   "box": [
+    0.19806249936421713,
+    0.44500001271565753,
+    0.6419375101725261,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-21",
+     "score": 0.7352
+    },
+    {
+     "card_id": "me6-24",
+     "score": 0.6775
+    },
+    {
+     "card_id": "me6-107",
+     "score": 0.672
+    },
+    {
+     "card_id": "me6-3",
+     "score": 0.6607
+    }
+   ],
+   "thumbnail": "thumbs/p13_110_me6-20.jpg",
+   "pack": 13,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-100",
+   "name": "Mega Rayquaza Cap",
+   "number": "100",
+   "rarity": "Uncommon",
+   "start": 1749.5,
+   "end": 1750.75,
+   "peak_time": 1749.5,
+   "peak_score": 0.8306,
+   "mean_margin": 0.1718,
+   "frames": 6,
+   "confidence": 0.843,
+   "box": [
+    0.19806249936421713,
+    0.44500001271565753,
+    0.6419375101725261,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-84",
+     "score": 0.6377
+    },
+    {
+     "card_id": "me6-3",
+     "score": 0.6322
+    },
+    {
+     "card_id": "me6-14",
+     "score": 0.6194
+    },
+    {
+     "card_id": "me6-69",
+     "score": 0.6123
+    }
+   ],
+   "thumbnail": "thumbs/p13_111_me6-100.jpg",
+   "pack": 13,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-106",
+   "name": "Growlithe",
+   "number": "106",
+   "rarity": "Illustration Rare",
+   "start": 1754.5,
+   "end": 1759.0,
+   "peak_time": 1756.0,
+   "peak_score": 0.8822,
+   "mean_margin": 0.1265,
+   "frames": 19,
+   "confidence": 1.0,
+   "box": [
+    0.15154166221618653,
+    0.3125,
+    0.6884583155314128,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-18",
+     "score": 0.7248
+    },
+    {
+     "card_id": "me6-114",
+     "score": 0.6578
+    },
+    {
+     "card_id": "me6-111",
+     "score": 0.6572
+    },
+    {
+     "card_id": "me6-43",
+     "score": 0.6565
+    }
+   ],
+   "thumbnail": "thumbs/p13_112_me6-106.jpg",
+   "pack": 13,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": [
+    {
+     "start": 1761.75,
+     "end": 1770.5,
+     "peak_time": 1765.5,
+     "peak_score": 0.8384,
+     "box": [
+      0.31806249618530275,
+      0.34500001271565756,
+      0.7619375228881836,
+      0.6549999872843425
+     ],
+     "frames": 34
+    },
+    {
+     "start": 1775.0,
+     "end": 1775.75,
+     "peak_time": 1775.0,
+     "peak_score": 0.7924,
+     "box": [
+      0.36102081934611,
+      0.475,
+      0.7189791361490886,
+      0.725
+     ],
+     "frames": 4
+    },
+    {
+     "start": 1788.25,
+     "end": 1793.0,
+     "peak_time": 1788.25,
+     "peak_score": 0.833,
+     "box": [
+      0.19806249936421713,
+      0.34500001271565756,
+      0.6419375101725261,
+      0.6549999872843425
+     ],
+     "frames": 16
+    },
+    {
+     "start": 1891.5,
+     "end": 1894.0,
+     "peak_time": 1893.0,
+     "peak_score": 0.8272,
+     "box": [
+      0.19806249936421713,
+      0.34500001271565756,
+      0.6419375101725261,
+      0.6549999872843425
+     ],
+     "frames": 10
+    },
+    {
+     "start": 2914.5,
+     "end": 2919.5,
+     "peak_time": 2914.75,
+     "peak_score": 0.827,
+     "box": [
+      0.36102081934611,
+      0.375,
+      0.7189791361490886,
+      0.625
+     ],
+     "frames": 14
+    }
+   ]
+  },
+  {
+   "card_id": "me6-57",
+   "name": "Nidoqueen",
+   "number": "57",
+   "rarity": "Rare",
+   "start": 1759.5,
+   "end": 1760.5,
+   "peak_time": 1760.0,
+   "peak_score": 0.7994,
+   "mean_margin": 0.1249,
+   "frames": 5,
+   "confidence": 0.726,
+   "box": [
+    0.15154166221618653,
+    0.3125,
+    0.6884583155314128,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-55",
+     "score": 0.6976
+    },
+    {
+     "card_id": "me6-56",
+     "score": 0.6772
+    },
+    {
+     "card_id": "me6-3",
+     "score": 0.6493
+    },
+    {
+     "card_id": "me6-49",
+     "score": 0.6363
+    }
+   ],
+   "thumbnail": "thumbs/p13_113_me6-57.jpg",
+   "pack": 13,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-65",
+   "name": "Liepard",
+   "number": "65",
+   "rarity": "Common",
+   "start": 1842.75,
+   "end": 1844.5,
+   "peak_time": 1844.0,
+   "peak_score": 0.8531,
+   "mean_margin": 0.1424,
+   "frames": 8,
+   "confidence": 0.95,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-62",
+     "score": 0.6625
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6539
+    },
+    {
+     "card_id": "me6-123",
+     "score": 0.6513
+    },
+    {
+     "card_id": "me6-117",
+     "score": 0.6429
+    }
+   ],
+   "thumbnail": "thumbs/p14_114_me6-65.jpg",
+   "pack": 14,
+   "slot": 1,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-43",
+   "name": "Drowzee",
+   "number": "43",
+   "rarity": "Common",
+   "start": 1845.0,
+   "end": 1846.75,
+   "peak_time": 1845.75,
+   "peak_score": 0.8165,
+   "mean_margin": 0.1489,
+   "frames": 8,
+   "confidence": 0.852,
+   "box": [
+    0.24102083841959634,
+    0.275,
+    0.5989791870117187,
+    0.525
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-9",
+     "score": 0.6288
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6233
+    },
+    {
+     "card_id": "me6-106",
+     "score": 0.6233
+    },
+    {
+     "card_id": "me6-15",
+     "score": 0.62
+    }
+   ],
+   "thumbnail": "thumbs/p14_115_me6-43.jpg",
+   "pack": 14,
+   "slot": 2,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-55",
+   "name": "Nidoran♀",
+   "number": "55",
+   "rarity": "Common",
+   "start": 1847.25,
+   "end": 1849.25,
+   "peak_time": 1848.5,
+   "peak_score": 0.822,
+   "mean_margin": 0.0971,
+   "frames": 9,
+   "confidence": 0.835,
+   "box": [
+    0.2715416590372721,
+    0.3125,
+    0.8084583282470703,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-56",
+     "score": 0.7247
+    },
+    {
+     "card_id": "me6-57",
+     "score": 0.6445
+    },
+    {
+     "card_id": "me6-49",
+     "score": 0.6418
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.617
+    }
+   ],
+   "thumbnail": "thumbs/p14_116_me6-55.jpg",
+   "pack": 14,
+   "slot": 3,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-4",
+   "name": "Cacnea",
+   "number": "4",
+   "rarity": "Common",
+   "start": 1849.75,
+   "end": 1851.75,
+   "peak_time": 1850.25,
+   "peak_score": 0.7923,
+   "mean_margin": 0.1422,
+   "frames": 9,
+   "confidence": 0.805,
+   "box": [
+    0.15154166221618653,
+    0.3125,
+    0.6884583155314128,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-6",
+     "score": 0.654
+    },
+    {
+     "card_id": "me6-61",
+     "score": 0.6389
+    },
+    {
+     "card_id": "me6-15",
+     "score": 0.6322
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6322
+    }
+   ],
+   "thumbnail": "thumbs/p14_117_me6-4.jpg",
+   "pack": 14,
+   "slot": 4,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-103",
+   "name": "Zinnia's Trust",
+   "number": "103",
+   "rarity": "Uncommon",
+   "start": 1852.5,
+   "end": 1853.75,
+   "peak_time": 1853.25,
+   "peak_score": 0.8265,
+   "mean_margin": 0.0364,
+   "frames": 4,
+   "confidence": 0.572,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-131",
+     "score": 0.7951
+    },
+    {
+     "card_id": "me6-140",
+     "score": 0.7557
+    },
+    {
+     "card_id": "me6-89",
+     "score": 0.6401
+    },
+    {
+     "card_id": "me6-125",
+     "score": 0.6183
+    }
+   ],
+   "thumbnail": "thumbs/p14_118_me6-103.jpg",
+   "pack": 14,
+   "slot": 5,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-8",
+   "name": "Shaymin",
+   "number": "8",
+   "rarity": "Uncommon",
+   "start": 1854.25,
+   "end": 1856.0,
+   "peak_time": 1854.25,
+   "peak_score": 0.8547,
+   "mean_margin": 0.1509,
+   "frames": 8,
+   "confidence": 0.95,
+   "box": [
+    0.19806249936421713,
+    0.44500001271565753,
+    0.6419375101725261,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-81",
+     "score": 0.6986
+    },
+    {
+     "card_id": "me6-37",
+     "score": 0.6906
+    },
+    {
+     "card_id": "me6-61",
+     "score": 0.6839
+    },
+    {
+     "card_id": "me6-62",
+     "score": 0.6752
+    }
+   ],
+   "thumbnail": "thumbs/p14_119_me6-8.jpg",
+   "pack": 14,
+   "slot": 6,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-48",
+   "name": "Enamorus",
+   "number": "48",
+   "rarity": "Uncommon",
+   "start": 1856.5,
+   "end": 1857.75,
+   "peak_time": 1857.75,
+   "peak_score": 0.8278,
+   "mean_margin": 0.0381,
+   "frames": 3,
+   "confidence": 0.555,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-110",
+     "score": 0.7774
+    },
+    {
+     "card_id": "me6-54",
+     "score": 0.6693
+    },
+    {
+     "card_id": "me6-85",
+     "score": 0.6502
+    },
+    {
+     "card_id": "me6-35",
+     "score": 0.6494
+    }
+   ],
+   "thumbnail": "thumbs/p14_120_me6-48.jpg",
+   "pack": 14,
+   "slot": 7,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-6",
+   "name": "Combee",
+   "number": "6",
+   "rarity": "Common",
+   "start": 1859.0,
+   "end": 1862.75,
+   "peak_time": 1861.75,
+   "peak_score": 0.8168,
+   "mean_margin": 0.1294,
+   "frames": 16,
+   "confidence": 0.902,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-2",
+     "score": 0.6686
+    },
+    {
+     "card_id": "me6-61",
+     "score": 0.6641
+    },
+    {
+     "card_id": "me6-37",
+     "score": 0.6609
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.655
+    }
+   ],
+   "thumbnail": "thumbs/p14_121_me6-6.jpg",
+   "pack": 14,
+   "slot": 8,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-20",
+   "name": "Magmar",
+   "number": "20",
+   "rarity": "Uncommon",
+   "start": 1863.0,
+   "end": 1865.25,
+   "peak_time": 1864.75,
+   "peak_score": 0.8453,
+   "mean_margin": 0.0972,
+   "frames": 10,
+   "confidence": 0.929,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-21",
+     "score": 0.7306
+    },
+    {
+     "card_id": "me6-24",
+     "score": 0.6777
+    },
+    {
+     "card_id": "me6-107",
+     "score": 0.6673
+    },
+    {
+     "card_id": "me6-111",
+     "score": 0.665
+    }
+   ],
+   "thumbnail": "thumbs/p14_122_me6-20.jpg",
+   "pack": 14,
+   "slot": 9,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-26",
+   "name": "Kyogre",
+   "number": "26",
+   "rarity": "Rare",
+   "start": 1865.75,
+   "end": 1868.0,
+   "peak_time": 1866.75,
+   "peak_score": 0.8383,
+   "mean_margin": 0.1636,
+   "frames": 10,
+   "confidence": 0.965,
+   "box": [
+    0.15154166221618653,
+    0.3125,
+    0.6884583155314128,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-41",
+     "score": 0.6662
+    },
+    {
+     "card_id": "me6-83",
+     "score": 0.6544
+    },
+    {
+     "card_id": "me6-2",
+     "score": 0.6396
+    },
+    {
+     "card_id": "me6-113",
+     "score": 0.638
+    }
+   ],
+   "thumbnail": "thumbs/p14_123_me6-26.jpg",
+   "pack": 14,
+   "slot": 10,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-16",
+   "name": "Dolliv",
+   "number": "16",
+   "rarity": "Common",
+   "start": 1950.75,
+   "end": 1953.0,
+   "peak_time": 1951.5,
+   "peak_score": 0.7719,
+   "mean_margin": 0.1039,
+   "frames": 10,
+   "confidence": 0.73,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-105",
+     "score": 0.6582
+    },
+    {
+     "card_id": "me6-34",
+     "score": 0.6504
+    },
+    {
+     "card_id": "me6-6",
+     "score": 0.6463
+    },
+    {
+     "card_id": "me6-2",
+     "score": 0.6329
+    }
+   ],
+   "thumbnail": "thumbs/p15_124_me6-16.jpg",
+   "pack": 15,
+   "slot": 1,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-87",
+   "name": "Fletchinder",
+   "number": "87",
+   "rarity": "Common",
+   "start": 1953.5,
+   "end": 1955.0,
+   "peak_time": 1954.0,
+   "peak_score": 0.8138,
+   "mean_margin": 0.1248,
+   "frames": 7,
+   "confidence": 0.819,
+   "box": [
+    0.19806249936421713,
+    0.44500001271565753,
+    0.6419375101725261,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-86",
+     "score": 0.7005
+    },
+    {
+     "card_id": "me6-36",
+     "score": 0.6313
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6084
+    },
+    {
+     "card_id": "me6-27",
+     "score": 0.6079
+    }
+   ],
+   "thumbnail": "thumbs/p15_125_me6-87.jpg",
+   "pack": 15,
+   "slot": 2,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-64",
+   "name": "Purrloin",
+   "number": "64",
+   "rarity": "Common",
+   "start": 1955.5,
+   "end": 1957.25,
+   "peak_time": 1956.75,
+   "peak_score": 0.8094,
+   "mean_margin": 0.1306,
+   "frames": 8,
+   "confidence": 0.831,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-123",
+     "score": 0.6443
+    },
+    {
+     "card_id": "me6-66",
+     "score": 0.6397
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6299
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6238
+    }
+   ],
+   "thumbnail": "thumbs/p15_126_me6-64.jpg",
+   "pack": 15,
+   "slot": 3,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-40",
+   "name": "Wattrel",
+   "number": "40",
+   "rarity": "Common",
+   "start": 1957.5,
+   "end": 1959.25,
+   "peak_time": 1957.75,
+   "peak_score": 0.8231,
+   "mean_margin": 0.1687,
+   "frames": 8,
+   "confidence": 0.871,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-41",
+     "score": 0.6417
+    },
+    {
+     "card_id": "me6-10",
+     "score": 0.6322
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.6299
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6292
+    }
+   ],
+   "thumbnail": "thumbs/p15_127_me6-40.jpg",
+   "pack": 15,
+   "slot": 4,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-8",
+   "name": "Shaymin",
+   "number": "8",
+   "rarity": "Uncommon",
+   "start": 1959.5,
+   "end": 1960.75,
+   "peak_time": 1959.75,
+   "peak_score": 0.8341,
+   "mean_margin": 0.1459,
+   "frames": 6,
+   "confidence": 0.853,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-27",
+     "score": 0.6852
+    },
+    {
+     "card_id": "me6-37",
+     "score": 0.6674
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.6648
+    },
+    {
+     "card_id": "me6-62",
+     "score": 0.6646
+    }
+   ],
+   "thumbnail": "thumbs/p15_128_me6-8.jpg",
+   "pack": 15,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-85",
+   "name": "Tornadus",
+   "number": "85",
+   "rarity": "Uncommon",
+   "start": 1961.25,
+   "end": 1962.75,
+   "peak_time": 1962.75,
+   "peak_score": 0.8385,
+   "mean_margin": 0.1553,
+   "frames": 7,
+   "confidence": 0.891,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-59",
+     "score": 0.6552
+    },
+    {
+     "card_id": "me6-35",
+     "score": 0.6498
+    },
+    {
+     "card_id": "me6-54",
+     "score": 0.6462
+    },
+    {
+     "card_id": "me6-48",
+     "score": 0.6346
+    }
+   ],
+   "thumbnail": "thumbs/p15_129_me6-85.jpg",
+   "pack": 15,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-35",
+   "name": "Thundurus",
+   "number": "35",
+   "rarity": "Uncommon",
+   "start": 1963.25,
+   "end": 1964.5,
+   "peak_time": 1964.0,
+   "peak_score": 0.8137,
+   "mean_margin": 0.1323,
+   "frames": 6,
+   "confidence": 0.793,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-85",
+     "score": 0.6978
+    },
+    {
+     "card_id": "me6-54",
+     "score": 0.6625
+    },
+    {
+     "card_id": "me6-33",
+     "score": 0.6529
+    },
+    {
+     "card_id": "me6-48",
+     "score": 0.6351
+    }
+   ],
+   "thumbnail": "thumbs/p15_130_me6-35.jpg",
+   "pack": 15,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-43",
+   "name": "Drowzee",
+   "number": "43",
+   "rarity": "Common",
+   "start": 1965.0,
+   "end": 1967.0,
+   "peak_time": 1965.25,
+   "peak_score": 0.7911,
+   "mean_margin": 0.1365,
+   "frames": 9,
+   "confidence": 0.802,
+   "box": [
+    0.19806249936421713,
+    0.2449999968210856,
+    0.6419375101725261,
+    0.5549999872843424
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-106",
+     "score": 0.6391
+    },
+    {
+     "card_id": "me6-18",
+     "score": 0.6285
+    },
+    {
+     "card_id": "me6-78",
+     "score": 0.6198
+    },
+    {
+     "card_id": "me6-61",
+     "score": 0.6157
+    }
+   ],
+   "thumbnail": "thumbs/p15_131_me6-43.jpg",
+   "pack": 15,
+   "slot": null,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-118",
+   "name": "Mega Golisopod ex",
+   "number": "118",
+   "rarity": "Ultra Rare",
+   "start": 1970.0,
+   "end": 1972.75,
+   "peak_time": 1970.0,
+   "peak_score": 0.8117,
+   "mean_margin": 0.0703,
+   "frames": 6,
+   "confidence": 0.663,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-135",
+     "score": 0.7438
+    },
+    {
+     "card_id": "me6-11",
+     "score": 0.7374
+    },
+    {
+     "card_id": "me6-122",
+     "score": 0.7255
+    },
+    {
+     "card_id": "me6-111",
+     "score": 0.6787
+    }
+   ],
+   "thumbnail": "thumbs/p15_132_me6-118.jpg",
+   "pack": 15,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": [
+    {
+     "start": 1974.25,
+     "end": 1974.75,
+     "peak_time": 1974.75,
+     "peak_score": 0.7934,
+     "box": [
+      0.19806249936421713,
+      0.34500001271565756,
+      0.6419375101725261,
+      0.6549999872843425
+     ],
+     "frames": 3
+    },
+    {
+     "start": 1976.25,
+     "end": 1980.0,
+     "peak_time": 1978.0,
+     "peak_score": 0.8316,
+     "box": [
+      0.31806249618530275,
+      0.34500001271565756,
+      0.7619375228881836,
+      0.6549999872843425
+     ],
+     "frames": 10
+    },
+    {
+     "start": 2019.5,
+     "end": 2020.75,
+     "peak_time": 2020.75,
+     "peak_score": 0.7554,
+     "box": [
+      0.31806249618530275,
+      0.34500001271565756,
+      0.7619375228881836,
+      0.6549999872843425
+     ],
+     "frames": 3
+    },
+    {
+     "start": 2024.75,
+     "end": 2028.0,
+     "peak_time": 2027.25,
+     "peak_score": 0.8608,
+     "box": [
+      0.15154166221618653,
+      0.4125,
+      0.6884583155314128,
+      0.7875
+     ],
+     "frames": 13
+    }
+   ]
+  },
+  {
+   "card_id": "me6-56",
+   "name": "Nidorina",
+   "number": "56",
+   "rarity": "Common",
+   "start": 2180.5,
+   "end": 2182.0,
+   "peak_time": 2180.5,
+   "peak_score": 0.7858,
+   "mean_margin": 0.1025,
+   "frames": 7,
+   "confidence": 0.692,
+   "box": [
+    0.36102081934611,
+    0.475,
+    0.7189791361490886,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-55",
+     "score": 0.6738
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6498
+    },
+    {
+     "card_id": "me6-66",
+     "score": 0.6491
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6335
+    }
+   ],
+   "thumbnail": "thumbs/p16_133_me6-56.jpg",
+   "pack": 16,
+   "slot": 1,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-51",
+   "name": "Onix",
+   "number": "51",
+   "rarity": "Common",
+   "start": 2182.5,
+   "end": 2184.25,
+   "peak_time": 2183.25,
+   "peak_score": 0.807,
+   "mean_margin": 0.1328,
+   "frames": 8,
+   "confidence": 0.823,
+   "box": [
+    0.31806249618530275,
+    0.34500001271565756,
+    0.7619375228881836,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-109",
+     "score": 0.652
+    },
+    {
+     "card_id": "me6-49",
+     "score": 0.6503
+    },
+    {
+     "card_id": "me6-37",
+     "score": 0.6403
+    },
+    {
+     "card_id": "me6-9",
+     "score": 0.6401
+    }
+   ],
+   "thumbnail": "thumbs/p16_134_me6-51.jpg",
+   "pack": 16,
+   "slot": 2,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-15",
+   "name": "Smoliv",
+   "number": "15",
+   "rarity": "Common",
+   "start": 2184.75,
+   "end": 2187.25,
+   "peak_time": 2186.25,
+   "peak_score": 0.8656,
+   "mean_margin": 0.1622,
+   "frames": 11,
+   "confidence": 1.0,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-16",
+     "score": 0.6513
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6397
+    },
+    {
+     "card_id": "me6-27",
+     "score": 0.6256
+    },
+    {
+     "card_id": "me6-2",
+     "score": 0.6206
+    }
+   ],
+   "thumbnail": "thumbs/p16_135_me6-15.jpg",
+   "pack": 16,
+   "slot": 3,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-22",
+   "name": "Torkoal",
+   "number": "22",
+   "rarity": "Common",
+   "start": 2187.75,
+   "end": 2189.0,
+   "peak_time": 2188.75,
+   "peak_score": 0.8385,
+   "mean_margin": 0.1641,
+   "frames": 6,
+   "confidence": 0.866,
+   "box": [
+    0.31806249618530275,
+    0.34500001271565756,
+    0.7619375228881836,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-32",
+     "score": 0.6498
+    },
+    {
+     "card_id": "me6-24",
+     "score": 0.6454
+    },
+    {
+     "card_id": "me6-2",
+     "score": 0.634
+    },
+    {
+     "card_id": "me6-35",
+     "score": 0.6325
+    }
+   ],
+   "thumbnail": "thumbs/p16_136_me6-22.jpg",
+   "pack": 16,
+   "slot": 4,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-70",
+   "name": "Morpeko",
+   "number": "70",
+   "rarity": "Uncommon",
+   "start": 2189.5,
+   "end": 2191.0,
+   "peak_time": 2190.25,
+   "peak_score": 0.8247,
+   "mean_margin": 0.1452,
+   "frames": 7,
+   "confidence": 0.851,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-105",
+     "score": 0.674
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6466
+    },
+    {
+     "card_id": "me6-66",
+     "score": 0.6398
+    },
+    {
+     "card_id": "me6-56",
+     "score": 0.6365
+    }
+   ],
+   "thumbnail": "thumbs/p16_137_me6-70.jpg",
+   "pack": 16,
+   "slot": 5,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-32",
+   "name": "Jolteon",
+   "number": "32",
+   "rarity": "Uncommon",
+   "start": 2191.5,
+   "end": 2193.25,
+   "peak_time": 2192.0,
+   "peak_score": 0.8321,
+   "mean_margin": 0.1137,
+   "frames": 8,
+   "confidence": 0.881,
+   "box": [
+    0.2715416590372721,
+    0.3125,
+    0.8084583282470703,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-34",
+     "score": 0.6946
+    },
+    {
+     "card_id": "me6-33",
+     "score": 0.6678
+    },
+    {
+     "card_id": "me6-88",
+     "score": 0.6627
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.6564
+    }
+   ],
+   "thumbnail": "thumbs/p16_138_me6-32.jpg",
+   "pack": 16,
+   "slot": 6,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-17",
+   "name": "Arboliva",
+   "number": "17",
+   "rarity": "Uncommon",
+   "start": 2193.5,
+   "end": 2196.25,
+   "peak_time": 2194.5,
+   "peak_score": 0.7978,
+   "mean_margin": 0.1222,
+   "frames": 12,
+   "confidence": 0.847,
+   "box": [
+    0.31806249618530275,
+    0.34500001271565756,
+    0.7619375228881836,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-19",
+     "score": 0.6805
+    },
+    {
+     "card_id": "me6-45",
+     "score": 0.6606
+    },
+    {
+     "card_id": "me6-61",
+     "score": 0.6524
+    },
+    {
+     "card_id": "me6-15",
+     "score": 0.6493
+    }
+   ],
+   "thumbnail": "thumbs/p16_139_me6-17.jpg",
+   "pack": 16,
+   "slot": 7,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-9",
+   "name": "Virizion",
+   "number": "9",
+   "rarity": "Uncommon",
+   "start": 2197.0,
+   "end": 2200.0,
+   "peak_time": 2199.25,
+   "peak_score": 0.7604,
+   "mean_margin": 0.1167,
+   "frames": 13,
+   "confidence": 0.728,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-109",
+     "score": 0.6397
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.6371
+    },
+    {
+     "card_id": "me6-7",
+     "score": 0.6356
+    },
+    {
+     "card_id": "me6-117",
+     "score": 0.6336
+    }
+   ],
+   "thumbnail": "thumbs/p16_140_me6-9.jpg",
+   "pack": 16,
+   "slot": 8,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-81",
+   "name": "Swablu",
+   "number": "81",
+   "rarity": "Common",
+   "start": 2200.5,
+   "end": 2202.0,
+   "peak_time": 2201.5,
+   "peak_score": 0.7747,
+   "mean_margin": 0.1336,
+   "frames": 7,
+   "confidence": 0.704,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-2",
+     "score": 0.6198
+    },
+    {
+     "card_id": "me6-6",
+     "score": 0.6071
+    },
+    {
+     "card_id": "me6-61",
+     "score": 0.606
+    },
+    {
+     "card_id": "me6-49",
+     "score": 0.6055
+    }
+   ],
+   "thumbnail": "thumbs/p16_141_me6-81.jpg",
+   "pack": 16,
+   "slot": 9,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-69",
+   "name": "Mega Malamar ex",
+   "number": "69",
+   "rarity": "Double Rare",
+   "start": 2203.25,
+   "end": 2209.25,
+   "peak_time": 2204.75,
+   "peak_score": 0.8202,
+   "mean_margin": 0.0685,
+   "frames": 22,
+   "confidence": 0.783,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-123",
+     "score": 0.7212
+    },
+    {
+     "card_id": "me6-11",
+     "score": 0.6847
+    },
+    {
+     "card_id": "me6-121",
+     "score": 0.6774
+    },
+    {
+     "card_id": "me6-124",
+     "score": 0.6643
+    }
+   ],
+   "thumbnail": "thumbs/p16_142_me6-69.jpg",
+   "pack": 16,
+   "slot": 10,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-10",
+   "name": "Wimpod",
+   "number": "10",
+   "rarity": "Common",
+   "start": 2312.0,
+   "end": 2314.25,
+   "peak_time": 2312.5,
+   "peak_score": 0.8341,
+   "mean_margin": 0.1314,
+   "frames": 10,
+   "confidence": 0.953,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-81",
+     "score": 0.6681
+    },
+    {
+     "card_id": "me6-37",
+     "score": 0.6651
+    },
+    {
+     "card_id": "me6-40",
+     "score": 0.6523
+    },
+    {
+     "card_id": "me6-6",
+     "score": 0.6521
+    }
+   ],
+   "thumbnail": "thumbs/p17_143_me6-10.jpg",
+   "pack": 17,
+   "slot": 1,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-60",
+   "name": "Sableye",
+   "number": "60",
+   "rarity": "Common",
+   "start": 2314.75,
+   "end": 2316.0,
+   "peak_time": 2315.0,
+   "peak_score": 0.7772,
+   "mean_margin": 0.1042,
+   "frames": 6,
+   "confidence": 0.646,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-117",
+     "score": 0.6406
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6374
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.6182
+    },
+    {
+     "card_id": "me6-2",
+     "score": 0.6117
+    }
+   ],
+   "thumbnail": "thumbs/p17_144_me6-60.jpg",
+   "pack": 17,
+   "slot": 2,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-77",
+   "name": "Tauros",
+   "number": "77",
+   "rarity": "Common",
+   "start": 2316.5,
+   "end": 2317.75,
+   "peak_time": 2316.75,
+   "peak_score": 0.7717,
+   "mean_margin": 0.1452,
+   "frames": 6,
+   "confidence": 0.67,
+   "box": [
+    0.19806249936421713,
+    0.44500001271565753,
+    0.6419375101725261,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-88",
+     "score": 0.6095
+    },
+    {
+     "card_id": "me6-49",
+     "score": 0.6031
+    },
+    {
+     "card_id": "me6-35",
+     "score": 0.5976
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.5968
+    }
+   ],
+   "thumbnail": "thumbs/p17_145_me6-77.jpg",
+   "pack": 17,
+   "slot": 3,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-44",
+   "name": "Hypno",
+   "number": "44",
+   "rarity": "Common",
+   "start": 2318.25,
+   "end": 2319.5,
+   "peak_time": 2318.5,
+   "peak_score": 0.8169,
+   "mean_margin": 0.1646,
+   "frames": 6,
+   "confidence": 0.803,
+   "box": [
+    0.19806249936421713,
+    0.44500001271565753,
+    0.6419375101725261,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-26",
+     "score": 0.6356
+    },
+    {
+     "card_id": "me6-121",
+     "score": 0.6331
+    },
+    {
+     "card_id": "me6-84",
+     "score": 0.6275
+    },
+    {
+     "card_id": "me6-8",
+     "score": 0.623
+    }
+   ],
+   "thumbnail": "thumbs/p17_146_me6-44.jpg",
+   "pack": 17,
+   "slot": 4,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-17",
+   "name": "Arboliva",
+   "number": "17",
+   "rarity": "Uncommon",
+   "start": 2322.0,
+   "end": 2323.0,
+   "peak_time": 2322.75,
+   "peak_score": 0.749,
+   "mean_margin": 0.1125,
+   "frames": 5,
+   "confidence": 0.559,
+   "box": [
+    0.36102081934611,
+    0.275,
+    0.7189791361490886,
+    0.525
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-2",
+     "score": 0.6313
+    },
+    {
+     "card_id": "me6-1",
+     "score": 0.6303
+    },
+    {
+     "card_id": "me6-61",
+     "score": 0.6301
+    },
+    {
+     "card_id": "me6-9",
+     "score": 0.6261
+    }
+   ],
+   "thumbnail": "thumbs/p17_147_me6-17.jpg",
+   "pack": 17,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-42",
+   "name": "Miraidon",
+   "number": "42",
+   "rarity": "Uncommon",
+   "start": 2325.5,
+   "end": 2327.5,
+   "peak_time": 2325.5,
+   "peak_score": 0.7749,
+   "mean_margin": 0.1116,
+   "frames": 9,
+   "confidence": 0.733,
+   "box": [
+    0.31806249618530275,
+    0.44500001271565753,
+    0.7619375228881836,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-81",
+     "score": 0.6462
+    },
+    {
+     "card_id": "me6-72",
+     "score": 0.6442
+    },
+    {
+     "card_id": "me6-111",
+     "score": 0.6368
+    },
+    {
+     "card_id": "me6-64",
+     "score": 0.632
+    }
+   ],
+   "thumbnail": "thumbs/p17_148_me6-42.jpg",
+   "pack": 17,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-87",
+   "name": "Fletchinder",
+   "number": "87",
+   "rarity": "Common",
+   "start": 2328.25,
+   "end": 2329.75,
+   "peak_time": 2329.25,
+   "peak_score": 0.8133,
+   "mean_margin": 0.1094,
+   "frames": 6,
+   "confidence": 0.765,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-86",
+     "score": 0.6969
+    },
+    {
+     "card_id": "me6-36",
+     "score": 0.6361
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.6128
+    },
+    {
+     "card_id": "me6-129",
+     "score": 0.6001
+    }
+   ],
+   "thumbnail": "thumbs/p17_149_me6-87.jpg",
+   "pack": 17,
+   "slot": 8,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-32",
+   "name": "Jolteon",
+   "number": "32",
+   "rarity": "Uncommon",
+   "start": 2330.0,
+   "end": 2332.25,
+   "peak_time": 2330.5,
+   "peak_score": 0.8429,
+   "mean_margin": 0.111,
+   "frames": 10,
+   "confidence": 0.957,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-34",
+     "score": 0.6936
+    },
+    {
+     "card_id": "me6-33",
+     "score": 0.6866
+    },
+    {
+     "card_id": "me6-88",
+     "score": 0.6864
+    },
+    {
+     "card_id": "me6-35",
+     "score": 0.6761
+    }
+   ],
+   "thumbnail": "thumbs/p17_150_me6-32.jpg",
+   "pack": 17,
+   "slot": 9,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-52",
+   "name": "Steelix",
+   "number": "52",
+   "rarity": "Rare",
+   "start": 2332.75,
+   "end": 2334.5,
+   "peak_time": 2334.0,
+   "peak_score": 0.8016,
+   "mean_margin": 0.127,
+   "frames": 8,
+   "confidence": 0.808,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-108",
+     "score": 0.6703
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6532
+    },
+    {
+     "card_id": "me6-122",
+     "score": 0.6477
+    },
+    {
+     "card_id": "me6-111",
+     "score": 0.6403
+    }
+   ],
+   "thumbnail": "thumbs/p17_151_me6-52.jpg",
+   "pack": 17,
+   "slot": 10,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-40",
+   "name": "Wattrel",
+   "number": "40",
+   "rarity": "Common",
+   "start": 2452.0,
+   "end": 2453.75,
+   "peak_time": 2453.0,
+   "peak_score": 0.8278,
+   "mean_margin": 0.161,
+   "frames": 8,
+   "confidence": 0.885,
+   "box": [
+    0.31806249618530275,
+    0.44500001271565753,
+    0.7619375228881836,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-41",
+     "score": 0.6419
+    },
+    {
+     "card_id": "me6-79",
+     "score": 0.6279
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.6152
+    },
+    {
+     "card_id": "me6-37",
+     "score": 0.6127
+    }
+   ],
+   "thumbnail": "thumbs/p18_152_me6-40.jpg",
+   "pack": 18,
+   "slot": 1,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-62",
+   "name": "Sharpedo",
+   "number": "62",
+   "rarity": "Common",
+   "start": 2454.25,
+   "end": 2456.0,
+   "peak_time": 2455.25,
+   "peak_score": 0.8115,
+   "mean_margin": 0.1193,
+   "frames": 8,
+   "confidence": 0.835,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-81",
+     "score": 0.6662
+    },
+    {
+     "card_id": "me6-33",
+     "score": 0.6512
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.6458
+    },
+    {
+     "card_id": "me6-36",
+     "score": 0.6413
+    }
+   ],
+   "thumbnail": "thumbs/p18_153_me6-62.jpg",
+   "pack": 18,
+   "slot": 2,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-10",
+   "name": "Wimpod",
+   "number": "10",
+   "rarity": "Common",
+   "start": 2456.5,
+   "end": 2457.5,
+   "peak_time": 2456.5,
+   "peak_score": 0.7686,
+   "mean_margin": 0.1289,
+   "frames": 5,
+   "confidence": 0.635,
+   "box": [
+    0.31806249618530275,
+    0.34500001271565756,
+    0.7619375228881836,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-122",
+     "score": 0.6493
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.643
+    },
+    {
+     "card_id": "me6-33",
+     "score": 0.642
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.6324
+    }
+   ],
+   "thumbnail": "thumbs/p18_154_me6-10.jpg",
+   "pack": 18,
+   "slot": 3,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-77",
+   "name": "Tauros",
+   "number": "77",
+   "rarity": "Common",
+   "start": 2458.0,
+   "end": 2460.25,
+   "peak_time": 2458.0,
+   "peak_score": 0.8119,
+   "mean_margin": 0.1813,
+   "frames": 10,
+   "confidence": 0.888,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-88",
+     "score": 0.6445
+    },
+    {
+     "card_id": "me6-37",
+     "score": 0.6291
+    },
+    {
+     "card_id": "me6-35",
+     "score": 0.6254
+    },
+    {
+     "card_id": "me6-51",
+     "score": 0.6195
+    }
+   ],
+   "thumbnail": "thumbs/p18_155_me6-77.jpg",
+   "pack": 18,
+   "slot": 4,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-41",
+   "name": "Kilowattrel",
+   "number": "41",
+   "rarity": "Uncommon",
+   "start": 2462.5,
+   "end": 2463.75,
+   "peak_time": 2463.0,
+   "peak_score": 0.8564,
+   "mean_margin": 0.1602,
+   "frames": 6,
+   "confidence": 0.9,
+   "box": [
+    0.31806249618530275,
+    0.34500001271565756,
+    0.7619375228881836,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-40",
+     "score": 0.6894
+    },
+    {
+     "card_id": "me6-33",
+     "score": 0.6462
+    },
+    {
+     "card_id": "me6-88",
+     "score": 0.6369
+    },
+    {
+     "card_id": "me6-32",
+     "score": 0.6309
+    }
+   ],
+   "thumbnail": "thumbs/p18_156_me6-41.jpg",
+   "pack": 18,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-79",
+   "name": "Delibird",
+   "number": "79",
+   "rarity": "Uncommon",
+   "start": 2464.25,
+   "end": 2465.0,
+   "peak_time": 2465.0,
+   "peak_score": 0.7886,
+   "mean_margin": 0.1626,
+   "frames": 4,
+   "confidence": 0.67,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-16",
+     "score": 0.6123
+    },
+    {
+     "card_id": "me6-6",
+     "score": 0.6074
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.6052
+    },
+    {
+     "card_id": "me6-3",
+     "score": 0.6013
+    }
+   ],
+   "thumbnail": "thumbs/p18_157_me6-79.jpg",
+   "pack": 18,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-49",
+   "name": "Sandshrew",
+   "number": "49",
+   "rarity": "Common",
+   "start": 2465.5,
+   "end": 2468.25,
+   "peak_time": 2465.5,
+   "peak_score": 0.8249,
+   "mean_margin": 0.1207,
+   "frames": 12,
+   "confidence": 0.926,
+   "box": [
+    0.2715416590372721,
+    0.3125,
+    0.8084583282470703,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-78",
+     "score": 0.6839
+    },
+    {
+     "card_id": "me6-50",
+     "score": 0.6826
+    },
+    {
+     "card_id": "me6-61",
+     "score": 0.6703
+    },
+    {
+     "card_id": "me6-37",
+     "score": 0.6695
+    }
+   ],
+   "thumbnail": "thumbs/p18_158_me6-49.jpg",
+   "pack": 18,
+   "slot": 8,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-17",
+   "name": "Arboliva",
+   "number": "17",
+   "rarity": "Uncommon",
+   "start": 2468.75,
+   "end": 2471.0,
+   "peak_time": 2469.5,
+   "peak_score": 0.8099,
+   "mean_margin": 0.1355,
+   "frames": 10,
+   "confidence": 0.882,
+   "box": [
+    0.31806249618530275,
+    0.34500001271565756,
+    0.7619375228881836,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-109",
+     "score": 0.6452
+    },
+    {
+     "card_id": "me6-16",
+     "score": 0.622
+    },
+    {
+     "card_id": "me6-15",
+     "score": 0.6213
+    },
+    {
+     "card_id": "me6-61",
+     "score": 0.6192
+    }
+   ],
+   "thumbnail": "thumbs/p18_159_me6-17.jpg",
+   "pack": 18,
+   "slot": 9,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-19",
+   "name": "Arcanine",
+   "number": "19",
+   "rarity": "Rare",
+   "start": 2471.25,
+   "end": 2473.5,
+   "peak_time": 2472.75,
+   "peak_score": 0.8741,
+   "mean_margin": 0.1481,
+   "frames": 10,
+   "confidence": 1.0,
+   "box": [
+    0.31806249618530275,
+    0.34500001271565756,
+    0.7619375228881836,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-86",
+     "score": 0.693
+    },
+    {
+     "card_id": "me6-31",
+     "score": 0.6811
+    },
+    {
+     "card_id": "me6-49",
+     "score": 0.6737
+    },
+    {
+     "card_id": "me6-24",
+     "score": 0.6737
+    }
+   ],
+   "thumbnail": "thumbs/p18_160_me6-19.jpg",
+   "pack": 18,
+   "slot": 10,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-66",
+   "name": "Zorua",
+   "number": "66",
+   "rarity": "Common",
+   "start": 2537.0,
+   "end": 2539.25,
+   "peak_time": 2538.0,
+   "peak_score": 0.8636,
+   "mean_margin": 0.1683,
+   "frames": 10,
+   "confidence": 1.0,
+   "box": [
+    0.2715416590372721,
+    0.3125,
+    0.8084583282470703,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-61",
+     "score": 0.6745
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6706
+    },
+    {
+     "card_id": "me6-112",
+     "score": 0.6696
+    },
+    {
+     "card_id": "me6-27",
+     "score": 0.6694
+    }
+   ],
+   "thumbnail": "thumbs/p19_161_me6-66.jpg",
+   "pack": 19,
+   "slot": 1,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-78",
+   "name": "Eevee",
+   "number": "78",
+   "rarity": "Common",
+   "start": 2539.75,
+   "end": 2541.5,
+   "peak_time": 2541.5,
+   "peak_score": 0.8893,
+   "mean_margin": 0.0966,
+   "frames": 8,
+   "confidence": 0.891,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-114",
+     "score": 0.7775
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6758
+    },
+    {
+     "card_id": "me6-38",
+     "score": 0.6669
+    },
+    {
+     "card_id": "me6-37",
+     "score": 0.6626
+    }
+   ],
+   "thumbnail": "thumbs/p19_162_me6-78.jpg",
+   "pack": 19,
+   "slot": 2,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-18",
+   "name": "Growlithe",
+   "number": "18",
+   "rarity": "Common",
+   "start": 2542.0,
+   "end": 2543.75,
+   "peak_time": 2542.75,
+   "peak_score": 0.8246,
+   "mean_margin": 0.0642,
+   "frames": 8,
+   "confidence": 0.736,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-106",
+     "score": 0.7564
+    },
+    {
+     "card_id": "me6-49",
+     "score": 0.7006
+    },
+    {
+     "card_id": "me6-32",
+     "score": 0.6784
+    },
+    {
+     "card_id": "me6-78",
+     "score": 0.6783
+    }
+   ],
+   "thumbnail": "thumbs/p19_163_me6-18.jpg",
+   "pack": 19,
+   "slot": 3,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-61",
+   "name": "Carvanha",
+   "number": "61",
+   "rarity": "Common",
+   "start": 2544.0,
+   "end": 2545.5,
+   "peak_time": 2544.75,
+   "peak_score": 0.853,
+   "mean_margin": 0.162,
+   "frames": 7,
+   "confidence": 0.925,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-66",
+     "score": 0.6737
+    },
+    {
+     "card_id": "me6-37",
+     "score": 0.6586
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.6502
+    },
+    {
+     "card_id": "me6-45",
+     "score": 0.6489
+    }
+   ],
+   "thumbnail": "thumbs/p19_164_me6-61.jpg",
+   "pack": 19,
+   "slot": 4,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-70",
+   "name": "Morpeko",
+   "number": "70",
+   "rarity": "Uncommon",
+   "start": 2545.75,
+   "end": 2547.0,
+   "peak_time": 2546.5,
+   "peak_score": 0.8508,
+   "mean_margin": 0.1768,
+   "frames": 6,
+   "confidence": 0.9,
+   "box": [
+    0.31806249618530275,
+    0.34500001271565756,
+    0.7619375228881836,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-105",
+     "score": 0.6629
+    },
+    {
+     "card_id": "me6-66",
+     "score": 0.6618
+    },
+    {
+     "card_id": "me6-56",
+     "score": 0.6441
+    },
+    {
+     "card_id": "me6-62",
+     "score": 0.64
+    }
+   ],
+   "thumbnail": "thumbs/p19_165_me6-70.jpg",
+   "pack": 19,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-96",
+   "name": "Legendary Summit",
+   "number": "96",
+   "rarity": "Uncommon",
+   "start": 2547.5,
+   "end": 2549.0,
+   "peak_time": 2547.75,
+   "peak_score": 0.7854,
+   "mean_margin": 0.1132,
+   "frames": 7,
+   "confidence": 0.718,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-97",
+     "score": 0.6592
+    },
+    {
+     "card_id": "me6-95",
+     "score": 0.6368
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6159
+    },
+    {
+     "card_id": "me6-98",
+     "score": 0.6124
+    }
+   ],
+   "thumbnail": "thumbs/p19_166_me6-96.jpg",
+   "pack": 19,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": [
+    {
+     "start": 2551.5,
+     "end": 2552.0,
+     "peak_time": 2552.0,
+     "peak_score": 0.7516,
+     "box": [
+      0.0780625025431315,
+      0.34500001271565756,
+      0.5219374974568685,
+      0.6549999872843425
+     ],
+     "frames": 3
+    }
+   ]
+  },
+  {
+   "card_id": "me6-90",
+   "name": "Adventure Lantern",
+   "number": "90",
+   "rarity": "Uncommon",
+   "start": 2555.5,
+   "end": 2558.25,
+   "peak_time": 2555.75,
+   "peak_score": 0.8238,
+   "mean_margin": 0.0386,
+   "frames": 6,
+   "confidence": 0.62,
+   "box": [
+    0.24102083841959634,
+    0.475,
+    0.5989791870117187,
+    0.725
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-126",
+     "score": 0.7764
+    },
+    {
+     "card_id": "me6-36",
+     "score": 0.6284
+    },
+    {
+     "card_id": "me6-54",
+     "score": 0.6245
+    },
+    {
+     "card_id": "me6-49",
+     "score": 0.6235
+    }
+   ],
+   "thumbnail": "thumbs/p19_167_me6-90.jpg",
+   "pack": 19,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-65",
+   "name": "Liepard",
+   "number": "65",
+   "rarity": "Common",
+   "start": 2559.75,
+   "end": 2561.25,
+   "peak_time": 2560.75,
+   "peak_score": 0.8303,
+   "mean_margin": 0.1304,
+   "frames": 7,
+   "confidence": 0.867,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-62",
+     "score": 0.6659
+    },
+    {
+     "card_id": "me6-123",
+     "score": 0.6597
+    },
+    {
+     "card_id": "me6-121",
+     "score": 0.6488
+    },
+    {
+     "card_id": "me6-1",
+     "score": 0.6458
+    }
+   ],
+   "thumbnail": "thumbs/p19_168_me6-65.jpg",
+   "pack": 19,
+   "slot": null,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-57",
+   "name": "Nidoqueen",
+   "number": "57",
+   "rarity": "Rare",
+   "start": 2562.0,
+   "end": 2568.25,
+   "peak_time": 2566.75,
+   "peak_score": 0.8529,
+   "mean_margin": 0.1361,
+   "frames": 23,
+   "confidence": 1.0,
+   "box": [
+    0.15154166221618653,
+    0.3125,
+    0.6884583155314128,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-56",
+     "score": 0.7082
+    },
+    {
+     "card_id": "me6-55",
+     "score": 0.6819
+    },
+    {
+     "card_id": "me6-3",
+     "score": 0.6752
+    },
+    {
+     "card_id": "me6-66",
+     "score": 0.6566
+    }
+   ],
+   "thumbnail": "thumbs/p19_169_me6-57.jpg",
+   "pack": 19,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-46",
+   "name": "Golett",
+   "number": "46",
+   "rarity": "Common",
+   "start": 2610.25,
+   "end": 2612.0,
+   "peak_time": 2610.75,
+   "peak_score": 0.8129,
+   "mean_margin": 0.1573,
+   "frames": 8,
+   "confidence": 0.841,
+   "box": [
+    0.19806249936421713,
+    0.44500001271565753,
+    0.6419375101725261,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-51",
+     "score": 0.647
+    },
+    {
+     "card_id": "me6-2",
+     "score": 0.637
+    },
+    {
+     "card_id": "me6-122",
+     "score": 0.6368
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6336
+    }
+   ],
+   "thumbnail": "thumbs/p20_170_me6-46.jpg",
+   "pack": 20,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-66",
+   "name": "Zorua",
+   "number": "66",
+   "rarity": "Common",
+   "start": 2612.25,
+   "end": 2614.25,
+   "peak_time": 2613.5,
+   "peak_score": 0.8568,
+   "mean_margin": 0.1687,
+   "frames": 9,
+   "confidence": 0.975,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-61",
+     "score": 0.6716
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6592
+    },
+    {
+     "card_id": "me6-56",
+     "score": 0.653
+    },
+    {
+     "card_id": "me6-27",
+     "score": 0.6504
+    }
+   ],
+   "thumbnail": "thumbs/p20_171_me6-66.jpg",
+   "pack": 20,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-1",
+   "name": "Heracross",
+   "number": "1",
+   "rarity": "Common",
+   "start": 2614.75,
+   "end": 2615.75,
+   "peak_time": 2615.75,
+   "peak_score": 0.8141,
+   "mean_margin": 0.177,
+   "frames": 5,
+   "confidence": 0.77,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-66",
+     "score": 0.6343
+    },
+    {
+     "card_id": "me6-78",
+     "score": 0.6249
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6181
+    },
+    {
+     "card_id": "me6-49",
+     "score": 0.6104
+    }
+   ],
+   "thumbnail": "thumbs/p20_172_me6-1.jpg",
+   "pack": 20,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-78",
+   "name": "Eevee",
+   "number": "78",
+   "rarity": "Common",
+   "start": 2616.25,
+   "end": 2617.25,
+   "peak_time": 2617.0,
+   "peak_score": 0.8715,
+   "mean_margin": 0.1009,
+   "frames": 5,
+   "confidence": 0.827,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-114",
+     "score": 0.7589
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6704
+    },
+    {
+     "card_id": "me6-37",
+     "score": 0.6646
+    },
+    {
+     "card_id": "me6-38",
+     "score": 0.6601
+    }
+   ],
+   "thumbnail": "thumbs/p20_173_me6-78.jpg",
+   "pack": 20,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-9",
+   "name": "Virizion",
+   "number": "9",
+   "rarity": "Uncommon",
+   "start": 2617.75,
+   "end": 2619.75,
+   "peak_time": 2618.0,
+   "peak_score": 0.8033,
+   "mean_margin": 0.1682,
+   "frames": 9,
+   "confidence": 0.838,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-34",
+     "score": 0.6139
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6093
+    },
+    {
+     "card_id": "me6-17",
+     "score": 0.608
+    },
+    {
+     "card_id": "me6-7",
+     "score": 0.6042
+    }
+   ],
+   "thumbnail": "thumbs/p20_174_me6-9.jpg",
+   "pack": 20,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-31",
+   "name": "Electivire",
+   "number": "31",
+   "rarity": "Uncommon",
+   "start": 2621.75,
+   "end": 2623.25,
+   "peak_time": 2623.0,
+   "peak_score": 0.8416,
+   "mean_margin": 0.1641,
+   "frames": 7,
+   "confidence": 0.9,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-108",
+     "score": 0.6615
+    },
+    {
+     "card_id": "me6-30",
+     "score": 0.6504
+    },
+    {
+     "card_id": "me6-78",
+     "score": 0.6497
+    },
+    {
+     "card_id": "me6-38",
+     "score": 0.6423
+    }
+   ],
+   "thumbnail": "thumbs/p20_175_me6-31.jpg",
+   "pack": 20,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-26",
+   "name": "Kyogre",
+   "number": "26",
+   "rarity": "Rare",
+   "start": 2623.75,
+   "end": 2626.5,
+   "peak_time": 2626.0,
+   "peak_score": 0.8442,
+   "mean_margin": 0.1738,
+   "frames": 12,
+   "confidence": 0.983,
+   "box": [
+    0.2715416590372721,
+    0.3125,
+    0.8084583282470703,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-41",
+     "score": 0.6527
+    },
+    {
+     "card_id": "me6-40",
+     "score": 0.6392
+    },
+    {
+     "card_id": "me6-83",
+     "score": 0.6262
+    },
+    {
+     "card_id": "me6-25",
+     "score": 0.6248
+    }
+   ],
+   "thumbnail": "thumbs/p20_176_me6-26.jpg",
+   "pack": 20,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-75",
+   "name": "Kommo-o",
+   "number": "75",
+   "rarity": "Rare",
+   "start": 2627.0,
+   "end": 2629.0,
+   "peak_time": 2628.75,
+   "peak_score": 0.7972,
+   "mean_margin": 0.1164,
+   "frames": 9,
+   "confidence": 0.811,
+   "box": [
+    0.15154166221618653,
+    0.3125,
+    0.6884583155314128,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-74",
+     "score": 0.6603
+    },
+    {
+     "card_id": "me6-41",
+     "score": 0.6402
+    },
+    {
+     "card_id": "me6-85",
+     "score": 0.6399
+    },
+    {
+     "card_id": "me6-33",
+     "score": 0.6398
+    }
+   ],
+   "thumbnail": "thumbs/p20_177_me6-75.jpg",
+   "pack": 20,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-33",
+   "name": "Raikou ex",
+   "number": "33",
+   "rarity": "Double Rare",
+   "start": 2629.5,
+   "end": 2642.0,
+   "peak_time": 2629.75,
+   "peak_score": 0.8744,
+   "mean_margin": 0.0606,
+   "frames": 45,
+   "confidence": 0.852,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-121",
+     "score": 0.7972
+    },
+    {
+     "card_id": "me6-136",
+     "score": 0.7253
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.7185
+    },
+    {
+     "card_id": "me6-88",
+     "score": 0.714
+    }
+   ],
+   "thumbnail": "thumbs/p20_178_me6-33.jpg",
+   "pack": 20,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-121",
+   "name": "Raikou ex",
+   "number": "121",
+   "rarity": "Ultra Rare",
+   "start": 2648.5,
+   "end": 2651.0,
+   "peak_time": 2651.0,
+   "peak_score": 0.8014,
+   "mean_margin": 0.0587,
+   "frames": 7,
+   "confidence": 0.629,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-136",
+     "score": 0.7492
+    },
+    {
+     "card_id": "me6-123",
+     "score": 0.7278
+    },
+    {
+     "card_id": "me6-33",
+     "score": 0.727
+    },
+    {
+     "card_id": "me6-47",
+     "score": 0.7031
+    }
+   ],
+   "thumbnail": "thumbs/p20_179_me6-121.jpg",
+   "pack": 20,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-73",
+   "name": "Jangmo-o",
+   "number": "73",
+   "rarity": "Common",
+   "start": 2786.0,
+   "end": 2787.75,
+   "peak_time": 2786.5,
+   "peak_score": 0.8246,
+   "mean_margin": 0.1539,
+   "frames": 8,
+   "confidence": 0.875,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-49",
+     "score": 0.6584
+    },
+    {
+     "card_id": "me6-7",
+     "score": 0.6381
+    },
+    {
+     "card_id": "me6-1",
+     "score": 0.6335
+    },
+    {
+     "card_id": "me6-32",
+     "score": 0.6318
+    }
+   ],
+   "thumbnail": "thumbs/p21_180_me6-73.jpg",
+   "pack": 21,
+   "slot": 1,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-65",
+   "name": "Liepard",
+   "number": "65",
+   "rarity": "Common",
+   "start": 2788.25,
+   "end": 2789.25,
+   "peak_time": 2788.75,
+   "peak_score": 0.826,
+   "mean_margin": 0.1501,
+   "frames": 5,
+   "confidence": 0.804,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-123",
+     "score": 0.6457
+    },
+    {
+     "card_id": "me6-62",
+     "score": 0.6408
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6398
+    },
+    {
+     "card_id": "me6-117",
+     "score": 0.6285
+    }
+   ],
+   "thumbnail": "thumbs/p21_181_me6-65.jpg",
+   "pack": 21,
+   "slot": 2,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-27",
+   "name": "Frillish",
+   "number": "27",
+   "rarity": "Common",
+   "start": 2789.75,
+   "end": 2791.0,
+   "peak_time": 2790.75,
+   "peak_score": 0.8669,
+   "mean_margin": 0.1841,
+   "frames": 6,
+   "confidence": 0.9,
+   "box": [
+    0.15154166221618653,
+    0.3125,
+    0.6884583155314128,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-66",
+     "score": 0.6697
+    },
+    {
+     "card_id": "me6-120",
+     "score": 0.6656
+    },
+    {
+     "card_id": "me6-78",
+     "score": 0.6602
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.6571
+    }
+   ],
+   "thumbnail": "thumbs/p21_182_me6-27.jpg",
+   "pack": 21,
+   "slot": 3,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-30",
+   "name": "Electabuzz",
+   "number": "30",
+   "rarity": "Common",
+   "start": 2791.5,
+   "end": 2792.5,
+   "peak_time": 2791.75,
+   "peak_score": 0.8443,
+   "mean_margin": 0.1384,
+   "frames": 5,
+   "confidence": 0.858,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-31",
+     "score": 0.7008
+    },
+    {
+     "card_id": "me6-78",
+     "score": 0.6606
+    },
+    {
+     "card_id": "me6-36",
+     "score": 0.6548
+    },
+    {
+     "card_id": "me6-86",
+     "score": 0.6429
+    }
+   ],
+   "thumbnail": "thumbs/p21_183_me6-30.jpg",
+   "pack": 21,
+   "slot": 4,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-72",
+   "name": "Druddigon",
+   "number": "72",
+   "rarity": "Uncommon",
+   "start": 2793.0,
+   "end": 2794.0,
+   "peak_time": 2793.5,
+   "peak_score": 0.8376,
+   "mean_margin": 0.1411,
+   "frames": 5,
+   "confidence": 0.839,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-42",
+     "score": 0.7089
+    },
+    {
+     "card_id": "me6-53",
+     "score": 0.6832
+    },
+    {
+     "card_id": "me6-50",
+     "score": 0.678
+    },
+    {
+     "card_id": "me6-51",
+     "score": 0.6633
+    }
+   ],
+   "thumbnail": "thumbs/p21_184_me6-72.jpg",
+   "pack": 21,
+   "slot": 5,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-41",
+   "name": "Kilowattrel",
+   "number": "41",
+   "rarity": "Uncommon",
+   "start": 2794.5,
+   "end": 2795.5,
+   "peak_time": 2795.5,
+   "peak_score": 0.8716,
+   "mean_margin": 0.1724,
+   "frames": 5,
+   "confidence": 0.875,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-40",
+     "score": 0.7076
+    },
+    {
+     "card_id": "me6-33",
+     "score": 0.6553
+    },
+    {
+     "card_id": "me6-88",
+     "score": 0.6456
+    },
+    {
+     "card_id": "me6-26",
+     "score": 0.637
+    }
+   ],
+   "thumbnail": "thumbs/p21_185_me6-41.jpg",
+   "pack": 21,
+   "slot": 6,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-90",
+   "name": "Adventure Lantern",
+   "number": "90",
+   "rarity": "Uncommon",
+   "start": 2796.0,
+   "end": 2797.25,
+   "peak_time": 2797.25,
+   "peak_score": 0.8046,
+   "mean_margin": 0.0466,
+   "frames": 4,
+   "confidence": 0.533,
+   "box": [
+    0.19806249936421713,
+    0.2449999968210856,
+    0.6419375101725261,
+    0.5549999872843424
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-126",
+     "score": 0.7503
+    },
+    {
+     "card_id": "me6-31",
+     "score": 0.6105
+    },
+    {
+     "card_id": "me6-36",
+     "score": 0.6017
+    }
+   ],
+   "thumbnail": "thumbs/p21_186_me6-90.jpg",
+   "pack": 21,
+   "slot": 7,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-86",
+   "name": "Fletchling",
+   "number": "86",
+   "rarity": "Common",
+   "start": 2797.75,
+   "end": 2800.5,
+   "peak_time": 2799.25,
+   "peak_score": 0.8565,
+   "mean_margin": 0.1004,
+   "frames": 12,
+   "confidence": 0.951,
+   "box": [
+    0.15154166221618653,
+    0.3125,
+    0.6884583155314128,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-87",
+     "score": 0.7587
+    },
+    {
+     "card_id": "me6-36",
+     "score": 0.6741
+    },
+    {
+     "card_id": "me6-2",
+     "score": 0.6701
+    },
+    {
+     "card_id": "me6-27",
+     "score": 0.6685
+    }
+   ],
+   "thumbnail": "thumbs/p21_187_me6-86.jpg",
+   "pack": 21,
+   "slot": 8,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-100",
+   "name": "Mega Rayquaza Cap",
+   "number": "100",
+   "rarity": "Uncommon",
+   "start": 2801.0,
+   "end": 2802.75,
+   "peak_time": 2802.0,
+   "peak_score": 0.8367,
+   "mean_margin": 0.1707,
+   "frames": 8,
+   "confidence": 0.911,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-84",
+     "score": 0.6561
+    },
+    {
+     "card_id": "me6-69",
+     "score": 0.6458
+    },
+    {
+     "card_id": "me6-118",
+     "score": 0.6396
+    },
+    {
+     "card_id": "me6-14",
+     "score": 0.637
+    }
+   ],
+   "thumbnail": "thumbs/p21_188_me6-100.jpg",
+   "pack": 21,
+   "slot": 9,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-45",
+   "name": "Giratina",
+   "number": "45",
+   "rarity": "Rare",
+   "start": 2803.25,
+   "end": 2809.0,
+   "peak_time": 2807.25,
+   "peak_score": 0.866,
+   "mean_margin": 0.1713,
+   "frames": 24,
+   "confidence": 1.0,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-61",
+     "score": 0.6799
+    },
+    {
+     "card_id": "me6-51",
+     "score": 0.6766
+    },
+    {
+     "card_id": "me6-52",
+     "score": 0.6724
+    },
+    {
+     "card_id": "me6-47",
+     "score": 0.6711
+    }
+   ],
+   "thumbnail": "thumbs/p21_189_me6-45.jpg",
+   "pack": 21,
+   "slot": 10,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-36",
+   "name": "Pincurchin",
+   "number": "36",
+   "rarity": "Common",
+   "start": 2850.0,
+   "end": 2855.25,
+   "peak_time": 2854.25,
+   "peak_score": 0.8766,
+   "mean_margin": 0.1749,
+   "frames": 22,
+   "confidence": 1.0,
+   "box": [
+    0.2715416590372721,
+    0.3125,
+    0.8084583282470703,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-86",
+     "score": 0.6769
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6766
+    },
+    {
+     "card_id": "me6-33",
+     "score": 0.6686
+    },
+    {
+     "card_id": "me6-39",
+     "score": 0.6628
+    }
+   ],
+   "thumbnail": "thumbs/p22_190_me6-36.jpg",
+   "pack": 22,
+   "slot": 1,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-27",
+   "name": "Frillish",
+   "number": "27",
+   "rarity": "Common",
+   "start": 2855.75,
+   "end": 2856.75,
+   "peak_time": 2856.5,
+   "peak_score": 0.8758,
+   "mean_margin": 0.1853,
+   "frames": 5,
+   "confidence": 0.875,
+   "box": [
+    0.2715416590372721,
+    0.3125,
+    0.8084583282470703,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-66",
+     "score": 0.6643
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.6631
+    },
+    {
+     "card_id": "me6-120",
+     "score": 0.6624
+    },
+    {
+     "card_id": "me6-15",
+     "score": 0.6558
+    }
+   ],
+   "thumbnail": "thumbs/p22_191_me6-27.jpg",
+   "pack": 22,
+   "slot": 2,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-73",
+   "name": "Jangmo-o",
+   "number": "73",
+   "rarity": "Common",
+   "start": 2857.0,
+   "end": 2858.0,
+   "peak_time": 2857.75,
+   "peak_score": 0.8055,
+   "mean_margin": 0.1453,
+   "frames": 5,
+   "confidence": 0.744,
+   "box": [
+    0.2715416590372721,
+    0.3125,
+    0.8084583282470703,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-38",
+     "score": 0.6614
+    },
+    {
+     "card_id": "me6-21",
+     "score": 0.6532
+    },
+    {
+     "card_id": "me6-74",
+     "score": 0.6302
+    },
+    {
+     "card_id": "me6-19",
+     "score": 0.6292
+    }
+   ],
+   "thumbnail": "thumbs/p22_192_me6-73.jpg",
+   "pack": 22,
+   "slot": 3,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-7",
+   "name": "Vespiquen",
+   "number": "7",
+   "rarity": "Common",
+   "start": 2858.5,
+   "end": 2859.5,
+   "peak_time": 2859.0,
+   "peak_score": 0.7632,
+   "mean_margin": 0.1469,
+   "frames": 5,
+   "confidence": 0.62,
+   "box": [
+    0.15154166221618653,
+    0.3125,
+    0.6884583155314128,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-3",
+     "score": 0.6228
+    },
+    {
+     "card_id": "me6-117",
+     "score": 0.6102
+    },
+    {
+     "card_id": "me6-9",
+     "score": 0.5977
+    },
+    {
+     "card_id": "me6-31",
+     "score": 0.5846
+    }
+   ],
+   "thumbnail": "thumbs/p22_193_me6-7.jpg",
+   "pack": 22,
+   "slot": 4,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-72",
+   "name": "Druddigon",
+   "number": "72",
+   "rarity": "Uncommon",
+   "start": 2860.0,
+   "end": 2861.0,
+   "peak_time": 2860.25,
+   "peak_score": 0.8256,
+   "mean_margin": 0.1553,
+   "frames": 5,
+   "confidence": 0.803,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-42",
+     "score": 0.6605
+    },
+    {
+     "card_id": "me6-53",
+     "score": 0.6584
+    },
+    {
+     "card_id": "me6-50",
+     "score": 0.6551
+    },
+    {
+     "card_id": "me6-35",
+     "score": 0.6512
+    }
+   ],
+   "thumbnail": "thumbs/p22_194_me6-72.jpg",
+   "pack": 22,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-42",
+   "name": "Miraidon",
+   "number": "42",
+   "rarity": "Uncommon",
+   "start": 2863.0,
+   "end": 2865.25,
+   "peak_time": 2864.0,
+   "peak_score": 0.8608,
+   "mean_margin": 0.1658,
+   "frames": 10,
+   "confidence": 1.0,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-72",
+     "score": 0.676
+    },
+    {
+     "card_id": "me6-9",
+     "score": 0.6682
+    },
+    {
+     "card_id": "me6-33",
+     "score": 0.6602
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.6544
+    }
+   ],
+   "thumbnail": "thumbs/p22_195_me6-42.jpg",
+   "pack": 22,
+   "slot": null,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-16",
+   "name": "Dolliv",
+   "number": "16",
+   "rarity": "Common",
+   "start": 2865.75,
+   "end": 2868.5,
+   "peak_time": 2867.0,
+   "peak_score": 0.7462,
+   "mean_margin": 0.087,
+   "frames": 11,
+   "confidence": 0.612,
+   "box": [
+    0.24102083841959634,
+    0.275,
+    0.5989791870117187,
+    0.525
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-105",
+     "score": 0.6659
+    },
+    {
+     "card_id": "me6-15",
+     "score": 0.6344
+    },
+    {
+     "card_id": "me6-6",
+     "score": 0.6236
+    },
+    {
+     "card_id": "me6-78",
+     "score": 0.6193
+    }
+   ],
+   "thumbnail": "thumbs/p22_196_me6-16.jpg",
+   "pack": 22,
+   "slot": 8,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-105",
+   "name": "Sprigatito",
+   "number": "105",
+   "rarity": "Illustration Rare",
+   "start": 2869.0,
+   "end": 2872.0,
+   "peak_time": 2871.5,
+   "peak_score": 0.8266,
+   "mean_margin": 0.0884,
+   "frames": 13,
+   "confidence": 0.852,
+   "box": [
+    0.15154166221618653,
+    0.3125,
+    0.6884583155314128,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-12",
+     "score": 0.7466
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6573
+    },
+    {
+     "card_id": "me6-13",
+     "score": 0.6526
+    },
+    {
+     "card_id": "me6-112",
+     "score": 0.6507
+    }
+   ],
+   "thumbnail": "thumbs/p22_197_me6-105.jpg",
+   "pack": 22,
+   "slot": 9,
+   "reverse_guess": false,
+   "showings": [
+    {
+     "start": 2875.75,
+     "end": 2878.25,
+     "peak_time": 2877.25,
+     "peak_score": 0.7743,
+     "box": [
+      0.36102081934611,
+      0.475,
+      0.7189791361490886,
+      0.725
+     ],
+     "frames": 7
+    },
+    {
+     "start": 2890.25,
+     "end": 2896.0,
+     "peak_time": 2894.25,
+     "peak_score": 0.8219,
+     "box": [
+      0.15154166221618653,
+      0.3125,
+      0.6884583155314128,
+      0.6875
+     ],
+     "frames": 17
+    },
+    {
+     "start": 2899.75,
+     "end": 2901.5,
+     "peak_time": 2901.25,
+     "peak_score": 0.747,
+     "box": [
+      0.24102083841959634,
+      0.375,
+      0.5989791870117187,
+      0.625
+     ],
+     "frames": 4
+    }
+   ]
+  },
+  {
+   "card_id": "me6-5",
+   "name": "Cacturne",
+   "number": "5",
+   "rarity": "Rare",
+   "start": 2872.5,
+   "end": 2873.25,
+   "peak_time": 2872.75,
+   "peak_score": 0.8235,
+   "mean_margin": 0.117,
+   "frames": 4,
+   "confidence": 0.764,
+   "box": [
+    0.0780625025431315,
+    0.44500001271565753,
+    0.5219374974568685,
+    0.7549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-19",
+     "score": 0.665
+    },
+    {
+     "card_id": "me6-61",
+     "score": 0.6543
+    },
+    {
+     "card_id": "me6-3",
+     "score": 0.6514
+    },
+    {
+     "card_id": "me6-36",
+     "score": 0.6466
+    }
+   ],
+   "thumbnail": "thumbs/p22_198_me6-5.jpg",
+   "pack": 22,
+   "slot": 10,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-51",
+   "name": "Onix",
+   "number": "51",
+   "rarity": "Common",
+   "start": 2966.75,
+   "end": 2968.5,
+   "peak_time": 2968.0,
+   "peak_score": 0.8531,
+   "mean_margin": 0.1706,
+   "frames": 8,
+   "confidence": 0.95,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-37",
+     "score": 0.6542
+    },
+    {
+     "card_id": "me6-49",
+     "score": 0.6471
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6388
+    },
+    {
+     "card_id": "me6-46",
+     "score": 0.6379
+    }
+   ],
+   "thumbnail": "thumbs/p23_199_me6-51.jpg",
+   "pack": 23,
+   "slot": 1,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-2",
+   "name": "Surskit",
+   "number": "2",
+   "rarity": "Common",
+   "start": 2968.75,
+   "end": 2970.25,
+   "peak_time": 2969.0,
+   "peak_score": 0.8141,
+   "mean_margin": 0.1188,
+   "frames": 7,
+   "confidence": 0.816,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-81",
+     "score": 0.7067
+    },
+    {
+     "card_id": "me6-27",
+     "score": 0.6813
+    },
+    {
+     "card_id": "me6-66",
+     "score": 0.68
+    },
+    {
+     "card_id": "me6-6",
+     "score": 0.6713
+    }
+   ],
+   "thumbnail": "thumbs/p23_200_me6-2.jpg",
+   "pack": 23,
+   "slot": 2,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-24",
+   "name": "Heatmor",
+   "number": "24",
+   "rarity": "Common",
+   "start": 2970.5,
+   "end": 2972.25,
+   "peak_time": 2971.25,
+   "peak_score": 0.8632,
+   "mean_margin": 0.1564,
+   "frames": 8,
+   "confidence": 0.95,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-31",
+     "score": 0.6707
+    },
+    {
+     "card_id": "me6-52",
+     "score": 0.6689
+    },
+    {
+     "card_id": "me6-19",
+     "score": 0.6628
+    },
+    {
+     "card_id": "me6-23",
+     "score": 0.6614
+    }
+   ],
+   "thumbnail": "thumbs/p23_201_me6-24.jpg",
+   "pack": 23,
+   "slot": 3,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-59",
+   "name": "Ariados",
+   "number": "59",
+   "rarity": "Common",
+   "start": 2972.5,
+   "end": 2973.75,
+   "peak_time": 2973.5,
+   "peak_score": 0.8166,
+   "mean_margin": 0.1383,
+   "frames": 6,
+   "confidence": 0.802,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-108",
+     "score": 0.6675
+    },
+    {
+     "card_id": "me6-122",
+     "score": 0.6667
+    },
+    {
+     "card_id": "me6-85",
+     "score": 0.6639
+    },
+    {
+     "card_id": "me6-111",
+     "score": 0.6576
+    }
+   ],
+   "thumbnail": "thumbs/p23_202_me6-59.jpg",
+   "pack": 23,
+   "slot": 4,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-79",
+   "name": "Delibird",
+   "number": "79",
+   "rarity": "Uncommon",
+   "start": 2974.25,
+   "end": 2975.75,
+   "peak_time": 2975.25,
+   "peak_score": 0.7756,
+   "mean_margin": 0.128,
+   "frames": 7,
+   "confidence": 0.706,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-6",
+     "score": 0.6485
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.6278
+    },
+    {
+     "card_id": "me6-16",
+     "score": 0.6246
+    },
+    {
+     "card_id": "me6-3",
+     "score": 0.6205
+    }
+   ],
+   "thumbnail": "thumbs/p23_203_me6-79.jpg",
+   "pack": 23,
+   "slot": 5,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-13",
+   "name": "Floragato",
+   "number": "13",
+   "rarity": "Uncommon",
+   "start": 2976.25,
+   "end": 2977.75,
+   "peak_time": 2977.5,
+   "peak_score": 0.8457,
+   "mean_margin": 0.1523,
+   "frames": 7,
+   "confidence": 0.912,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-12",
+     "score": 0.6864
+    },
+    {
+     "card_id": "me6-27",
+     "score": 0.6555
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6537
+    },
+    {
+     "card_id": "me6-1",
+     "score": 0.653
+    }
+   ],
+   "thumbnail": "thumbs/p23_204_me6-13.jpg",
+   "pack": 23,
+   "slot": 6,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-71",
+   "name": "Zarude",
+   "number": "71",
+   "rarity": "Uncommon",
+   "start": 2978.25,
+   "end": 2979.5,
+   "peak_time": 2978.75,
+   "peak_score": 0.7927,
+   "mean_margin": 0.0696,
+   "frames": 6,
+   "confidence": 0.606,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-66",
+     "score": 0.7239
+    },
+    {
+     "card_id": "me6-112",
+     "score": 0.6451
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6435
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.6405
+    }
+   ],
+   "thumbnail": "thumbs/p23_205_me6-71.jpg",
+   "pack": 23,
+   "slot": 7,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-61",
+   "name": "Carvanha",
+   "number": "61",
+   "rarity": "Common",
+   "start": 2980.0,
+   "end": 2981.5,
+   "peak_time": 2981.25,
+   "peak_score": 0.8203,
+   "mean_margin": 0.1496,
+   "frames": 7,
+   "confidence": 0.838,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-45",
+     "score": 0.6388
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.6354
+    },
+    {
+     "card_id": "me6-19",
+     "score": 0.6349
+    },
+    {
+     "card_id": "me6-66",
+     "score": 0.6343
+    }
+   ],
+   "thumbnail": "thumbs/p23_206_me6-61.jpg",
+   "pack": 23,
+   "slot": 8,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-68",
+   "name": "Inkay",
+   "number": "68",
+   "rarity": "Common",
+   "start": 2982.25,
+   "end": 2983.75,
+   "peak_time": 2982.5,
+   "peak_score": 0.8664,
+   "mean_margin": 0.0876,
+   "frames": 7,
+   "confidence": 0.844,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-113",
+     "score": 0.7435
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6316
+    },
+    {
+     "card_id": "me6-123",
+     "score": 0.6186
+    },
+    {
+     "card_id": "me6-135",
+     "score": 0.6133
+    }
+   ],
+   "thumbnail": "thumbs/p23_207_me6-68.jpg",
+   "pack": 23,
+   "slot": 9,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-129",
+   "name": "Pokémon Catcher",
+   "number": "129",
+   "rarity": "Ultra Rare",
+   "start": 2984.75,
+   "end": 3001.25,
+   "peak_time": 2990.5,
+   "peak_score": 0.8377,
+   "mean_margin": 0.1744,
+   "frames": 65,
+   "confidence": 0.964,
+   "box": [
+    0.2715416590372721,
+    0.2125,
+    0.8084583282470703,
+    0.5875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-122",
+     "score": 0.6622
+    },
+    {
+     "card_id": "me6-33",
+     "score": 0.6429
+    },
+    {
+     "card_id": "me6-36",
+     "score": 0.6408
+    },
+    {
+     "card_id": "me6-108",
+     "score": 0.6353
+    }
+   ],
+   "thumbnail": "thumbs/p23_208_me6-129.jpg",
+   "pack": 23,
+   "slot": 10,
+   "reverse_guess": false,
+   "showings": [
+    {
+     "start": 3012.25,
+     "end": 3013.75,
+     "peak_time": 3012.25,
+     "peak_score": 0.7363,
+     "box": [
+      0.24102083841959634,
+      0.475,
+      0.5989791870117187,
+      0.725
+     ],
+     "frames": 5
+    },
+    {
+     "start": 3195.5,
+     "end": 3196.25,
+     "peak_time": 3195.5,
+     "peak_score": 0.7329,
+     "box": [
+      0.24102083841959634,
+      0.475,
+      0.5989791870117187,
+      0.725
+     ],
+     "frames": 4
+    }
+   ]
+  },
+  {
+   "card_id": "me6-86",
+   "name": "Fletchling",
+   "number": "86",
+   "rarity": "Common",
+   "start": 3060.75,
+   "end": 3062.5,
+   "peak_time": 3061.25,
+   "peak_score": 0.8081,
+   "mean_margin": 0.0916,
+   "frames": 8,
+   "confidence": 0.756,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-87",
+     "score": 0.734
+    },
+    {
+     "card_id": "me6-49",
+     "score": 0.6468
+    },
+    {
+     "card_id": "me6-27",
+     "score": 0.6443
+    },
+    {
+     "card_id": "me6-6",
+     "score": 0.6413
+    }
+   ],
+   "thumbnail": "thumbs/p24_209_me6-86.jpg",
+   "pack": 24,
+   "slot": 1,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-30",
+   "name": "Electabuzz",
+   "number": "30",
+   "rarity": "Common",
+   "start": 3063.0,
+   "end": 3064.25,
+   "peak_time": 3063.25,
+   "peak_score": 0.848,
+   "mean_margin": 0.1076,
+   "frames": 6,
+   "confidence": 0.863,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-31",
+     "score": 0.7009
+    },
+    {
+     "card_id": "me6-78",
+     "score": 0.6691
+    },
+    {
+     "card_id": "me6-36",
+     "score": 0.6637
+    },
+    {
+     "card_id": "me6-86",
+     "score": 0.6532
+    }
+   ],
+   "thumbnail": "thumbs/p24_210_me6-30.jpg",
+   "pack": 24,
+   "slot": 2,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-18",
+   "name": "Growlithe",
+   "number": "18",
+   "rarity": "Common",
+   "start": 3064.5,
+   "end": 3065.75,
+   "peak_time": 3064.75,
+   "peak_score": 0.826,
+   "mean_margin": 0.0705,
+   "frames": 6,
+   "confidence": 0.706,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-106",
+     "score": 0.7465
+    },
+    {
+     "card_id": "me6-19",
+     "score": 0.6911
+    },
+    {
+     "card_id": "me6-49",
+     "score": 0.6832
+    },
+    {
+     "card_id": "me6-37",
+     "score": 0.6766
+    }
+   ],
+   "thumbnail": "thumbs/p24_211_me6-18.jpg",
+   "pack": 24,
+   "slot": 3,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-38",
+   "name": "Pawmo",
+   "number": "38",
+   "rarity": "Common",
+   "start": 3066.25,
+   "end": 3067.0,
+   "peak_time": 3066.5,
+   "peak_score": 0.8437,
+   "mean_margin": 0.0872,
+   "frames": 4,
+   "confidence": 0.75,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-37",
+     "score": 0.7516
+    },
+    {
+     "card_id": "me6-78",
+     "score": 0.703
+    },
+    {
+     "card_id": "me6-39",
+     "score": 0.6881
+    },
+    {
+     "card_id": "me6-114",
+     "score": 0.6813
+    }
+   ],
+   "thumbnail": "thumbs/p24_212_me6-38.jpg",
+   "pack": 24,
+   "slot": 4,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-54",
+   "name": "Landorus",
+   "number": "54",
+   "rarity": "Uncommon",
+   "start": 3067.75,
+   "end": 3069.0,
+   "peak_time": 3068.25,
+   "peak_score": 0.8079,
+   "mean_margin": 0.1049,
+   "frames": 6,
+   "confidence": 0.738,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-35",
+     "score": 0.6903
+    },
+    {
+     "card_id": "me6-85",
+     "score": 0.6664
+    },
+    {
+     "card_id": "me6-48",
+     "score": 0.6571
+    },
+    {
+     "card_id": "me6-50",
+     "score": 0.6561
+    }
+   ],
+   "thumbnail": "thumbs/p24_213_me6-54.jpg",
+   "pack": 24,
+   "slot": 5,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-13",
+   "name": "Floragato",
+   "number": "13",
+   "rarity": "Uncommon",
+   "start": 3069.5,
+   "end": 3071.5,
+   "peak_time": 3070.0,
+   "peak_score": 0.8417,
+   "mean_margin": 0.1347,
+   "frames": 9,
+   "confidence": 0.951,
+   "box": [
+    0.15154166221618653,
+    0.3125,
+    0.6884583155314128,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-12",
+     "score": 0.7
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6797
+    },
+    {
+     "card_id": "me6-27",
+     "score": 0.6744
+    },
+    {
+     "card_id": "me6-66",
+     "score": 0.6551
+    }
+   ],
+   "thumbnail": "thumbs/p24_214_me6-13.jpg",
+   "pack": 24,
+   "slot": 6,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-20",
+   "name": "Magmar",
+   "number": "20",
+   "rarity": "Uncommon",
+   "start": 3072.0,
+   "end": 3073.0,
+   "peak_time": 3072.5,
+   "peak_score": 0.8576,
+   "mean_margin": 0.1003,
+   "frames": 5,
+   "confidence": 0.826,
+   "box": [
+    0.31806249618530275,
+    0.34500001271565756,
+    0.7619375228881836,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-21",
+     "score": 0.7486
+    },
+    {
+     "card_id": "me6-3",
+     "score": 0.682
+    },
+    {
+     "card_id": "me6-24",
+     "score": 0.6782
+    },
+    {
+     "card_id": "me6-31",
+     "score": 0.6706
+    }
+   ],
+   "thumbnail": "thumbs/p24_215_me6-20.jpg",
+   "pack": 24,
+   "slot": 7,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-79",
+   "name": "Delibird",
+   "number": "79",
+   "rarity": "Uncommon",
+   "start": 3073.5,
+   "end": 3075.75,
+   "peak_time": 3074.0,
+   "peak_score": 0.7762,
+   "mean_margin": 0.1055,
+   "frames": 9,
+   "confidence": 0.722,
+   "box": [
+    0.31806249618530275,
+    0.34500001271565756,
+    0.7619375228881836,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-81",
+     "score": 0.6703
+    },
+    {
+     "card_id": "me6-51",
+     "score": 0.6579
+    },
+    {
+     "card_id": "me6-6",
+     "score": 0.6554
+    },
+    {
+     "card_id": "me6-37",
+     "score": 0.6427
+    }
+   ],
+   "thumbnail": "thumbs/p24_216_me6-79.jpg",
+   "pack": 24,
+   "slot": 8,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-51",
+   "name": "Onix",
+   "number": "51",
+   "rarity": "Common",
+   "start": 3076.25,
+   "end": 3078.0,
+   "peak_time": 3076.25,
+   "peak_score": 0.8218,
+   "mean_margin": 0.1276,
+   "frames": 8,
+   "confidence": 0.867,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-111",
+     "score": 0.6646
+    },
+    {
+     "card_id": "me6-109",
+     "score": 0.6645
+    },
+    {
+     "card_id": "me6-49",
+     "score": 0.6639
+    },
+    {
+     "card_id": "me6-136",
+     "score": 0.6628
+    }
+   ],
+   "thumbnail": "thumbs/p24_217_me6-51.jpg",
+   "pack": 24,
+   "slot": 9,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-21",
+   "name": "Magmortar",
+   "number": "21",
+   "rarity": "Rare",
+   "start": 3078.5,
+   "end": 3080.75,
+   "peak_time": 3080.25,
+   "peak_score": 0.837,
+   "mean_margin": 0.1115,
+   "frames": 10,
+   "confidence": 0.941,
+   "box": [
+    0.31806249618530275,
+    0.2449999968210856,
+    0.7619375228881836,
+    0.5549999872843424
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-20",
+     "score": 0.7299
+    },
+    {
+     "card_id": "me6-107",
+     "score": 0.7173
+    },
+    {
+     "card_id": "me6-3",
+     "score": 0.6846
+    },
+    {
+     "card_id": "me6-23",
+     "score": 0.6737
+    }
+   ],
+   "thumbnail": "thumbs/p24_218_me6-21.jpg",
+   "pack": 24,
+   "slot": 10,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-15",
+   "name": "Smoliv",
+   "number": "15",
+   "rarity": "Common",
+   "start": 3157.5,
+   "end": 3159.5,
+   "peak_time": 3158.0,
+   "peak_score": 0.8449,
+   "mean_margin": 0.16,
+   "frames": 9,
+   "confidence": 0.96,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-16",
+     "score": 0.6579
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6536
+    },
+    {
+     "card_id": "me6-2",
+     "score": 0.6437
+    },
+    {
+     "card_id": "me6-27",
+     "score": 0.6253
+    }
+   ],
+   "thumbnail": "thumbs/p25_219_me6-15.jpg",
+   "pack": 25,
+   "slot": 1,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-92",
+   "name": "Emcee's Hype",
+   "number": "92",
+   "rarity": "Common",
+   "start": 3159.75,
+   "end": 3162.0,
+   "peak_time": 3162.0,
+   "peak_score": 0.8524,
+   "mean_margin": 0.0389,
+   "frames": 5,
+   "confidence": 0.672,
+   "box": [
+    0.15154166221618653,
+    0.3125,
+    0.6884583155314128,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-128",
+     "score": 0.8139
+    },
+    {
+     "card_id": "me6-103",
+     "score": 0.6274
+    },
+    {
+     "card_id": "me6-110",
+     "score": 0.6262
+    },
+    {
+     "card_id": "me6-48",
+     "score": 0.6209
+    }
+   ],
+   "thumbnail": "thumbs/p25_220_me6-92.jpg",
+   "pack": 25,
+   "slot": 2,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-1",
+   "name": "Heracross",
+   "number": "1",
+   "rarity": "Common",
+   "start": 3162.5,
+   "end": 3164.0,
+   "peak_time": 3163.25,
+   "peak_score": 0.8626,
+   "mean_margin": 0.1927,
+   "frames": 7,
+   "confidence": 0.925,
+   "box": [
+    0.15154166221618653,
+    0.3125,
+    0.6884583155314128,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-66",
+     "score": 0.6631
+    },
+    {
+     "card_id": "me6-27",
+     "score": 0.6423
+    },
+    {
+     "card_id": "me6-78",
+     "score": 0.6337
+    },
+    {
+     "card_id": "me6-62",
+     "score": 0.6263
+    }
+   ],
+   "thumbnail": "thumbs/p25_221_me6-1.jpg",
+   "pack": 25,
+   "slot": 3,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-62",
+   "name": "Sharpedo",
+   "number": "62",
+   "rarity": "Common",
+   "start": 3164.5,
+   "end": 3166.0,
+   "peak_time": 3165.75,
+   "peak_score": 0.8225,
+   "mean_margin": 0.1588,
+   "frames": 7,
+   "confidence": 0.844,
+   "box": [
+    0.31806249618530275,
+    0.34500001271565756,
+    0.7619375228881836,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-33",
+     "score": 0.6499
+    },
+    {
+     "card_id": "me6-65",
+     "score": 0.6474
+    },
+    {
+     "card_id": "me6-81",
+     "score": 0.6471
+    },
+    {
+     "card_id": "me6-11",
+     "score": 0.6431
+    }
+   ],
+   "thumbnail": "thumbs/p25_222_me6-62.jpg",
+   "pack": 25,
+   "slot": 4,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-31",
+   "name": "Electivire",
+   "number": "31",
+   "rarity": "Uncommon",
+   "start": 3166.5,
+   "end": 3168.5,
+   "peak_time": 3168.0,
+   "peak_score": 0.8354,
+   "mean_margin": 0.1575,
+   "frames": 9,
+   "confidence": 0.932,
+   "box": [
+    0.19806249936421713,
+    0.34500001271565756,
+    0.6419375101725261,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-108",
+     "score": 0.6719
+    },
+    {
+     "card_id": "me6-30",
+     "score": 0.6578
+    },
+    {
+     "card_id": "me6-24",
+     "score": 0.6405
+    },
+    {
+     "card_id": "me6-35",
+     "score": 0.64
+    }
+   ],
+   "thumbnail": "thumbs/p25_223_me6-31.jpg",
+   "pack": 25,
+   "slot": 5,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-102",
+   "name": "Tate & Liza's Training",
+   "number": "102",
+   "rarity": "Uncommon",
+   "start": 3168.75,
+   "end": 3170.5,
+   "peak_time": 3170.25,
+   "peak_score": 0.8067,
+   "mean_margin": 0.0499,
+   "frames": 5,
+   "confidence": 0.572,
+   "box": [
+    0.2715416590372721,
+    0.3125,
+    0.8084583282470703,
+    0.6875
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-130",
+     "score": 0.7501
+    },
+    {
+     "card_id": "me6-131",
+     "score": 0.6105
+    },
+    {
+     "card_id": "me6-89",
+     "score": 0.6023
+    },
+    {
+     "card_id": "me6-103",
+     "score": 0.5982
+    }
+   ],
+   "thumbnail": "thumbs/p25_224_me6-102.jpg",
+   "pack": 25,
+   "slot": 6,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-54",
+   "name": "Landorus",
+   "number": "54",
+   "rarity": "Uncommon",
+   "start": 3171.0,
+   "end": 3173.0,
+   "peak_time": 3171.75,
+   "peak_score": 0.8158,
+   "mean_margin": 0.1085,
+   "frames": 9,
+   "confidence": 0.846,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-85",
+     "score": 0.6989
+    },
+    {
+     "card_id": "me6-35",
+     "score": 0.6833
+    },
+    {
+     "card_id": "me6-50",
+     "score": 0.6669
+    },
+    {
+     "card_id": "me6-48",
+     "score": 0.6662
+    }
+   ],
+   "thumbnail": "thumbs/p25_225_me6-54.jpg",
+   "pack": 25,
+   "slot": 7,
+   "reverse_guess": false,
+   "showings": []
+  },
+  {
+   "card_id": "me6-42",
+   "name": "Miraidon",
+   "number": "42",
+   "rarity": "Uncommon",
+   "start": 3173.5,
+   "end": 3176.25,
+   "peak_time": 3176.0,
+   "peak_score": 0.8295,
+   "mean_margin": 0.1329,
+   "frames": 12,
+   "confidence": 0.94,
+   "box": [
+    0.24102083841959634,
+    0.375,
+    0.5989791870117187,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-9",
+     "score": 0.685
+    },
+    {
+     "card_id": "me6-111",
+     "score": 0.6844
+    },
+    {
+     "card_id": "me6-72",
+     "score": 0.6841
+    },
+    {
+     "card_id": "me6-87",
+     "score": 0.6678
+    }
+   ],
+   "thumbnail": "thumbs/p25_226_me6-42.jpg",
+   "pack": 25,
+   "slot": 8,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-56",
+   "name": "Nidorina",
+   "number": "56",
+   "rarity": "Common",
+   "start": 3176.75,
+   "end": 3178.0,
+   "peak_time": 3177.25,
+   "peak_score": 0.8435,
+   "mean_margin": 0.1087,
+   "frames": 5,
+   "confidence": 0.828,
+   "box": [
+    0.36102081934611,
+    0.375,
+    0.7189791361490886,
+    0.625
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-66",
+     "score": 0.7193
+    },
+    {
+     "card_id": "me6-55",
+     "score": 0.7018
+    },
+    {
+     "card_id": "me6-105",
+     "score": 0.6741
+    },
+    {
+     "card_id": "me6-27",
+     "score": 0.6659
+    }
+   ],
+   "thumbnail": "thumbs/p25_227_me6-56.jpg",
+   "pack": 25,
+   "slot": 9,
+   "reverse_guess": true,
+   "showings": []
+  },
+  {
+   "card_id": "me6-53",
+   "name": "Groudon",
+   "number": "53",
+   "rarity": "Rare",
+   "start": 3179.0,
+   "end": 3181.5,
+   "peak_time": 3179.75,
+   "peak_score": 0.858,
+   "mean_margin": 0.0906,
+   "frames": 11,
+   "confidence": 0.926,
+   "box": [
+    0.31806249618530275,
+    0.34500001271565756,
+    0.7619375228881836,
+    0.6549999872843425
+   ],
+   "alternatives": [
+    {
+     "card_id": "me6-111",
+     "score": 0.7535
+    },
+    {
+     "card_id": "me6-72",
+     "score": 0.7104
+    },
+    {
+     "card_id": "me6-106",
+     "score": 0.6853
+    },
+    {
+     "card_id": "me6-18",
+     "score": 0.678
+    }
+   ],
+   "thumbnail": "thumbs/p25_228_me6-53.jpg",
+   "pack": 25,
+   "slot": 10,
+   "reverse_guess": false,
+   "showings": []
+  }
+ ]
+}

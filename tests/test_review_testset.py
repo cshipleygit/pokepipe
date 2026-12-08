@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 
 from pokepipe.review.auto import AutoPolicy
-from pokepipe.review.replay import replay
-from pokepipe.review.testset import export, fixture_store, load_baseline
+from pokepipe.review.replay import replay, replay_off
+from pokepipe.review.testset import OFF_BASELINE, export, fixture_store, load_baseline
 
 FIXTURES = Path(__file__).parent / "fixtures"
 SLUGS = fixture_store(FIXTURES).slugs()
@@ -20,6 +20,18 @@ def test_auto_review_makes_no_new_silent_errors_on_real_reviews(slug):
     result = replay(fixture_store(FIXTURES), slug, AutoPolicy())
     allowed = load_baseline(FIXTURES).get(slug, 0)
     assert len(result.silent_errors) <= allowed, "\n".join(result.silent_errors)
+
+
+@pytest.mark.skipif(not SLUGS, reason="no reviews exported to tests/fixtures yet")
+@pytest.mark.parametrize("slug", SLUGS)
+def test_fully_automatic_review_keeps_no_more_wrong_cards_on_real_reviews(slug):
+    # REVIEW_MODE=off decides everything; what it keeps may differ from the person
+    # only as much as off_baseline.json allows (today: the cards nobody detected).
+    result = replay_off(fixture_store(FIXTURES), slug, AutoPolicy())
+    allowed = load_baseline(FIXTURES, OFF_BASELINE).get(slug, 0)
+    wrong = len(result.extra) + len(result.missing)
+    assert wrong <= allowed, "\n".join(["+ " + e for e in result.extra]
+                                       + ["- " + m for m in result.missing])
 
 
 def test_export_freezes_a_review_without_local_paths(tmp_path):

@@ -1,0 +1,577 @@
+{
+  "video_slug": "box-live",
+  "model": "claude-opus-5-5",
+  "suggestions": [
+    {
+      "pack": 5,
+      "card_id": "me6-91",
+      "time": 670.75,
+      "reverse_holo": false,
+      "confidence": "high",
+      "evidence": "Scan 670.62-673.12 shows Custom Vest; 91 (Uncommon) and 127 (UR) are tied (lead 0.002). It falls in slot 5, which can only be an Uncommon, so it's 91. check_fit passes."
+    },
+    {
+      "pack": 7,
+      "card_id": "me6-102",
+      "time": 1079.25,
+      "reverse_holo": true,
+      "confidence": "medium",
+      "evidence": "The 1079.25-1082.75 gap is Tate & Liza's Training. The Uncommon 102 is top in 90% of frames (best score 0.812) against the UR 130 (0.787). Slot 9, so a reverse holo. check_fit passes."
+    },
+    {
+      "pack": 8,
+      "card_id": "me6-80",
+      "time": 1181.0,
+      "reverse_holo": true,
+      "confidence": "high",
+      "evidence": "In the 1181-1185.1 gap, Azurill 80 is top in 100% of frames (0.852, lead 0.099). Detection merged it as a repeat showing of the slot-3 Azurill, but this second copy fills reverse slot 9. check_fit passes."
+    },
+    {
+      "pack": 9,
+      "card_id": "me6-72",
+      "time": 1277.12,
+      "reverse_holo": true,
+      "confidence": "high",
+      "evidence": "In the 1277.1-1279.5 gap, Druddigon 72 is top in 90% of frames (0.796, lead 0.104). Detection merged it as a repeat of the uncommon at 1269.8, but this second copy fills reverse slot 9. check_fit passes."
+    },
+    {
+      "pack": 11,
+      "card_id": "me6-103",
+      "time": 1483.55,
+      "reverse_holo": false,
+      "confidence": "high",
+      "evidence": "In the 1483.55-1484.9 gap, Zinnia's Trust 103 (Uncommon) is top in 83% of frames (0.813) against the UR 131. It sits among the uncommons in slot 7, where a UR can't go. check_fit passes."
+    },
+    {
+      "pack": 13,
+      "card_id": "me6-92",
+      "time": 1751.5,
+      "reverse_holo": true,
+      "confidence": "high",
+      "evidence": "In the 1751.4-1754.25 gap, Emcee's Hype Common 92 is top in 67% of frames (0.809) against the UR 128 (0.805). It's reverse slot 8, where a UR can't go, and slot 9 is already the Growlithe IR. check_fit passes."
+    },
+    {
+      "pack": 15,
+      "card_id": "me6-48",
+      "time": 1967.5,
+      "reverse_holo": true,
+      "confidence": "medium",
+      "evidence": "In the 1967.5-1969.4 gap, Enamorus 48 (Uncommon) is top in 94% of frames (0.809, lead 0.036) against the IR 110. Slot 9, so a reverse holo. check_fit passes."
+    },
+    {
+      "pack": 17,
+      "card_id": "me6-91",
+      "time": 2319.95,
+      "reverse_holo": false,
+      "confidence": "high",
+      "evidence": "Custom Vest shows at 2319.95-2321.7, with 91 and 127 tied. It falls in slot 5, which can only be an Uncommon, so it's 91. check_fit passes."
+    },
+    {
+      "pack": 18,
+      "card_id": "me6-89",
+      "time": 2460.62,
+      "reverse_holo": false,
+      "confidence": "high",
+      "evidence": "In the 2460.6-2462.4 gap, Aarune 89 (Uncommon) is top in 87% of frames (0.816) against the SIR 139 and UR 125. It falls in slot 5, which can only be an Uncommon. check_fit passes."
+    },
+    {
+      "pack": 19,
+      "card_id": "me6-97",
+      "time": 2552.18,
+      "reverse_holo": false,
+      "confidence": "medium",
+      "evidence": "After Legendary Summit 96 there's a 6.5 s gap. Legendary Summit 97 is top in 88% of frames at 2552.2-2553.0 and 100% at 2554.4-2555.2 (0.727-0.741, lead 0.025-0.043). Detection treated these frames as a repeat showing of 96. Fits as uncommon slot 7. Reviewer should confirm this is a second card and not 96 shown again."
+    },
+    {
+      "pack": 22,
+      "card_id": "me6-91",
+      "time": 2861.68,
+      "reverse_holo": false,
+      "confidence": "high",
+      "evidence": "In the 2861.55-2862.8 gap, Custom Vest 91 and 127 are tied. It falls in slot 6, which can only be an Uncommon, so it's 91. check_fit passes."
+    }
+  ],
+  "notes": "Pack 4 left short. I rescanned 547-572: the long Legendary Trench stretch (547.8-563.2) is Trench 98 the whole time, and the 563-571 gap held no other card. Pack 10 left short. The long Darkrai stretch (1353-1370) is Darkrai the whole time, with no hidden card. Pack 1 was flagged probably_not_a_pack and ignored.",
+  "turns": 11,
+  "usd": 0.5265,
+  "tool_calls": [
+    {
+      "name": "short_packs",
+      "input": {},
+      "ok": true
+    },
+    {
+      "name": "pack_overview",
+      "input": {
+        "pack": 4
+      },
+      "ok": true
+    },
+    {
+      "name": "pack_overview",
+      "input": {
+        "pack": 5
+      },
+      "ok": true
+    },
+    {
+      "name": "pack_overview",
+      "input": {
+        "pack": 7
+      },
+      "ok": true
+    },
+    {
+      "name": "pack_overview",
+      "input": {
+        "pack": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "scan_window",
+      "input": {
+        "pack": 4,
+        "start": 562,
+        "end": 572,
+        "fps": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "scan_window",
+      "input": {
+        "pack": 5,
+        "start": 669.5,
+        "end": 674,
+        "fps": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "scan_window",
+      "input": {
+        "pack": 7,
+        "start": 1078,
+        "end": 1084,
+        "fps": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "scan_window",
+      "input": {
+        "pack": 8,
+        "start": 1180,
+        "end": 1186,
+        "fps": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "scan_window",
+      "input": {
+        "pack": 4,
+        "start": 547,
+        "end": 563,
+        "fps": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "check_fit",
+      "input": {
+        "pack": 5,
+        "add": [
+          {
+            "card_id": "me6-91",
+            "time": 670.75
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "check_fit",
+      "input": {
+        "pack": 7,
+        "add": [
+          {
+            "card_id": "me6-102",
+            "time": 1079.25
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "check_fit",
+      "input": {
+        "pack": 8,
+        "add": [
+          {
+            "card_id": "me6-80",
+            "time": 1181.0
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "pack_overview",
+      "input": {
+        "pack": 9
+      },
+      "ok": true
+    },
+    {
+      "name": "pack_overview",
+      "input": {
+        "pack": 10
+      },
+      "ok": true
+    },
+    {
+      "name": "pack_overview",
+      "input": {
+        "pack": 11
+      },
+      "ok": true
+    },
+    {
+      "name": "pack_overview",
+      "input": {
+        "pack": 13
+      },
+      "ok": true
+    },
+    {
+      "name": "scan_window",
+      "input": {
+        "pack": 9,
+        "start": 1276.5,
+        "end": 1280,
+        "fps": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "scan_window",
+      "input": {
+        "pack": 10,
+        "start": 1353,
+        "end": 1371,
+        "fps": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "scan_window",
+      "input": {
+        "pack": 11,
+        "start": 1482.8,
+        "end": 1493,
+        "fps": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "scan_window",
+      "input": {
+        "pack": 13,
+        "start": 1750.5,
+        "end": 1755,
+        "fps": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "check_fit",
+      "input": {
+        "pack": 9,
+        "add": [
+          {
+            "card_id": "me6-72",
+            "time": 1277.12
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "check_fit",
+      "input": {
+        "pack": 11,
+        "add": [
+          {
+            "card_id": "me6-103",
+            "time": 1483.55
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "check_fit",
+      "input": {
+        "pack": 13,
+        "add": [
+          {
+            "card_id": "me6-92",
+            "time": 1751.5
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "pack_overview",
+      "input": {
+        "pack": 15
+      },
+      "ok": true
+    },
+    {
+      "name": "pack_overview",
+      "input": {
+        "pack": 17
+      },
+      "ok": true
+    },
+    {
+      "name": "scan_window",
+      "input": {
+        "pack": 15,
+        "start": 1966.5,
+        "end": 1970.5,
+        "fps": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "scan_window",
+      "input": {
+        "pack": 17,
+        "start": 2319.2,
+        "end": 2325.8,
+        "fps": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "pack_overview",
+      "input": {
+        "pack": 18
+      },
+      "ok": true
+    },
+    {
+      "name": "pack_overview",
+      "input": {
+        "pack": 19
+      },
+      "ok": true
+    },
+    {
+      "name": "pack_overview",
+      "input": {
+        "pack": 22
+      },
+      "ok": true
+    },
+    {
+      "name": "scan_window",
+      "input": {
+        "pack": 18,
+        "start": 2460,
+        "end": 2462.8,
+        "fps": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "scan_window",
+      "input": {
+        "pack": 19,
+        "start": 2548.8,
+        "end": 2560,
+        "fps": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "scan_window",
+      "input": {
+        "pack": 22,
+        "start": 2860.8,
+        "end": 2863.2,
+        "fps": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "check_fit",
+      "input": {
+        "pack": 15,
+        "add": [
+          {
+            "card_id": "me6-48",
+            "time": 1967.5
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "check_fit",
+      "input": {
+        "pack": 17,
+        "add": [
+          {
+            "card_id": "me6-91",
+            "time": 2319.95
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "check_fit",
+      "input": {
+        "pack": 18,
+        "add": [
+          {
+            "card_id": "me6-89",
+            "time": 2460.62
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "check_fit",
+      "input": {
+        "pack": 19,
+        "add": [
+          {
+            "card_id": "me6-97",
+            "time": 2552.18
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "check_fit",
+      "input": {
+        "pack": 22,
+        "add": [
+          {
+            "card_id": "me6-91",
+            "time": 2861.68
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "submit_findings",
+      "input": {
+        "suggestions": [
+          {
+            "pack": 5,
+            "card_id": "me6-91",
+            "time": 670.75,
+            "reverse_holo": false,
+            "confidence": "high",
+            "evidence": "Scan 670.62-673.12 shows Custom Vest; 91 (Uncommon) and 127 (UR) are tied (lead 0.002). It falls in slot 5, which can only be an Uncommon, so it's 91. check_fit passes."
+          },
+          {
+            "pack": 7,
+            "card_id": "me6-102",
+            "time": 1079.25,
+            "reverse_holo": true,
+            "confidence": "medium",
+            "evidence": "The 1079.25-1082.75 gap is Tate & Liza's Training. The Uncommon 102 is top in 90% of frames (best score 0.812) against the UR 130 (0.787). Slot 9, so a reverse holo. check_fit passes."
+          },
+          {
+            "pack": 8,
+            "card_id": "me6-80",
+            "time": 1181.0,
+            "reverse_holo": true,
+            "confidence": "high",
+            "evidence": "In the 1181-1185.1 gap, Azurill 80 is top in 100% of frames (0.852, lead 0.099). Detection merged it as a repeat showing of the slot-3 Azurill, but this second copy fills reverse slot 9. check_fit passes."
+          },
+          {
+            "pack": 9,
+            "card_id": "me6-72",
+            "time": 1277.12,
+            "reverse_holo": true,
+            "confidence": "high",
+            "evidence": "In the 1277.1-1279.5 gap, Druddigon 72 is top in 90% of frames (0.796, lead 0.104). Detection merged it as a repeat of the uncommon at 1269.8, but this second copy fills reverse slot 9. check_fit passes."
+          },
+          {
+            "pack": 11,
+            "card_id": "me6-103",
+            "time": 1483.55,
+            "reverse_holo": false,
+            "confidence": "high",
+            "evidence": "In the 1483.55-1484.9 gap, Zinnia's Trust 103 (Uncommon) is top in 83% of frames (0.813) against the UR 131. It sits among the uncommons in slot 7, where a UR can't go. check_fit passes."
+          },
+          {
+            "pack": 13,
+            "card_id": "me6-92",
+            "time": 1751.5,
+            "reverse_holo": true,
+            "confidence": "high",
+            "evidence": "In the 1751.4-1754.25 gap, Emcee's Hype Common 92 is top in 67% of frames (0.809) against the UR 128 (0.805). It's reverse slot 8, where a UR can't go, and slot 9 is already the Growlithe IR. check_fit passes."
+          },
+          {
+            "pack": 15,
+            "card_id": "me6-48",
+            "time": 1967.5,
+            "reverse_holo": true,
+            "confidence": "medium",
+            "evidence": "In the 1967.5-1969.4 gap, Enamorus 48 (Uncommon) is top in 94% of frames (0.809, lead 0.036) against the IR 110. Slot 9, so a reverse holo. check_fit passes."
+          },
+          {
+            "pack": 17,
+            "card_id": "me6-91",
+            "time": 2319.95,
+            "reverse_holo": false,
+            "confidence": "high",
+            "evidence": "Custom Vest shows at 2319.95-2321.7, with 91 and 127 tied. It falls in slot 5, which can only be an Uncommon, so it's 91. check_fit passes."
+          },
+          {
+            "pack": 18,
+            "card_id": "me6-89",
+            "time": 2460.62,
+            "reverse_holo": false,
+            "confidence": "high",
+            "evidence": "In the 2460.6-2462.4 gap, Aarune 89 (Uncommon) is top in 87% of frames (0.816) against the SIR 139 and UR 125. It falls in slot 5, which can only be an Uncommon. check_fit passes."
+          },
+          {
+            "pack": 19,
+            "card_id": "me6-97",
+            "time": 2552.18,
+            "reverse_holo": false,
+            "confidence": "medium",
+            "evidence": "After Legendary Summit 96 there's a 6.5 s gap. Legendary Summit 97 is top in 88% of frames at 2552.2-2553.0 and 100% at 2554.4-2555.2 (0.727-0.741, lead 0.025-0.043). Detection treated these frames as a repeat showing of 96. Fits as uncommon slot 7. Reviewer should confirm this is a second card and not 96 shown again."
+          },
+          {
+            "pack": 22,
+            "card_id": "me6-91",
+            "time": 2861.68,
+            "reverse_holo": false,
+            "confidence": "high",
+            "evidence": "In the 2861.55-2862.8 gap, Custom Vest 91 and 127 are tied. It falls in slot 6, which can only be an Uncommon, so it's 91. check_fit passes."
+          }
+        ],
+        "notes": "Pack 4 left short. I rescanned 547-572: the long Legendary Trench stretch (547.8-563.2) is Trench 98 the whole time, and the 563-571 gap held no other card. Pack 10 left short. The long Darkrai stretch (1353-1370) is Darkrai the whole time, with no hidden card. Pack 1 was flagged probably_not_a_pack and ignored."
+      },
+      "ok": true
+    }
+  ],
+  "error": null,
+  "created_at": "2026-12-08T00:47:58+00:00"
+}

@@ -7,7 +7,9 @@ decisions on every test run.
 
 `baseline.json` holds the silent errors each video is allowed. It starts at whatever
 the current policy scores, and is a ratchet: lower it as the auto-reviewer improves,
-and a change that lets a new mistake through fails the tests.
+and a change that lets a new mistake through fails the tests. `off_baseline.json` does
+the same for `REVIEW_MODE=off`: the cards it would keep that differ from the person's
+(kept wrongly + missed), so its decide-the-rest rules can't quietly get worse.
 """
 
 from __future__ import annotations
@@ -20,10 +22,11 @@ from pokepipe.cards.cache import SetCache
 from pokepipe.detection.models import PullsFile
 from pokepipe.recover.models import FILENAME as RECOVERED
 from pokepipe.review.auto import AutoPolicy
-from pokepipe.review.replay import replay
+from pokepipe.review.replay import replay, replay_off
 from pokepipe.review.store import ReviewStore
 
 BASELINE = "baseline.json"
+OFF_BASELINE = "off_baseline.json"
 
 
 def export(store: ReviewStore, slug: str, dest: Path, policy: AutoPolicy) -> int:
@@ -45,17 +48,22 @@ def export(store: ReviewStore, slug: str, dest: Path, policy: AutoPolicy) -> int
     shutil.copyfile(cache.set_path, sets_out / "set.json")
     shutil.copyfile(cache.cards_path, sets_out / "cards.json")
 
-    path = dest / "reviews" / BASELINE
-    baseline = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    baseline[slug] = len(result.silent_errors)
-    path.write_text(json.dumps(baseline, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    off = replay_off(store, slug, policy)
+    _record(dest / "reviews" / BASELINE, slug, len(result.silent_errors))
+    _record(dest / "reviews" / OFF_BASELINE, slug, len(off.extra) + len(off.missing))
     return len(result.silent_errors)
+
+
+def _record(path: Path, slug: str, value: int) -> None:
+    baseline = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    baseline[slug] = value
+    path.write_text(json.dumps(baseline, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def fixture_store(root: Path) -> ReviewStore:
     return ReviewStore(root / "reviews", root / "sets")
 
 
-def load_baseline(root: Path) -> dict[str, int]:
-    path = root / "reviews" / BASELINE
+def load_baseline(root: Path, name: str = BASELINE) -> dict[str, int]:
+    path = root / "reviews" / name
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}

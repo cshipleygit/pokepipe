@@ -1,0 +1,461 @@
+{
+  "video_slug": "img-6084",
+  "model": "claude-opus-5-5",
+  "suggestions": [
+    {
+      "pack": 2,
+      "card_id": "me6-4",
+      "time": 163.0,
+      "reverse_holo": true,
+      "confidence": "high",
+      "evidence": "163.0-165.0 Cacnea top in 100% of frames (0.727, lead 0.058) in the 2.8s gap after the uncommons; fits slot 8 reverse."
+    },
+    {
+      "pack": 3,
+      "card_id": "me6-99",
+      "time": 209.55,
+      "reverse_holo": false,
+      "confidence": "medium",
+      "evidence": "209.55-210.8 Legendary Trench #99 top in 100% of frames (0.719), but only 0.017 ahead of Legendary Summit #97; separate from Trench #98 at 207-209.4. Fills the missing uncommon slot 7."
+    },
+    {
+      "pack": 5,
+      "card_id": "me6-103",
+      "time": 338.4,
+      "reverse_holo": true,
+      "confidence": "high",
+      "evidence": "338.4-340.9 Zinnia's Trust, near-tie with the #131/#140 prints that share its art; a reverse slot can't hold the Ultra Rare or SIR, so it's Uncommon #103 in slot 8."
+    },
+    {
+      "pack": 6,
+      "card_id": "me6-103",
+      "time": 391.8,
+      "reverse_holo": false,
+      "confidence": "high",
+      "evidence": "391.8-393.9 Zinnia's Trust (0.807); #103 top in 78% of frames vs the Ultra Rare #131 in 22%. Comes right after the uncommons, so it's the Uncommon in slot 7."
+    },
+    {
+      "pack": 6,
+      "card_id": "me6-58",
+      "time": 396.43,
+      "reverse_holo": true,
+      "confidence": "medium",
+      "evidence": "396.4-398.55 Spinarak top in 100% of frames (0.794, lead 0.096), a separate 2s showing well after the slot-2 Spinarak (380.5). It had been merged as a repeat; it is the reverse-holo copy, just before the rare Giratina."
+    },
+    {
+      "pack": 7,
+      "card_id": "me6-103",
+      "time": 434.4,
+      "reverse_holo": false,
+      "confidence": "high",
+      "evidence": "434.4-436.0 Zinnia's Trust #103 top in 100% of frames (0.805) between Cyclizar and Morpeko; fills uncommon slot 5."
+    },
+    {
+      "pack": 8,
+      "card_id": "me6-7",
+      "time": 521.8,
+      "reverse_holo": true,
+      "confidence": "medium",
+      "evidence": "521.8-524.3 Vespiquen top in 71% of frames (0.718, lead 0.038), a second showing after the uncommons. It is the slot-8 reverse copy of the slot-1 common."
+    },
+    {
+      "pack": 10,
+      "card_id": "me6-89",
+      "time": 639.67,
+      "reverse_holo": false,
+      "confidence": "high",
+      "evidence": "639.67-641.4 Aarune #89 top in 100% of frames (0.804), ahead of the #139/#125 prints that share its art. Fills uncommon slot 7."
+    },
+    {
+      "pack": 11,
+      "card_id": "me6-76",
+      "time": 692.98,
+      "reverse_holo": true,
+      "confidence": "medium",
+      "evidence": "692.98-694.98 Cyclizar top in 88% of frames (0.691, lead 0.029) between the Sharpedo reverse and Meowscarada ex; fits the slot 9 reverse."
+    },
+    {
+      "pack": 12,
+      "card_id": "me6-5",
+      "time": 767.15,
+      "reverse_holo": true,
+      "confidence": "medium",
+      "evidence": "767.15-769.65 Cacturne top in 100% of frames (0.738, lead 0.095), a separate showing before Purrloin and the rare-slot Cacturne at 772.8. It is the reverse-holo copy in slot 8."
+    }
+  ],
+  "notes": "Pack 3 stays one card short: the slot-9 stretch (214.55-215.2) is weak and split between Electivire IR #108, Tauros and Pincurchin IR, with a lead of 0.012. Pack 6 stays one card short: the stretch at 394.2-396.3 has no clear card (Pincurchin IR #109 / Magmortar / Mega Golurk ex all ~0.69-0.72, lead 0.027), so its reverse/special card is unidentified and the slot 8 vs 9 split for the Spinarak copy needs a reviewer. Pack 3's Legendary Trench #99 is a near-tie with Legendary Summit #97.",
+  "turns": 5,
+  "usd": 0.3247,
+  "tool_calls": [
+    {
+      "name": "short_packs",
+      "input": {},
+      "ok": true
+    },
+    {
+      "name": "pack_overview",
+      "input": {
+        "pack": 2
+      },
+      "ok": true
+    },
+    {
+      "name": "pack_overview",
+      "input": {
+        "pack": 3
+      },
+      "ok": true
+    },
+    {
+      "name": "pack_overview",
+      "input": {
+        "pack": 5
+      },
+      "ok": true
+    },
+    {
+      "name": "pack_overview",
+      "input": {
+        "pack": 6
+      },
+      "ok": true
+    },
+    {
+      "name": "pack_overview",
+      "input": {
+        "pack": 7
+      },
+      "ok": true
+    },
+    {
+      "name": "pack_overview",
+      "input": {
+        "pack": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "pack_overview",
+      "input": {
+        "pack": 10
+      },
+      "ok": true
+    },
+    {
+      "name": "pack_overview",
+      "input": {
+        "pack": 11
+      },
+      "ok": true
+    },
+    {
+      "name": "pack_overview",
+      "input": {
+        "pack": 12
+      },
+      "ok": true
+    },
+    {
+      "name": "scan_window",
+      "input": {
+        "pack": 2,
+        "start": 162.0,
+        "end": 165.6,
+        "fps": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "scan_window",
+      "input": {
+        "pack": 3,
+        "start": 208.8,
+        "end": 216.2,
+        "fps": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "scan_window",
+      "input": {
+        "pack": 5,
+        "start": 337.4,
+        "end": 341.6,
+        "fps": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "scan_window",
+      "input": {
+        "pack": 6,
+        "start": 390.8,
+        "end": 399.2,
+        "fps": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "scan_window",
+      "input": {
+        "pack": 7,
+        "start": 433.4,
+        "end": 436.9,
+        "fps": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "scan_window",
+      "input": {
+        "pack": 8,
+        "start": 520.8,
+        "end": 525.6,
+        "fps": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "scan_window",
+      "input": {
+        "pack": 10,
+        "start": 638.8,
+        "end": 642.2,
+        "fps": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "scan_window",
+      "input": {
+        "pack": 11,
+        "start": 692.1,
+        "end": 696.2,
+        "fps": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "scan_window",
+      "input": {
+        "pack": 12,
+        "start": 766.4,
+        "end": 770.4,
+        "fps": 8
+      },
+      "ok": true
+    },
+    {
+      "name": "check_fit",
+      "input": {
+        "pack": 2,
+        "add": [
+          {
+            "card_id": "me6-4",
+            "time": 163.0
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "check_fit",
+      "input": {
+        "pack": 3,
+        "add": [
+          {
+            "card_id": "me6-99",
+            "time": 209.55
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "check_fit",
+      "input": {
+        "pack": 5,
+        "add": [
+          {
+            "card_id": "me6-103",
+            "time": 338.4
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "check_fit",
+      "input": {
+        "pack": 6,
+        "add": [
+          {
+            "card_id": "me6-103",
+            "time": 391.8
+          },
+          {
+            "card_id": "me6-58",
+            "time": 396.43
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "check_fit",
+      "input": {
+        "pack": 7,
+        "add": [
+          {
+            "card_id": "me6-103",
+            "time": 434.4
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "check_fit",
+      "input": {
+        "pack": 8,
+        "add": [
+          {
+            "card_id": "me6-7",
+            "time": 521.8
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "check_fit",
+      "input": {
+        "pack": 10,
+        "add": [
+          {
+            "card_id": "me6-89",
+            "time": 639.67
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "check_fit",
+      "input": {
+        "pack": 11,
+        "add": [
+          {
+            "card_id": "me6-76",
+            "time": 692.98
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "check_fit",
+      "input": {
+        "pack": 12,
+        "add": [
+          {
+            "card_id": "me6-5",
+            "time": 767.15
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "submit_findings",
+      "input": {
+        "suggestions": [
+          {
+            "pack": 2,
+            "card_id": "me6-4",
+            "time": 163.0,
+            "reverse_holo": true,
+            "confidence": "high",
+            "evidence": "163.0-165.0 Cacnea top in 100% of frames (0.727, lead 0.058) in the 2.8s gap after the uncommons; fits slot 8 reverse."
+          },
+          {
+            "pack": 3,
+            "card_id": "me6-99",
+            "time": 209.55,
+            "reverse_holo": false,
+            "confidence": "medium",
+            "evidence": "209.55-210.8 Legendary Trench #99 top in 100% of frames (0.719), but only 0.017 ahead of Legendary Summit #97; separate from Trench #98 at 207-209.4. Fills the missing uncommon slot 7."
+          },
+          {
+            "pack": 5,
+            "card_id": "me6-103",
+            "time": 338.4,
+            "reverse_holo": true,
+            "confidence": "high",
+            "evidence": "338.4-340.9 Zinnia's Trust, near-tie with the #131/#140 prints that share its art; a reverse slot can't hold the Ultra Rare or SIR, so it's Uncommon #103 in slot 8."
+          },
+          {
+            "pack": 6,
+            "card_id": "me6-103",
+            "time": 391.8,
+            "reverse_holo": false,
+            "confidence": "high",
+            "evidence": "391.8-393.9 Zinnia's Trust (0.807); #103 top in 78% of frames vs the Ultra Rare #131 in 22%. Comes right after the uncommons, so it's the Uncommon in slot 7."
+          },
+          {
+            "pack": 6,
+            "card_id": "me6-58",
+            "time": 396.43,
+            "reverse_holo": true,
+            "confidence": "medium",
+            "evidence": "396.4-398.55 Spinarak top in 100% of frames (0.794, lead 0.096), a separate 2s showing well after the slot-2 Spinarak (380.5). It had been merged as a repeat; it is the reverse-holo copy, just before the rare Giratina."
+          },
+          {
+            "pack": 7,
+            "card_id": "me6-103",
+            "time": 434.4,
+            "reverse_holo": false,
+            "confidence": "high",
+            "evidence": "434.4-436.0 Zinnia's Trust #103 top in 100% of frames (0.805) between Cyclizar and Morpeko; fills uncommon slot 5."
+          },
+          {
+            "pack": 8,
+            "card_id": "me6-7",
+            "time": 521.8,
+            "reverse_holo": true,
+            "confidence": "medium",
+            "evidence": "521.8-524.3 Vespiquen top in 71% of frames (0.718, lead 0.038), a second showing after the uncommons. It is the slot-8 reverse copy of the slot-1 common."
+          },
+          {
+            "pack": 10,
+            "card_id": "me6-89",
+            "time": 639.67,
+            "reverse_holo": false,
+            "confidence": "high",
+            "evidence": "639.67-641.4 Aarune #89 top in 100% of frames (0.804), ahead of the #139/#125 prints that share its art. Fills uncommon slot 7."
+          },
+          {
+            "pack": 11,
+            "card_id": "me6-76",
+            "time": 692.98,
+            "reverse_holo": true,
+            "confidence": "medium",
+            "evidence": "692.98-694.98 Cyclizar top in 88% of frames (0.691, lead 0.029) between the Sharpedo reverse and Meowscarada ex; fits the slot 9 reverse."
+          },
+          {
+            "pack": 12,
+            "card_id": "me6-5",
+            "time": 767.15,
+            "reverse_holo": true,
+            "confidence": "medium",
+            "evidence": "767.15-769.65 Cacturne top in 100% of frames (0.738, lead 0.095), a separate showing before Purrloin and the rare-slot Cacturne at 772.8. It is the reverse-holo copy in slot 8."
+          }
+        ],
+        "notes": "Pack 3 stays one card short: the slot-9 stretch (214.55-215.2) is weak and split between Electivire IR #108, Tauros and Pincurchin IR, with a lead of 0.012. Pack 6 stays one card short: the stretch at 394.2-396.3 has no clear card (Pincurchin IR #109 / Magmortar / Mega Golurk ex all ~0.69-0.72, lead 0.027), so its reverse/special card is unidentified and the slot 8 vs 9 split for the Spinarak copy needs a reviewer. Pack 3's Legendary Trench #99 is a near-tie with Legendary Summit #97."
+      },
+      "ok": true
+    }
+  ],
+  "error": null,
+  "created_at": "2026-11-19T23:16:24+00:00"
+}

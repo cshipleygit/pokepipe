@@ -13,8 +13,7 @@
 **Turn a raw Pokémon TCG pack-opening video into narrated, edited vertical shorts,
 locally, for under $1 per video.**
 
-Used for a real channel: 4 videos, 280 cards, and 7 posts sent to TikTok drafts and
-published.
+Used for a real channel: 5 videos, 520 cards, and 13 posts sent to TikTok drafts.
 
 pokepipe watches the footage, recognises every card on a local GPU, sends a Claude agent
 to look for any card detection missed, lets you confirm the results in a small review
@@ -32,16 +31,17 @@ zoomed and labelled, and the master-set bar updates.</sub></p>
 
 ## Highlights
 
-- **Measured against human labels.** On four creator videos (280 cards, every one
-  confirmed by a person) the local detector reaches **92.9% recall at 99.2% precision**;
-  with the recovery agent, **98.9%**. See [Results](#results).
+- **Measured against human labels.** On five creator videos (520 cards, every one
+  confirmed by a person) the local detector reaches **93.5% recall at 99.0% precision**;
+  with the recovery agent, **98.8%**. See [Results](#results).
 - **An agent only where it earns its keep.** CLIP finds most cards. A Claude agent
   (LangGraph tool loop) works only on packs that came up short, with local GPU tools, and
-  sends no video frames to the model. **17 suggestions, 17 correct**, at about $0.13–$0.33
+  sends no video frames to the model. **28 suggestions, 28 correct**, at about $0.13–$0.53
   a video. See [Agent for the gaps](#engineering-notes).
 - **Evaluation built into the repo.** Finished human reviews are frozen as test
   fixtures and CI replays the auto-reviewer against them, failing if its silent errors
-  rise above a baseline of zero. `recover eval`, `review replay` and `narrate critique`
+  rise above a baseline of zero, or if the fully automatic mode gets more cards wrong
+  than it does today. `recover eval`, `review replay` and `narrate critique`
   score each AI component. See [Measuring the AI parts](#measuring-the-ai-parts).
 - **A critic that checks the LLM against the footage.** Scripts are checked for timing,
   spoilers and wrong facts, then rewritten. 7 of 8 earlier drafts broke a rule; all 4
@@ -77,47 +77,113 @@ flowchart LR
 | **1 · Card data** | Fetches any set's checklist and hi-res scans, and builds a CLIP embedding index on the GPU. |
 | **2 · Detect** | Samples frames, scores a grid of card-shaped crops per frame in one batched GPU pass, groups confident votes into reveals and reveals into packs, and infers reverse holos from pack slot order. Then finds the moments worth editing around: the box opening, each pack's tear (by sound), where its cards start (the basic Energy) and hits being sleeved. |
 | **2b · Recover** | A Claude agent (LangGraph tool loop) works through every pack that came up short. It rescans the gaps on the GPU and uses the pack's slot order to settle near-ties, then suggests the missing cards for review. Only scores and names reach the model, never frames. |
-| **3 · Review** | An auto-reviewer confirms every pack the evidence settles (complete, fits the slot layout, every card clear of its runner-up) and leaves only exceptions, each with a reason. A local page (FastAPI, vanilla JS) handles those: keep, reject or correct each pull, with the video jumping to every card. `review replay` scores the auto-reviewer against finished human reviews and `review fit` calibrates detection confidence on them. |
+| **3 · Review** | An auto-reviewer confirms every card the evidence settles (its pack is complete and fits the slot layout, and the card is clear of its runner-up) and leaves only exceptions, each with a reason. A local page (FastAPI, vanilla JS) handles those: keep, reject or correct each pull, with the video jumping to every card. `review replay` scores the auto-reviewer against finished human reviews and `review fit` calibrates detection confidence on them. |
 | **4 · Collection** | Master-set tracking (every printing), marking which pulls are new and the progress after each pack, plus what each pull is worth (TCGplayer market price per printing) as the input for profit/loss. |
 | **5 · Script + voice** | You choose which packs form each post. Claude writes a script from computed facts only, with a hook and viewer prompts. A critic checks every draft for timing against the footage, spoilers, wrong facts and style, and sends failing drafts back for a rewrite. ElevenLabs voices it with per-word timings. |
 | **6 · Render** | Vertical cuts paced by the narration: quick clips of the box and every tear with their own sound, packs card to card with fumbles cut, zooms that track the card, sleeving clips and an end recap. Word-by-word captions, price tags, synthesised sound effects and a progress bar, with each spoken line on its card. |
 | **7 · Watch folder** | Drop a video in and it runs end to end, pausing only for your review. Resumable, with failures recorded and retryable. Two engines: a small state machine (default), or a LangGraph state graph with SQLite checkpoints and review as an `interrupt()` (`--engine graph`). |
 | **8 · TikTok drafts + control room** | `tiktok draft` sends each rendered post to the account's TikTok inbox through the Content Posting API (Login Kit with PKCE, file upload in chunks, tokens refreshed automatically, one send per post). A caption to paste is written beside each post. A phone-friendly control room accepts resumable video uploads and shows every job. In use: 7 posts from 4 videos, sent and published. |
 
+## Architecture
+
+The stages run as a [LangGraph](https://langchain-ai.github.io/langgraph/) state graph
+(`pokepipe watch run --engine graph`), with two smaller graphs inside it: the
+missed-card agent and the script writer ⇄ critic loop. Claude is called through the
+official `anthropic` SDK; LangGraph only orchestrates. Stages pass Pydantic-validated
+JSON files under `data/videos/<slug>/`, so any node can be re-run or inspected by hand.
+
+<p align="center"><img src="docs/architecture/pipeline.svg" width="860"
+  alt="Pipeline graph: ensure_set, detect, recover, auto_review, review, collect, narrate, render, checkpointed to SQLite after every node"></p>
+
+- **Resumable.** A SQLite checkpointer stores each finished node (one thread per video).
+  Every stage skips work whose outputs already exist, so re-running a node after a crash
+  is safe. A failure is recorded in `job.json` and resumed with `watch retry`.
+- **One human stop.** `review` is a real `interrupt()`, resumed with
+  `Command(resume=True)` once `review.json` is complete. A review re-opened later pauses
+  the graph again.
+- **Two engines, same stages.** The default watcher is a small state machine over the
+  same idempotent stage functions, so either engine can pick up a video.
+
+<p align="center"><img src="docs/architecture/review.svg" width="860"
+  alt="Auto-review gates, the four REVIEW_MODE settings, and how finished reviews become labelled data"></p>
+
+- Detection output is never edited. Decisions live in `review.json`, so every finished
+  review is labelled data: `review replay` measures the auto-reviewer against it,
+  `review fit` calibrates the trust threshold, and `export-testset` turns it into a
+  pytest check that fails if silent errors go up.
+
+<p align="center"><img src="docs/architecture/agent.svg" width="860"
+  alt="Recovery agent: an agent node and a tools node in a loop, exiting to recovered.json and then review"></p>
+
+- **Limits are enforced by the graph, not the prompt.** The turn limit is a conditional
+  edge, and the scan and turn allowances grow with the number of short packs.
+- **Contained.** Strict tool schemas, suggestions validated against the set, and any
+  failure written to `recovered.json` while the video carries on. Suggestions are never
+  applied automatically; `recover eval` scores them against what the reviewer kept.
+
+<p align="center"><img src="docs/architecture/critic.svg" width="860"
+  alt="Script writer and critic loop: write, critique, rewrite up to twice, keep the best attempt, then voice"></p>
+
+- The model sees only computed facts, and every line must anchor to a real pull id, so
+  it can't invent a card and the renderer can time each line to its reveal.
+- The checks other than the style judge are free: `narrate critique --all` runs them
+  over every script on disk with no API calls.
+
+The diagrams are drawn by [`docs/architecture/make_diagrams.py`](docs/architecture/make_diagrams.py).
+
 ## Results
 
-The headline numbers are the four-video results below. The two tables after them are
+The headline numbers are the five-video results below. The two tables after them are
 the earlier calibration runs.
 
-### Across four reviewed creator videos (280 cards)
+### Across five reviewed creator videos (520 cards)
 
 Every card was confirmed by a person in the review page, so these are measured against
-human labels, not the pipeline's own output. Two of the videos (a 30-card clip and a
-12-pack booster box) came after the thresholds were set.
+human labels, not the pipeline's own output. Three of the videos (a 30-card clip, a
+12-pack booster box and a 24-pack livestream recording) came after the thresholds were set.
 
 | | |
 |---|---|
-| Detector alone: precision | **99.2%** (260 of 262 detections right, 2 rejected) |
-| Detector alone: recall | **92.9%** (260 of 280; 20 missed) |
-| Detector + recovery agent: recall | **98.9%** (277 of 280) |
-| Agent suggestions | 17 correct, **0 wrong**, $0.13–$0.33 per video |
-| Auto-review silent errors | **0** (it confirms only what the evidence settles) |
+| Detector alone: precision | **99.0%** (485 of 490 detections right: 4 rejected, 1 corrected to another card) |
+| Detector alone: recall | **93.5%** (486 of 520; 34 missed) |
+| Detector + recovery agent: recall | **98.8%** (514 of 520) |
+| Agent suggestions | 28 correct, **0 wrong**, $0.13–$0.53 per video |
+| Auto-review | **0** silent errors; confirms **431 of 518** pulls on its own and asks about 87 |
+| Fully automatic review (`REVIEW_MODE=off`) | **513 / 520** cards the same as the person's, with no questions |
+| API cost | about **$0.35 per 60 s post** (script + voice; $0.23–0.40 per minute across clean runs) |
 
 | Video | Cards | Detector recall | After agent |
 |---|---|---|---|
 | Elite Trainer Box, 9 packs | 90 | 97% | 100% |
+| Short clip, 4 packs | 40 | 100% | 100% |
 | Short clip, 3 packs | 30 | 87% | 100% |
 | Booster box, 12 packs | 120 | 89% | 97.5% |
+| Livestream, 24 packs (720p) | 240 | 94% | 98.8% |
 
-Recall was lower on the newest footage than on the video the thresholds were tuned on,
-which is the generalisation gap to expect from one camera and one room. The agent missed
-3 cards on the booster box, one of them a second copy of a card already in its pack.
-Auto-review is deliberately cautious: it confirmed about a third of cards on its own and
-sent the rest to a person, nearly all of which (187 of 189) it had already got right.
+Recall was lower on the newer footage than on the video the thresholds were tuned on,
+which is the generalisation gap to expect from one camera and one room. The agent was run
+on the livestream only after its review was finished, so that video is a held-out test:
+it found 11 of 14 missed cards ($0.53). Its 6 misses across all five are understood:
+near-ties it flagged for a person instead of guessing, a split-art twin read as its other
+half, a second copy of a card already in the pack (same card id, so a rescan sees one
+card), and two packs that didn't look short because a false detection filled the tenth
+slot, so the agent never looked at them.
+Auto-review started out safe but far too cautious: it confirmed 190 of 518 pulls and asked
+about 328, nearly all of which (318) it already had right. Four changes, each replayed
+against the five reviews with zero silent errors, took it to 431 confirmed and 87 asked:
+asking only about a doubtful card instead of its whole pack; confirming the cards around
+an unsure agent find whose reverse holo comes out the same whether that find is real or
+not; letting the pack slot rule out a lookalike printing of another rarity (an
+Uncommon trainer can't be its full-art Ultra Rare in slot 6); and a fully automatic mode
+that decides the rest the way the reviewer did. That mode matches the person on 513 of
+520 cards; the 7 it gets wrong trace back to the 6 cards nothing detected.
 
-*Four videos are still not a benchmark. Thresholds were calibrated on the first footage,
+*Five videos are still not a benchmark. Thresholds were calibrated on the first footage,
 and other cameras, rooms and lighting may need recalibrating (see
-[Limitations](#limitations)).*
+[Limitations](#limitations)). The auto-review rules were also worked out on these five,
+so the next video is their real test. On the 151 calibration video below, which they
+weren't built on, both modes confirmed all 120 cards and changed none, but every card
+there was clear enough that the new rules never had to fire.*
 
 ### Calibration run: a third-party opening of *151*
 
@@ -253,7 +319,10 @@ shows, per finished review, what it would have confirmed, what it would have ask
 you, and every **silent error** (something it confirmed that you changed). Once
 replay stays at zero silent errors over several videos, switch to `exceptions` (the
 run only pauses for what's left; a clean video goes straight to render) and later
-`off`. `pokepipe review fit --save` learns a confidence cut-off from your reviews.
+`off`, which never pauses: it decides the rest the way your reviews did and marks
+those decisions UNCHECKED. `pokepipe review replay --all --off` scores it: the cards
+it would keep against yours. `pokepipe review fit --save` learns a confidence cut-off
+from your reviews.
 
 `pokepipe review export-testset --all` freezes finished reviews (JSON only) into
 `tests/fixtures/`, so every test run replays auto-review against real decisions.
@@ -333,15 +402,21 @@ claims in this README can be re-run:
 | Command | What it scores |
 |---|---|
 | `pokepipe recover eval <slug>` | The missed-card agent: recall and precision against every missed card a person confirmed, plus its turns and cost. |
-| `pokepipe review replay --all` | The auto-reviewer against finished human reviews: what it would have confirmed, what it would have asked, and every **silent error**. |
+| `pokepipe review replay --all` | The auto-reviewer against finished human reviews: what it would have confirmed, what it would have asked, and every **silent error**. `--per-pack` and `--slot-lead X` replay older or alternative rules for comparison. |
+| `pokepipe review replay --all --off` | Fully automatic review: the cards it would keep (pack, card, reverse holo) against the person's, listing every difference. |
 | `pokepipe review fit` | Fits a confidence cut-off on human labels and shows how many wrong pulls each threshold would let through. |
 | `pokepipe narrate critique <slug> --all` | Runs the script checks over every script on disk, with no API calls. |
 
-The replay also runs in the test suite, and so in CI. `tests/fixtures/reviews/` holds a
-finished review (JSON only, no footage; the Delta Reign box so far) and `baseline.json`
-records the allowed number of silent errors, currently zero. A change that makes
-auto-review confirm a wrong card fails the build. `SCRIPT_CRITIC=false` turns the critic
-off.
+The replay also runs in the test suite, and so in CI. `tests/fixtures/reviews/` holds
+five finished reviews (JSON only, no footage: an Elite Trainer Box, a short clip, a
+12-pack booster box and the last 24 packs of a box opened on a TikTok LIVE) and
+`baseline.json` records the allowed number of silent errors per video, currently zero
+for all five. A change that makes auto-review confirm a wrong card fails the build.
+`off_baseline.json` does the same for fully automatic review: the cards it may get
+wrong per video, today only those that trace back to cards nothing detected (3 in the
+booster box, 5 in the livestream, 0 elsewhere). Replayed on all five (54 pack groups,
+518 pulls), auto-review confirms 431 pulls on its own with no silent errors and asks
+about 87. `SCRIPT_CRITIC=false` turns the critic off.
 
 **Prices.** Market prices come from pokemontcg.io (TCGplayer) once it has them; a
 brand-new set can take a few weeks. Until then, or to use your own numbers, list them in
@@ -421,23 +496,28 @@ CI runs the CPU suite and lint on every push.
 
 ## Roadmap
 
-**Shipped recently:** auto-review with a replay harness and a CI ratchet, the recovery
-agent and its eval, the writer ⇄ critic loop, the LangGraph engine with checkpointed
-review, the phone control room, and TikTok drafts.
+**Shipped recently:** auto-review that asks about single cards, settles the cards around
+the agent's unsure finds and uses the pack slot to rule out lookalike printings (190 →
+431 of 518 confirmed on its own, still zero silent errors); a fully automatic review
+mode scored against the person (513 / 520); the recovery agent and its eval, the
+writer ⇄ critic loop, the LangGraph engine with checkpointed review, the phone control
+room, and TikTok drafts.
 
 **Next, in order:**
 
 1. **Close the generalisation gap.** Detector recall fell from 97% on the footage it was
-   tuned on to 89% on the newest. Refit the confidence cut-off on all four labelled
-   videos, keep a held-out video for every change, and freeze the other three reviews
-   into the test fixtures (only one is there today).
-2. **Raise auto-review coverage without silent errors.** It confirms about a third of
-   cards on its own and nearly everything it asks about was already right. Add a vision
-   check on ambiguous crops and corner-OCR as a tie-breaker, then move the default from
-   `shadow` to `exceptions` once replay stays at zero across more videos.
-3. **Teach the agent the cases it missed.** Telling a reverse-holo copy from a repeat
-   showing (one of the three booster-box misses was exactly that), and a corner-OCR tool
-   for near-identical art.
+   tuned on to 89% on the newest. Refit the confidence cut-off on the five labelled
+   videos (all now frozen in the test fixtures) and keep a held-out video for every
+   change.
+2. **Prove auto-review on new footage.** Its rules were worked out on the five reviewed
+   videos, so the next one is reviewed blind (`shadow`) as a held-out test before the
+   default moves to `exceptions` or `off`. What it still asks about is mostly
+   same-rarity twins (split-art cards), which the slot can't separate: corner-OCR of
+   the collector number is the tie-breaker for those.
+3. **Teach the agent the cases it missed.** Its 6 misses are now the only cards the
+   fully automatic review gets wrong. Telling a reverse-holo copy from a repeat showing
+   (one of the three booster-box misses was exactly that), and a corner-OCR tool for
+   near-identical art.
 4. **Set auto-detection** from the card's corner text, so a video no longer needs `--set`
    and one video can mix sets.
 5. **Profit/loss:** record what each product cost and report value pulled minus cost per

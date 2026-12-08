@@ -64,7 +64,9 @@ MODERN = PackLayout(
 )
 SCARLET_VIOLET = MODERN  # the name it was first verified under
 
-LAYOUTS = {MODERN.name: MODERN}
+# pulls.json records the layout by name; files written before the rename say
+# "scarlet-violet", and without it the auto-reviewer silently loses the layout.
+LAYOUTS = {MODERN.name: MODERN, "scarlet-violet": MODERN}
 VERIFIED_SERIES = {"Scarlet & Violet", "Mega Evolution"}
 
 
