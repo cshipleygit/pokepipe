@@ -149,3 +149,18 @@ def test_cached_sets_skips_the_decoy_set(tmp_path):
     sets_root, _ = write_video(tmp_path, [make_pull()])
     assert [s.set_id for s in cached_sets(sets_root)] == ["s"]
     assert cached_sets(tmp_path / "nowhere") == []
+
+
+def test_re_reading_a_few_pulls_keeps_the_others(tmp_path):
+    decode = FakeDecode()
+    pulls = [make_pull("s-2", 5, 4, 6, decode.box), make_pull("s-3", 15, 14, 16, decode.box)]
+    sets_root, vdir = write_video(tmp_path, pulls)
+
+    def reader(text):
+        return VideoCornerReader("v.mp4", CornerReader(ScriptedOcr([(text, 0.9)])),
+                                 DecodeSettings(max_side=1920), decode=decode)
+
+    first = read_video(vdir, sets_root, reader("MEW EN 002/165"))
+    again = read_video(vdir, sets_root, reader("MEW EN 003/165"), indices=[1], keep=first)
+    assert [(r.index, r.card_id) for r in again.reads] == [(0, "s-2"), (1, "s-3")]
+    assert load_reads(vdir) == again

@@ -69,13 +69,14 @@ def read(
     cuda: bool = typer.Option(False, help="OCR on the GPU (needs onnxruntime-gpu)"),
     angle_cls: bool = typer.Option(True, "--angle-cls/--no-angle-cls",
                                    help="run the 180-degree text classifier"),
-    only: str = typer.Option(None, help="comma-separated pulls.json indices (default: all)"),
+    only: str = typer.Option(None, help="comma-separated pulls.json indices (default: all); "
+                                        "other pulls' saved reads are kept"),
     force: bool = typer.Option(False, help="overwrite an existing corner_reads.json"),
 ):
     """OCR the corner of every pull in a video → corner_reads.json."""
     from pokepipe.detection.models import PullsFile
     from pokepipe.ocr.image import CornerRegion
-    from pokepipe.ocr.models import FILENAME
+    from pokepipe.ocr.models import FILENAME, load_reads
     from pokepipe.ocr.reader import CornerReader, ReaderSettings
     from pokepipe.ocr.service import read_video, set_info
     from pokepipe.ocr.video import DecodeSettings, MatcherLocator, VideoCornerReader
@@ -126,7 +127,12 @@ def read(
                       f"{r.seconds_decode + r.seconds_ocr:.1f}s)")
 
     t0 = time.perf_counter()
-    out = read_video(root, s.sets_dir, vreader, indices, on_read=show)
+    keep = load_reads(root) if indices is not None else None
+    out = read_video(root, s.sets_dir, vreader, indices, on_read=show, keep=keep)
+    if keep is not None:  # report this run's reads; the file also keeps the others
+        kept = sum(r.index not in set(indices) for r in out.reads)
+        console.print(f"[dim]kept {kept} earlier read(s) of other pulls in {FILENAME}[/]")
+        out.reads = [r for r in out.reads if r.index in set(indices)]
     total = time.perf_counter() - t0
     by = {k: sum(r.status == k for r in out.reads)
           for k in ("match", "unread", "conflict", "not_in_set")}

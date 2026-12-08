@@ -44,10 +44,12 @@ def read_video(
     indices: Iterable[int] | None = None,
     policy: VotePolicy | None = None,
     on_read: Callable[[PullRead], None] | None = None,
+    keep: CornerReadsFile | None = None,
 ) -> CornerReadsFile:
     """OCR the corner of each pull in `pulls.json` (or just `indices`), map each read to
     a card of the video's set, and save `corner_reads.json` (after every pull, so an
-    interrupted run keeps what it read)."""
+    interrupted run keeps what it read). `keep`: an earlier file whose reads of other
+    pulls are kept (re-reading a few pulls while tuning); `settings` are this run's."""
     policy = policy or VotePolicy()
     det = PullsFile.model_validate_json((video_dir / "pulls.json").read_text(encoding="utf-8"))
     info = set_info(sets_root, det.set_id)
@@ -59,6 +61,8 @@ def read_video(
                   "vote": {"min_support": policy.min_support, "min_share": policy.min_share},
                   "locator": reader.locator is not None},
     )
+    if keep is not None:
+        out.reads = [r for r in keep.reads if r.index not in wanted]
     path = video_dir / FILENAME
     for i, pull in enumerate(det.pulls):
         if i not in wanted:
@@ -71,6 +75,7 @@ def read_video(
                         seconds_decode=round(w.seconds_decode, 3),
                         seconds_ocr=round(w.seconds_ocr, 3))
         out.reads.append(read)
+        out.reads.sort(key=lambda r: r.index)
         path.write_text(out.model_dump_json(indent=2), encoding="utf-8")
         if on_read:
             on_read(read)
