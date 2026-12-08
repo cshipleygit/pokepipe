@@ -84,6 +84,53 @@ flowchart LR
 | **7 · Watch folder** | Drop a video in and it runs end to end, pausing only for your review. Resumable, with failures recorded and retryable. Two engines: a small state machine (default), or a LangGraph state graph with SQLite checkpoints and review as an `interrupt()` (`--engine graph`). |
 | **8 · TikTok drafts + control room** | `tiktok draft` sends each rendered post to the account's TikTok inbox through the Content Posting API (Login Kit with PKCE, file upload in chunks, tokens refreshed automatically, one send per post). A caption to paste is written beside each post. A phone-friendly control room accepts resumable video uploads and shows every job. In use: 7 posts from 4 videos, sent and published. |
 
+## Architecture
+
+The stages run as a [LangGraph](https://langchain-ai.github.io/langgraph/) state graph
+(`pokepipe watch run --engine graph`), with two smaller graphs inside it: the
+missed-card agent and the script writer ⇄ critic loop. Claude is called through the
+official `anthropic` SDK; LangGraph only orchestrates. Stages pass Pydantic-validated
+JSON files under `data/videos/<slug>/`, so any node can be re-run or inspected by hand.
+
+<p align="center"><img src="docs/architecture/pipeline.svg" width="860"
+  alt="Pipeline graph: ensure_set, detect, recover, auto_review, review, collect, narrate, render, checkpointed to SQLite after every node"></p>
+
+- **Resumable.** A SQLite checkpointer stores each finished node (one thread per video).
+  Every stage skips work whose outputs already exist, so re-running a node after a crash
+  is safe. A failure is recorded in `job.json` and resumed with `watch retry`.
+- **One human stop.** `review` is a real `interrupt()`, resumed with
+  `Command(resume=True)` once `review.json` is complete. A review re-opened later pauses
+  the graph again.
+- **Two engines, same stages.** The default watcher is a small state machine over the
+  same idempotent stage functions, so either engine can pick up a video.
+
+<p align="center"><img src="docs/architecture/review.svg" width="860"
+  alt="Auto-review gates, the four REVIEW_MODE settings, and how finished reviews become labelled data"></p>
+
+- Detection output is never edited. Decisions live in `review.json`, so every finished
+  review is labelled data: `review replay` measures the auto-reviewer against it,
+  `review fit` calibrates the trust threshold, and `export-testset` turns it into a
+  pytest check that fails if silent errors go up.
+
+<p align="center"><img src="docs/architecture/agent.svg" width="860"
+  alt="Recovery agent: an agent node and a tools node in a loop, exiting to recovered.json and then review"></p>
+
+- **Limits are enforced by the graph, not the prompt.** The turn limit is a conditional
+  edge, and the scan and turn allowances grow with the number of short packs.
+- **Contained.** Strict tool schemas, suggestions validated against the set, and any
+  failure written to `recovered.json` while the video carries on. Suggestions are never
+  applied automatically; `recover eval` scores them against what the reviewer kept.
+
+<p align="center"><img src="docs/architecture/critic.svg" width="860"
+  alt="Script writer and critic loop: write, critique, rewrite up to twice, keep the best attempt, then voice"></p>
+
+- The model sees only computed facts, and every line must anchor to a real pull id, so
+  it can't invent a card and the renderer can time each line to its reveal.
+- The checks other than the style judge are free: `narrate critique --all` runs them
+  over every script on disk with no API calls.
+
+The diagrams are drawn by [`docs/architecture/make_diagrams.py`](docs/architecture/make_diagrams.py).
+
 ## Results
 
 The headline numbers are the four-video results below. The two tables after them are
@@ -337,10 +384,14 @@ claims in this README can be re-run:
 | `pokepipe review fit` | Fits a confidence cut-off on human labels and shows how many wrong pulls each threshold would let through. |
 | `pokepipe narrate critique <slug> --all` | Runs the script checks over every script on disk, with no API calls. |
 
-The replay also runs in the test suite, and so in CI. `tests/fixtures/reviews/` holds a
-finished review (JSON only, no footage; the Delta Reign box so far) and `baseline.json`
-records the allowed number of silent errors, currently zero. A change that makes
-auto-review confirm a wrong card fails the build. `SCRIPT_CRITIC=false` turns the critic
+The replay also runs in the test suite, and so in CI. `tests/fixtures/reviews/` holds
+five finished reviews (JSON only, no footage: an Elite Trainer Box, a short clip, a
+12-pack booster box and the last 24 packs of a box opened on a TikTok LIVE) and
+`baseline.json` records the allowed number of silent errors per video, currently zero
+for all five. A change that makes auto-review confirm a wrong card fails the build.
+Replayed on all five (54 pack groups, 507 pulls), auto-review made no silent errors but
+confirmed only 14 groups on its own; it asked about 367 pulls, 357 of which detection
+already had right. Safe, and far too cautious: the next work is fewer escalations. `SCRIPT_CRITIC=false` turns the critic
 off.
 
 **Prices.** Market prices come from pokemontcg.io (TCGplayer) once it has them; a
@@ -428,9 +479,9 @@ review, the phone control room, and TikTok drafts.
 **Next, in order:**
 
 1. **Close the generalisation gap.** Detector recall fell from 97% on the footage it was
-   tuned on to 89% on the newest. Refit the confidence cut-off on all four labelled
-   videos, keep a held-out video for every change, and freeze the other three reviews
-   into the test fixtures (only one is there today).
+   tuned on to 89% on the newest. Refit the confidence cut-off on the five labelled
+   videos (all now frozen in the test fixtures) and keep a held-out video for every
+   change.
 2. **Raise auto-review coverage without silent errors.** It confirms about a third of
    cards on its own and nearly everything it asks about was already right. Add a vision
    check on ambiguous crops and corner-OCR as a tie-breaker, then move the default from

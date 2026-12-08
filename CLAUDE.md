@@ -442,7 +442,7 @@ not used.
 - `recover eval` scores against every missed card a person confirmed: added by hand,
   or an agent suggestion the reviewer kept (reported separately, a weaker label);
   rejected or corrected suggestions count as wrong, untouched auto decisions are
-  ignored. Across the 3 reviewed videos: 10/10 suggestions kept, none missed.
+  ignored. Across the 3 videos reviewed by 2026-11-13: 10/10 suggestions kept, none missed.
   **Delta Reign: 3/3 (Enamorus U in pack 9; Nidoran♀ and a second Tornadus as
   reverse holos in pack 10, shown together in one stretch), 0 wrong, 5 turns, $0.13.**
   This video was also used to design the tools: validate on new footage.
@@ -486,8 +486,11 @@ not used.
 
 ### Auto-review (`review/auto.py`, `replay.py`, `calibrate.py`)
 
-Goal: no manual review. Built 2026-11-14, before any new footage, so **untested on
-real reviews**: run `review replay --all` on the existing finished reviews first.
+Goal: no manual review. Built 2026-11-14, before any new footage. **Replayed
+2026-12-07 on all 5 reviewed videos (54 pack groups, 507 pulls, test set below): 0
+silent errors, but it auto-confirmed only 14 of 54 groups (140 pulls) and asked about 367
+pulls, 357 of which detection already had right.** Safe so far, far too cautious:
+the next work is cutting escalations, not errors.
 
 - Runs after recover (`auto_review` node in the graph; inside the detecting step of
   the old runner). Never touches an existing `review.json`.
@@ -519,7 +522,9 @@ real reviews**: run `review replay --all` on the existing finished reviews first
   (pulls/review/recovered JSON + set cards.json, no footage, local paths stripped)
   into `tests/fixtures/`; `tests/test_review_testset.py` replays the default policy on
   each and fails if silent errors exceed `reviews/baseline.json` (a ratchet: lower it
-  as the rules improve).
+  as the rules improve). Holds 5 videos, all at baseline 0: img-6054, img-6065,
+  img-6081, img-6084, box-live. `img-6054-graph` is a re-run of img-6054's footage,
+  so it is left out.
 - Not handled yet: duplicate-vs-reshow judgement beyond detection's merge, post-plan choice
   (uses `posts.suggest`), missing prices (logged only). No vision check on ambiguous
   crops yet — candidate next step for the exceptions that remain.

@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1012" viewBox="0 0 960 1012" role="img"><defs><marker id="m9a9aa8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0.8 L9.5,5 L0,9.2 z" fill="#9a9aa8"/></marker><marker id="md4ff3a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0.8 L9.5,5 L0,9.2 z" fill="#d4ff3a"/></marker><marker id="mffb547" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0.8 L9.5,5 L0,9.2 z" fill="#ffb547"/></marker><marker id="m8fd3ff" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0.8 L9.5,5 L0,9.2 z" fill="#8fd3ff"/></marker><marker id="mff8fd0" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0.8 L9.5,5 L0,9.2 z" fill="#ff8fd0"/></marker><marker id="mf4f4f6" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0.8 L9.5,5 L0,9.2 z" fill="#f4f4f6"/></marker></defs><rect width="960" height="1012" rx="22" fill="#0b0b0f"/>
+<rect x="0.75" y="0.75" width="958.5" height="1010.5" rx="21.5" fill="none" stroke="#2a2a35" stroke-width="1.5"/>
+<text x="40" y="56" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="26" font-weight="800" fill="#f4f4f6" text-anchor="start" letter-spacing="-0.02em">Pipeline graph</text>
+<text x="40" y="84" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#9a9aa8" text-anchor="start">LangGraph <tspan font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="13.0" fill="#f4f4f6">StateGraph</tspan> · one checkpointed thread per video · <tspan font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="13.0" fill="#f4f4f6">watch run --engine graph</tspan></text>
+<rect x="882.4" y="40" width="37.6" height="20" rx="10" fill="#9a9aa8" fill-opacity="0.13" stroke="#9a9aa8" stroke-opacity="0.55"/>
+<text x="901.2" y="54" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="10.5" font-weight="700" fill="#9a9aa8" text-anchor="middle" letter-spacing="0.08em">CPU</text>
+<rect x="815.2" y="40" width="59.2" height="20" rx="10" fill="#ffb547" fill-opacity="0.13" stroke="#ffb547" stroke-opacity="0.55"/>
+<text x="844.8" y="54" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="10.5" font-weight="700" fill="#ffb547" text-anchor="middle" letter-spacing="0.08em">PERSON</text>
+<rect x="748.0" y="40" width="59.2" height="20" rx="10" fill="#d4ff3a" fill-opacity="0.13" stroke="#d4ff3a" stroke-opacity="0.55"/>
+<text x="777.6" y="54" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="10.5" font-weight="700" fill="#d4ff3a" text-anchor="middle" letter-spacing="0.08em">CLAUDE</text>
+<rect x="702.4" y="40" width="37.6" height="20" rx="10" fill="#8fd3ff" fill-opacity="0.13" stroke="#8fd3ff" stroke-opacity="0.55"/>
+<text x="721.2" y="54" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="10.5" font-weight="700" fill="#8fd3ff" text-anchor="middle" letter-spacing="0.08em">GPU</text>
+<path d="M66,156.0 L66,846" fill="none" stroke="#d4ff3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#md4ff3a)"/>
+<text x="48" y="500.0" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12" font-weight="600" fill="#d4ff3a" text-anchor="middle" letter-spacing="0.06em" transform="rotate(-90 48 500.0)">checkpoint after every node</text>
+<path d="M66,156.0 L102,156.0" fill="none" stroke="#d4ff3a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="66" cy="156.0" r="5" fill="#0b0b0f" stroke="#d4ff3a" stroke-width="2"/>
+<rect x="104" y="126" width="320" height="60" rx="14" fill="#15151b" stroke="#2a2a35" stroke-width="1.5"/>
+<rect x="105" y="138" width="4" height="36" rx="2" fill="#8fd3ff"/>
+<rect x="372.4" y="138" width="37.6" height="20" rx="10" fill="#8fd3ff" fill-opacity="0.13" stroke="#8fd3ff" stroke-opacity="0.55"/>
+<text x="391.2" y="152" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="10.5" font-weight="700" fill="#8fd3ff" text-anchor="middle" letter-spacing="0.08em">GPU</text>
+<text x="124" y="155" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="16" font-weight="700" fill="#f4f4f6" text-anchor="start">ensure_set</text>
+<text x="124" y="176" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#9a9aa8" text-anchor="start">fetch the set checklist, build CLIP index</text>
+<path d="M148,186 L148,212" fill="none" stroke="#9a9aa8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m9a9aa8)"/>
+<text x="162" y="204" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="12" font-weight="400" fill="#9a9aa8" text-anchor="start">cards.json · index.npz</text>
+<path d="M66,244.0 L102,244.0" fill="none" stroke="#d4ff3a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="66" cy="244.0" r="5" fill="#0b0b0f" stroke="#d4ff3a" stroke-width="2"/>
+<rect x="104" y="214" width="320" height="60" rx="14" fill="#15151b" stroke="#2a2a35" stroke-width="1.5"/>
+<rect x="105" y="226" width="4" height="36" rx="2" fill="#8fd3ff"/>
+<rect x="372.4" y="226" width="37.6" height="20" rx="10" fill="#8fd3ff" fill-opacity="0.13" stroke="#8fd3ff" stroke-opacity="0.55"/>
+<text x="391.2" y="240" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="10.5" font-weight="700" fill="#8fd3ff" text-anchor="middle" letter-spacing="0.08em">GPU</text>
+<text x="124" y="243" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="16" font-weight="700" fill="#f4f4f6" text-anchor="start">detect</text>
+<text x="124" y="264" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#9a9aa8" text-anchor="start">match frames on the GPU, find moments</text>
+<path d="M148,274 L148,300" fill="none" stroke="#9a9aa8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m9a9aa8)"/>
+<text x="162" y="292" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="12" font-weight="400" fill="#9a9aa8" text-anchor="start">pulls.json · moments.json</text>
+<path d="M66,332.0 L102,332.0" fill="none" stroke="#d4ff3a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="66" cy="332.0" r="5" fill="#0b0b0f" stroke="#d4ff3a" stroke-width="2"/>
+<rect x="104" y="302" width="320" height="60" rx="14" fill="#15151b" stroke="#2a2a35" stroke-width="1.5"/>
+<rect x="105" y="314" width="4" height="36" rx="2" fill="#d4ff3a"/>
+<rect x="350.8" y="314" width="59.2" height="20" rx="10" fill="#d4ff3a" fill-opacity="0.13" stroke="#d4ff3a" stroke-opacity="0.55"/>
+<text x="380.4" y="328" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="10.5" font-weight="700" fill="#d4ff3a" text-anchor="middle" letter-spacing="0.08em">CLAUDE</text>
+<text x="124" y="331" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="16" font-weight="700" fill="#f4f4f6" text-anchor="start">recover</text>
+<text x="124" y="352" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#9a9aa8" text-anchor="start">agent looks for cards detection missed</text>
+<path d="M148,362 L148,388" fill="none" stroke="#9a9aa8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m9a9aa8)"/>
+<text x="162" y="380" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="12" font-weight="400" fill="#9a9aa8" text-anchor="start">recovered.json</text>
+<path d="M66,420.0 L102,420.0" fill="none" stroke="#d4ff3a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="66" cy="420.0" r="5" fill="#0b0b0f" stroke="#d4ff3a" stroke-width="2"/>
+<rect x="104" y="390" width="320" height="60" rx="14" fill="#15151b" stroke="#2a2a35" stroke-width="1.5"/>
+<rect x="105" y="402" width="4" height="36" rx="2" fill="#9a9aa8"/>
+<rect x="372.4" y="402" width="37.6" height="20" rx="10" fill="#9a9aa8" fill-opacity="0.13" stroke="#9a9aa8" stroke-opacity="0.55"/>
+<text x="391.2" y="416" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="10.5" font-weight="700" fill="#9a9aa8" text-anchor="middle" letter-spacing="0.08em">CPU</text>
+<text x="124" y="419" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="16" font-weight="700" fill="#f4f4f6" text-anchor="start">auto_review</text>
+<text x="124" y="440" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#9a9aa8" text-anchor="start">confirm packs the evidence settles</text>
+<path d="M148,450 L148,476" fill="none" stroke="#9a9aa8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m9a9aa8)"/>
+<text x="162" y="468" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="12" font-weight="400" fill="#9a9aa8" text-anchor="start">review.json</text>
+<path d="M66,508.0 L102,508.0" fill="none" stroke="#d4ff3a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="66" cy="508.0" r="5" fill="#0b0b0f" stroke="#d4ff3a" stroke-width="2"/>
+<rect x="104" y="478" width="320" height="60" rx="14" fill="#1f1a10" stroke="#ffb547" stroke-width="1.5"/>
+<rect x="105" y="490" width="4" height="36" rx="2" fill="#ffb547"/>
+<rect x="350.8" y="490" width="59.2" height="20" rx="10" fill="#ffb547" fill-opacity="0.13" stroke="#ffb547" stroke-opacity="0.55"/>
+<text x="380.4" y="504" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="10.5" font-weight="700" fill="#ffb547" text-anchor="middle" letter-spacing="0.08em">PERSON</text>
+<text x="124" y="507" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="16" font-weight="700" fill="#f4f4f6" text-anchor="start">review</text>
+<text x="124" y="528" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#9a9aa8" text-anchor="start">interrupt() until review.json is done</text>
+<path d="M148,538 L148,564" fill="none" stroke="#9a9aa8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m9a9aa8)"/>
+<text x="162" y="556" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="12" font-weight="400" fill="#9a9aa8" text-anchor="start">review.json · completed</text>
+<path d="M66,596.0 L102,596.0" fill="none" stroke="#d4ff3a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="66" cy="596.0" r="5" fill="#0b0b0f" stroke="#d4ff3a" stroke-width="2"/>
+<rect x="104" y="566" width="320" height="60" rx="14" fill="#15151b" stroke="#2a2a35" stroke-width="1.5"/>
+<rect x="105" y="578" width="4" height="36" rx="2" fill="#9a9aa8"/>
+<rect x="372.4" y="578" width="37.6" height="20" rx="10" fill="#9a9aa8" fill-opacity="0.13" stroke="#9a9aa8" stroke-opacity="0.55"/>
+<text x="391.2" y="592" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="10.5" font-weight="700" fill="#9a9aa8" text-anchor="middle" letter-spacing="0.08em">CPU</text>
+<text x="124" y="595" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="16" font-weight="700" fill="#f4f4f6" text-anchor="start">collect</text>
+<text x="124" y="616" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#9a9aa8" text-anchor="start">master-set progress and prices</text>
+<path d="M148,626 L148,652" fill="none" stroke="#9a9aa8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m9a9aa8)"/>
+<text x="162" y="644" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="12" font-weight="400" fill="#9a9aa8" text-anchor="start">collection.json · values.json</text>
+<path d="M66,684.0 L102,684.0" fill="none" stroke="#d4ff3a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="66" cy="684.0" r="5" fill="#0b0b0f" stroke="#d4ff3a" stroke-width="2"/>
+<rect x="104" y="654" width="320" height="60" rx="14" fill="#15151b" stroke="#2a2a35" stroke-width="1.5"/>
+<rect x="105" y="666" width="4" height="36" rx="2" fill="#d4ff3a"/>
+<rect x="350.8" y="666" width="59.2" height="20" rx="10" fill="#d4ff3a" fill-opacity="0.13" stroke="#d4ff3a" stroke-opacity="0.55"/>
+<text x="380.4" y="680" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="10.5" font-weight="700" fill="#d4ff3a" text-anchor="middle" letter-spacing="0.08em">CLAUDE</text>
+<text x="124" y="683" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="16" font-weight="700" fill="#f4f4f6" text-anchor="start">narrate</text>
+<text x="124" y="704" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#9a9aa8" text-anchor="start">writer ⇄ critic script, then voice</text>
+<path d="M148,714 L148,740" fill="none" stroke="#9a9aa8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m9a9aa8)"/>
+<text x="162" y="732" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="12" font-weight="400" fill="#9a9aa8" text-anchor="start">script.json · voice.mp3</text>
+<path d="M66,772.0 L102,772.0" fill="none" stroke="#d4ff3a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="66" cy="772.0" r="5" fill="#0b0b0f" stroke="#d4ff3a" stroke-width="2"/>
+<rect x="104" y="742" width="320" height="60" rx="14" fill="#15151b" stroke="#2a2a35" stroke-width="1.5"/>
+<rect x="105" y="754" width="4" height="36" rx="2" fill="#8fd3ff"/>
+<rect x="372.4" y="754" width="37.6" height="20" rx="10" fill="#8fd3ff" fill-opacity="0.13" stroke="#8fd3ff" stroke-opacity="0.55"/>
+<text x="391.2" y="768" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="10.5" font-weight="700" fill="#8fd3ff" text-anchor="middle" letter-spacing="0.08em">GPU</text>
+<text x="124" y="771" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="16" font-weight="700" fill="#f4f4f6" text-anchor="start">render</text>
+<text x="124" y="792" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#9a9aa8" text-anchor="start">ffmpeg edit, NVENC encode</text>
+<rect x="506" y="126" width="300" height="60" rx="14" fill="#1e1e26" stroke="#2a2a35" stroke-width="1.5"/>
+<text x="526" y="152" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="15" font-weight="700" fill="#f4f4f6" text-anchor="start">opening.mp4</text>
+<text x="526" y="172" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="12" font-weight="400" fill="#9a9aa8" text-anchor="start">dropped in data/inbox/&lt;set&gt;/</text>
+<path d="M506,156.0 L426,156.0" fill="none" stroke="#f4f4f6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#mf4f4f6)"/>
+<rect x="476" y="208" width="444" height="160" rx="14" fill="#15151b" stroke="#2a2a35" stroke-width="1.5"/>
+<rect x="494" y="207" width="44" height="3" rx="1.5" fill="#8fd3ff"/>
+<text x="494" y="240" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#8fd3ff" text-anchor="start" letter-spacing="0.1em">LOCAL FIRST</text>
+<text x="494" y="268" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f4f4f6" text-anchor="start">Frames are matched on the GPU, in batches.</text>
+<text x="494" y="290" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f4f4f6" text-anchor="start">The agent runs only when a pack is short. Its</text>
+<text x="494" y="312" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f4f4f6" text-anchor="start">tools send the model scores, timestamps and</text>
+<text x="494" y="334" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f4f4f6" text-anchor="start">card names, never frames.</text>
+<path d="M424,244.0 L476,244.0" fill="none" stroke="#8fd3ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 5"/>
+<path d="M424,332.0 L476,332.0" fill="none" stroke="#8fd3ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 5"/>
+<rect x="476" y="384" width="444" height="160" rx="14" fill="#15151b" stroke="#2a2a35" stroke-width="1.5"/>
+<rect x="494" y="383" width="44" height="3" rx="1.5" fill="#ffb547"/>
+<text x="494" y="416" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#ffb547" text-anchor="start" letter-spacing="0.1em">THE ONE HUMAN STOP</text>
+<text x="494" y="444" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f4f4f6" text-anchor="start"><tspan font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="13.0" fill="#f4f4f6">auto_review</tspan> confirms what the evidence settles.</text>
+<text x="494" y="466" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f4f4f6" text-anchor="start"><tspan font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="13.0" fill="#f4f4f6">review</tspan> pauses with <tspan font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="13.0" fill="#f4f4f6">interrupt()</tspan> only if a pack</text>
+<text x="494" y="488" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f4f4f6" text-anchor="start">is left. The review page writes <tspan font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="13.0" fill="#f4f4f6">review.json</tspan>;</text>
+<text x="494" y="510" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f4f4f6" text-anchor="start">the graph resumes with <tspan font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="13.0" fill="#f4f4f6">Command(resume=True)</tspan>.</text>
+<path d="M424,420.0 L476,420.0" fill="none" stroke="#ffb547" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 5"/>
+<path d="M424,508.0 L476,508.0" fill="none" stroke="#ffb547" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 5"/>
+<rect x="476" y="560" width="444" height="160" rx="14" fill="#15151b" stroke="#2a2a35" stroke-width="1.5"/>
+<rect x="494" y="559" width="44" height="3" rx="1.5" fill="#d4ff3a"/>
+<text x="494" y="592" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#d4ff3a" text-anchor="start" letter-spacing="0.1em">BUDGET GUARD</text>
+<text x="494" y="620" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f4f4f6" text-anchor="start">Every Claude and ElevenLabs call is checked</text>
+<text x="494" y="642" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f4f4f6" text-anchor="start">against the per-video budget ($1) before it is</text>
+<text x="494" y="664" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f4f4f6" text-anchor="start">made, then logged to <tspan font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="13.0" fill="#f4f4f6">costs.json</tspan>. Voice audio is</text>
+<text x="494" y="686" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f4f4f6" text-anchor="start">cached by content hash: re-renders are free.</text>
+<path d="M424,684.0 L476,684.0" fill="none" stroke="#d4ff3a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 5"/>
+<linearGradient id="holo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8fd0"/><stop offset=".33" stop-color="#8fd3ff"/><stop offset=".66" stop-color="#b6ffa8"/><stop offset="1" stop-color="#fff38f"/></linearGradient>
+<rect x="506" y="742" width="300" height="60" rx="14" fill="#1e1e26" stroke="url(#holo)" stroke-width="2"/>
+<text x="526" y="768" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="15" font-weight="700" fill="#f4f4f6" text-anchor="start">posts/&lt;n&gt;/post.mp4</text>
+<text x="526" y="788" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12" font-weight="400" fill="#9a9aa8" text-anchor="start">1080×1920 · one per pack group</text>
+<path d="M424,772.0 L504,772.0" fill="none" stroke="#f4f4f6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#mf4f4f6)"/>
+<path d="M40,854 a192.0,10 0 0,0 384,0 v74 a192.0,10 0 0,1 -384,0 z" fill="#15151b" stroke="#d4ff3a" stroke-opacity="0.7" stroke-width="1.5"/>
+<ellipse cx="232.0" cy="854" rx="192.0" ry="10" fill="#1e1e26" stroke="#d4ff3a" stroke-opacity="0.7" stroke-width="1.5"/>
+<text x="232.0" y="892" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#f4f4f6" text-anchor="middle">SqliteSaver checkpoints</text>
+<text x="232.0" y="914" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="12" font-weight="400" fill="#9a9aa8" text-anchor="middle">data/graph/checkpoints.sqlite · thread = slug</text>
+<rect x="476" y="840" width="444" height="150" rx="14" fill="#15151b" stroke="#2a2a35" stroke-width="1.5"/>
+<rect x="494" y="839" width="44" height="3" rx="1.5" fill="#f4f4f6"/>
+<text x="494" y="872" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#f4f4f6" text-anchor="start" letter-spacing="0.1em">ON EVERY RUN</text>
+<text x="494" y="902" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="13" font-weight="400" fill="#d4ff3a" text-anchor="start">no checkpoint</text>
+<text x="644" y="902" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13.5" font-weight="400" fill="#f4f4f6" text-anchor="start">invoke(state) from the start</text>
+<text x="494" y="925" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="13" font-weight="400" fill="#d4ff3a" text-anchor="start">paused at review</text>
+<text x="644" y="925" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13.5" font-weight="400" fill="#f4f4f6" text-anchor="start">resume once review.json is complete</text>
+<text x="494" y="948" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="13" font-weight="400" fill="#d4ff3a" text-anchor="start">stopped mid-way</text>
+<text x="644" y="948" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13.5" font-weight="400" fill="#f4f4f6" text-anchor="start">invoke(None) re-runs that node</text>
+<text x="494" y="971" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="13" font-weight="400" fill="#d4ff3a" text-anchor="start">stage failed</text>
+<text x="644" y="971" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13.5" font-weight="400" fill="#f4f4f6" text-anchor="start">job.json records it → <tspan font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="12.6" fill="#d4ff3a">watch retry</tspan></text>
+<path d="M426,891 L474,891" fill="none" stroke="#d4ff3a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 5"/></svg>
