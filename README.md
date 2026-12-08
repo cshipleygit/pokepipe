@@ -353,6 +353,13 @@ uploaded from a phone and every job followed from the couch. Uploads are resumab
 on loopback only. Anything off the machine signs in with an access code (hashed session
 tokens, lockout after repeated wrong tries), and every write needs a CSRF header.
 
+**Profit / loss** lives there too, and only there and in the CLI, never in a video:
+record what each video's products cost (ETB, bundle, loose packs; quantity, price,
+currency, store, date) from the phone or with `pokepipe collection cost add`, and see
+value pulled minus cost per video and per set (`pokepipe collection pnl`). Missing
+prices, costs or exchange rates are reported, never counted as zero, and a test fails
+if cost data could reach a script, caption, render or TikTok draft.
+
 Before a recording day, `pokepipe preflight --set <id> --videos 3` checks the GPU,
 ffmpeg, API keys, ElevenLabs characters left, card data and disk space. While
 `watch run` is going you get a Windows notification when a review is waiting or posts
@@ -381,6 +388,8 @@ pokepipe review serve
 pokepipe collection apply <video-slug>
 pokepipe collection status sv3pt5
 pokepipe collection value <video-slug>
+pokepipe collection cost add <video-slug> "Elite Trainer Box" 49.99   # private
+pokepipe collection pnl --series sv3pt5     # value pulled minus cost, per video + total
 
 # 5. Plan posts, write and voice the scripts
 pokepipe narrate plan <video-slug> --posts "1-3, 9, 10-12" --seconds 45
@@ -437,7 +446,7 @@ src/pokepipe/
                          moments (box, tears, Energy starts, sleeving: sound + vision)
   recover/      stage 2b missed-card agent: evidence tools, LangGraph tool loop, eval
   review/       stage 3  FastAPI app, edit rules, static UI
-  collection/   stage 4  master-set model, per-video contributions, values (P/L input)
+  collection/   stage 4  master-set model, per-video contributions, values, costs, P/L
   narration/    stage 5  post planning, Claude scripts, writer ⇄ critic loop, ElevenLabs,
                          budget
   render/       stage 6  edit timeline, pacing, card tracking, zoom paths, captions,

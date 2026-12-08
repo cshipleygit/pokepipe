@@ -351,7 +351,8 @@ Public mechanics worth knowing:
   printing only; unpriced stays unpriced. Delta Reign had no API prices yet (0/141), so
   its hits were entered from tcgplayer.com market prices (2026-11-12).
 - **P/L input:** `pokepipe collection value <slug>` → `values.json` (each pull's price,
-  source and date; totals per pack and video; unpriced count). Cost basis comes next.
+  source and date; totals per pack and video; unpriced count). The cost side and the
+  P/L itself are below ("Profit / loss").
 
 ### Stage 7 design (watch/)
 
@@ -410,6 +411,43 @@ Public mechanics worth knowing:
   rendered posts; failed jobs get a Retry button; posts play from the page.
 - iPhone note: Safari's Photos picker may hand over a compressed copy. Sending from
   the Files app, or with LocalSend into `data/inbox/<set>/`, keeps the original.
+
+### Profit / loss (`collection/purchases.py`, `collection/pnl.py`)
+
+**Private: CLI and control room only, never in a video** (no script, caption, render,
+TikTok draft or post). `tests/test_pnl_guard.py` enforces it: only `collection/cli.py`
+and `control/` may import the P/L modules; render, narration, tiktok, watch, graph and
+the other stages may not even mention purchases/P/L; loading the video code must not
+load them; and a recorded cost must not appear in a script prompt, caption or any file
+in `data/videos/<slug>/`.
+
+- **Costs** (`purchases.py`): `data/purchases/<slug>.json`, deliberately *outside* the
+  video folder that narration/render/TikTok read. One `Purchase` per product line: product
+  (free text: ETB, booster bundle, loose pack…), quantity, unit cost (tax included),
+  currency, `usd_rate`, store, date, note, short `id` for removal. Not to be confused with
+  `costs.json` in the video folder, which is API spend.
+- **Currencies:** never a guessed rate. A non-USD cost counts only once its `usd_rate`
+  (USD per unit, as charged) is recorded; until then the video's cost and net are unknown.
+- **Value** = `values.json`'s `total_usd`: each pull's *exact printing* at the price
+  sheet's price if present, else TCGplayer **market** (pokemontcg.io) — the same number as
+  the price tags; market value, not what a shop would pay. Unpriced pulls add nothing, so
+  any unpriced pull makes value and net a **lower bound** (shown as `≥` / `+`).
+  values.json older than collection.json is flagged ("re-run collection value").
+- **Missing ≠ zero.** No values.json, no cost recorded, or an unconverted cost → net is
+  `None`, status `missing`, and `problems` says why. Known net with caveats → `partial`.
+- **Series = one master-set run = one set in one named collection**
+  (`data/collection/<name>/<set>.json`), members = its applied videos (contributions
+  minus `manual`), in apply order. Chosen because that is the content series the channel
+  runs ("follow the master-set series" CTA, progress bar per set), the membership already
+  exists on disk, and `--name test` trial runs stay out. Not the card *series*
+  (Scarlet & Violet) nor the "series edit" (a render style). Totals add up only videos
+  whose net is known; the rest are listed as "left out: <reason>".
+- **Control room:** each video card shows cost / pulled / net, its products (Remove) and
+  "+ Add what you paid", a bottom-sheet form (a `<dialog>` outside the list, so the 3 s
+  refresh never wipes it); a Profit / loss panel totals each series of
+  `WATCH_COLLECTION`. Writes: `POST /api/videos/<slug>/purchases` (body = `PurchaseIn`,
+  422 on bad input), `DELETE /api/videos/<slug>/purchases/<id>`, behind the same sign-in
+  and `X-Pokepipe` header as everything else; slug must be an existing video folder.
 
 ### LangGraph engine, recovery agent, script critic
 
@@ -641,6 +679,11 @@ pokepipe collection status sv3pt5         # master-set progress by rarity
 pokepipe collection missing sv3pt5 --variant reverse
 pokepipe collection add sv3pt5 sv3pt5-25 --variant reverse   # cards owned already
 pokepipe collection value <slug>          # price every pull → values.json (P/L input)
+pokepipe collection cost add <slug> "Elite Trainer Box" 49.99 [--qty 2] [--currency EUR --usd-rate 1.08] [--store X] [--date 2026-11-10]
+pokepipe collection cost list <slug>      # what was recorded (ids for remove)
+pokepipe collection cost remove <slug> <id>
+pokepipe collection pnl <slug>            # value pulled − cost for one video (private)
+pokepipe collection pnl [--series sv3pt5] [--name main]   # per series (set), with totals
 pokepipe narrate plan <slug> --posts "1-3, 9, 10-12"  # packs per post (omit = suggest)
 pokepipe narrate script <slug> [-p 2]     # Claude writes each post's voiceover (+ critic)
 pokepipe narrate critique <slug> [--all]  # free: check scripts on disk against the critic
