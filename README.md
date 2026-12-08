@@ -40,7 +40,8 @@ zoomed and labelled, and the master-set bar updates.</sub></p>
   a video. See [Agent for the gaps](#engineering-notes).
 - **Evaluation built into the repo.** Finished human reviews are frozen as test
   fixtures and CI replays the auto-reviewer against them, failing if its silent errors
-  rise above a baseline of zero. `recover eval`, `review replay` and `narrate critique`
+  rise above a baseline of zero, or if the fully automatic mode gets more cards wrong
+  than it does today. `recover eval`, `review replay` and `narrate critique`
   score each AI component. See [Measuring the AI parts](#measuring-the-ai-parts).
 - **A critic that checks the LLM against the footage.** Scripts are checked for timing,
   spoilers and wrong facts, then rewritten. 7 of 8 earlier drafts broke a rule; all 4
@@ -147,7 +148,8 @@ human labels, not the pipeline's own output. Three of the videos (a 30-card clip
 | Detector alone: recall | **93.5%** (486 of 520; 34 missed) |
 | Detector + recovery agent: recall | **98.8%** (514 of 520) |
 | Agent suggestions | 28 correct, **0 wrong**, $0.13–$0.53 per video |
-| Auto-review silent errors | **0** (it confirms only what the evidence settles) |
+| Auto-review | **0** silent errors; confirms **431 of 518** pulls on its own and asks about 87 |
+| Fully automatic review (`REVIEW_MODE=off`) | **513 / 520** cards the same as the person's, with no questions |
 | API cost | about **$0.35 per 60 s post** (script + voice; $0.23–0.40 per minute across clean runs) |
 
 | Video | Cards | Detector recall | After agent |
@@ -166,12 +168,22 @@ near-ties it flagged for a person instead of guessing, a split-art twin read as 
 half, a second copy of a card already in the pack (same card id, so a rescan sees one
 card), and two packs that didn't look short because a false detection filled the tenth
 slot, so the agent never looked at them.
-Auto-review is deliberately cautious: it confirmed about a quarter of cards on its own and
-sent the rest to a person, nearly all of which (357 of 367) it had already got right.
+Auto-review started out safe but far too cautious: it confirmed 190 of 518 pulls and asked
+about 328, nearly all of which (318) it already had right. Four changes, each replayed
+against the five reviews with zero silent errors, took it to 431 confirmed and 87 asked:
+asking only about a doubtful card instead of its whole pack; confirming the cards around
+an unsure agent find whose reverse holo comes out the same whether that find is real or
+not; letting the pack slot rule out a lookalike printing of another rarity (an
+Uncommon trainer can't be its full-art Ultra Rare in slot 6); and a fully automatic mode
+that decides the rest the way the reviewer did. That mode matches the person on 513 of
+520 cards; the 7 it gets wrong trace back to the 6 cards nothing detected.
 
 *Five videos are still not a benchmark. Thresholds were calibrated on the first footage,
 and other cameras, rooms and lighting may need recalibrating (see
-[Limitations](#limitations)).*
+[Limitations](#limitations)). The auto-review rules were also worked out on these five,
+so the next video is their real test. On the 151 calibration video below, which they
+weren't built on, both modes confirmed all 120 cards and changed none, but every card
+there was clear enough that the new rules never had to fire.*
 
 ### Calibration run: a third-party opening of *151*
 
@@ -390,7 +402,8 @@ claims in this README can be re-run:
 | Command | What it scores |
 |---|---|
 | `pokepipe recover eval <slug>` | The missed-card agent: recall and precision against every missed card a person confirmed, plus its turns and cost. |
-| `pokepipe review replay --all` | The auto-reviewer against finished human reviews: what it would have confirmed, what it would have asked, and every **silent error**. |
+| `pokepipe review replay --all` | The auto-reviewer against finished human reviews: what it would have confirmed, what it would have asked, and every **silent error**. `--per-pack` and `--slot-lead X` replay older or alternative rules for comparison. |
+| `pokepipe review replay --all --off` | Fully automatic review: the cards it would keep (pack, card, reverse holo) against the person's, listing every difference. |
 | `pokepipe review fit` | Fits a confidence cut-off on human labels and shows how many wrong pulls each threshold would let through. |
 | `pokepipe narrate critique <slug> --all` | Runs the script checks over every script on disk, with no API calls. |
 
@@ -399,10 +412,11 @@ five finished reviews (JSON only, no footage: an Elite Trainer Box, a short clip
 12-pack booster box and the last 24 packs of a box opened on a TikTok LIVE) and
 `baseline.json` records the allowed number of silent errors per video, currently zero
 for all five. A change that makes auto-review confirm a wrong card fails the build.
-Replayed on all five (54 pack groups, 507 pulls), auto-review made no silent errors but
-confirmed only 14 groups on its own; it asked about 367 pulls, 357 of which detection
-already had right. Safe, and far too cautious: the next work is fewer escalations. `SCRIPT_CRITIC=false` turns the critic
-off.
+`off_baseline.json` does the same for fully automatic review: the cards it may get
+wrong per video, today only those that trace back to cards nothing detected (3 in the
+booster box, 5 in the livestream, 0 elsewhere). Replayed on all five (54 pack groups,
+518 pulls), auto-review confirms 431 pulls on its own with no silent errors and asks
+about 87. `SCRIPT_CRITIC=false` turns the critic off.
 
 **Prices.** Market prices come from pokemontcg.io (TCGplayer) once it has them; a
 brand-new set can take a few weeks. Until then, or to use your own numbers, list them in
@@ -482,9 +496,12 @@ CI runs the CPU suite and lint on every push.
 
 ## Roadmap
 
-**Shipped recently:** auto-review with a replay harness and a CI ratchet, the recovery
-agent and its eval, the writer ⇄ critic loop, the LangGraph engine with checkpointed
-review, the phone control room, and TikTok drafts.
+**Shipped recently:** auto-review that asks about single cards, settles the cards around
+the agent's unsure finds and uses the pack slot to rule out lookalike printings (190 →
+431 of 518 confirmed on its own, still zero silent errors); a fully automatic review
+mode scored against the person (513 / 520); the recovery agent and its eval, the
+writer ⇄ critic loop, the LangGraph engine with checkpointed review, the phone control
+room, and TikTok drafts.
 
 **Next, in order:**
 
@@ -492,13 +509,15 @@ review, the phone control room, and TikTok drafts.
    tuned on to 89% on the newest. Refit the confidence cut-off on the five labelled
    videos (all now frozen in the test fixtures) and keep a held-out video for every
    change.
-2. **Raise auto-review coverage without silent errors.** It confirms about a third of
-   cards on its own and nearly everything it asks about was already right. Add a vision
-   check on ambiguous crops and corner-OCR as a tie-breaker, then move the default from
-   `shadow` to `exceptions` once replay stays at zero across more videos.
-3. **Teach the agent the cases it missed.** Telling a reverse-holo copy from a repeat
-   showing (one of the three booster-box misses was exactly that), and a corner-OCR tool
-   for near-identical art.
+2. **Prove auto-review on new footage.** Its rules were worked out on the five reviewed
+   videos, so the next one is reviewed blind (`shadow`) as a held-out test before the
+   default moves to `exceptions` or `off`. What it still asks about is mostly
+   same-rarity twins (split-art cards), which the slot can't separate: corner-OCR of
+   the collector number is the tie-breaker for those.
+3. **Teach the agent the cases it missed.** Its 6 misses are now the only cards the
+   fully automatic review gets wrong. Telling a reverse-holo copy from a repeat showing
+   (one of the three booster-box misses was exactly that), and a corner-OCR tool for
+   near-identical art.
 4. **Set auto-detection** from the card's corner text, so a video no longer needs `--set`
    and one video can mix sets.
 5. **Profit/loss:** record what each product cost and report value pulled minus cost per
