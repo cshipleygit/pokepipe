@@ -10,8 +10,9 @@ from pokepipe.detection.layout import layout_for
 from pokepipe.detection.models import PullsFile
 from pokepipe.narration.models import CostEntry
 from pokepipe.narration.service import Budget, VideoFiles
+from pokepipe.ocr.match import SetInfo
 from pokepipe.recover.agent import AgentSettings, build_agent, kickoff
-from pokepipe.recover.evidence import Evidence, Scanner
+from pokepipe.recover.evidence import CornerWindow, Evidence, Scanner
 from pokepipe.recover.models import FILENAME, RecoveredFile, Suggestion
 from pokepipe.review.models import ReviewState
 from pokepipe.review.models import Status as ReviewStatus
@@ -42,11 +43,13 @@ def recover(
     scanner: Scanner | None,
     settings: AgentSettings | None = None,
     budget: Budget | None = None,
+    corner: CornerWindow | None = None,
 ) -> RecoveredFile:
     """Run the agent on one video and write `recovered.json`.
 
     Never raises for an agent problem (API error, refusal, budget): recovery is help
     for the reviewer, so a failure is written down and the video carries on to review.
+    `corner` (opt-in) gives the agent the `read_corner` tool.
     """
     settings = settings or AgentSettings()
     budget = budget or Budget()
@@ -54,7 +57,9 @@ def recover(
     cache = SetCache(sets_root, det.set_id)
     cards = {c.id: c for c in cache.load_cards()}
     card_set = cache.load_set()
-    evidence = Evidence(det, cards, layout_for(card_set.series), scanner)
+    evidence = Evidence(det, cards, layout_for(card_set.series), scanner, corner=corner,
+                        corner_set=SetInfo.from_set(card_set, list(cards.values()))
+                        if corner else None)
     files = VideoFiles(video_dir)
     slug = video_dir.name
 

@@ -69,6 +69,11 @@ class Settings(BaseSettings):
     auto_per_card: bool = True  # settled pack: ask only about its doubtful cards
     auto_slot_lead: float = 0.10  # doubtful card clear of every card its slot allows; 0 off
     auto_use_calibration: bool = True  # use data/review_calibration.json once fitted
+    # Corner OCR (pokepipe.ocr, needs the `ocr` extra), opt-in and unmeasured on real
+    # footage: settle same-rarity near-ties in auto-review from the printed number, and
+    # give the recovery agent a read_corner tool. Measure first: `pokepipe ocr eval`.
+    ocr_tiebreak: bool = False
+    ocr_recover: bool = False
 
     # Missed-card recovery agent (runs in the graph engine, before review)
     recover: bool = True

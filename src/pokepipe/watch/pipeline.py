@@ -28,6 +28,21 @@ class PipelineOps:
     def _budget(self, job: Job) -> Budget:
         return Budget(usd=self.s.budget_usd_per_video, force=job.force_budget)
 
+    def _ocr_hook(self, job: Job, what: str, build: Callable):
+        """An opt-in corner-OCR hook (OCR_TIEBREAK / OCR_RECOVER), or None. A missing
+        extra or a failure to start it is logged and the stage runs without it."""
+        from pokepipe.ocr.engine import INSTALL_HINT, ocr_available
+
+        if not ocr_available():
+            self.log(f"{job.slug}: corner OCR for {what} is on, but {INSTALL_HINT}")
+            return None
+        try:
+            return build()
+        except Exception as exc:  # noqa: BLE001 — an opt-in helper must never block a video
+            self.log(f"{job.slug}: corner OCR for {what} unavailable "
+                     f"({type(exc).__name__}: {exc})")
+            return None
+
     def embedder(self):
         if self._embedder is None:
             from pokepipe.cards.embeddings import OpenClipEmbedder
@@ -127,6 +142,12 @@ class PipelineOps:
         emb = self.embedder()
         scanner = VideoScanner(Path(det.video), emb,
                                cards.load_index(self.s.sets_dir, job.set_id, emb.model_tag))
+        corner = None
+        if self.s.ocr_recover:
+            from pokepipe.ocr.service import recovery_corner
+
+            corner = self._ocr_hook(job, "recovery", lambda: recovery_corner(
+                Path(det.video), scanner.matcher, self.s.sets_dir, job.set_id))
         out = recover(
             root, self.s.sets_dir,
             anthropic_client(self.s.anthropic_api_key, self.s.anthropic_workspace_id),
@@ -134,6 +155,7 @@ class PipelineOps:
             AgentSettings(model=self.s.recover_model, effort=self.s.recover_effort,
                           max_turns=self.s.recover_max_turns),
             self._budget(job),
+            corner=corner,
         )
         self.log(f"{job.slug}: recovery suggested {len(out.suggestions)} missed card(s) "
                  f"(${out.usd:.2f}{'; ' + out.error if out.error else ''})")
@@ -143,9 +165,15 @@ class PipelineOps:
         from pokepipe.review import auto
         from pokepipe.review.store import ReviewStore
 
+        corner = None
+        if self.s.ocr_tiebreak and self.s.review_mode != "always":
+            from pokepipe.ocr.service import live_tiebreaker
+
+            corner = self._ocr_hook(job, "auto-review", lambda: live_tiebreaker(
+                self._files(job).root, self.s.sets_dir))
         try:
             result = auto.run(ReviewStore(self.s.videos_dir, self.s.sets_dir), job.slug,
-                              self.s.review_mode, self.s.auto_policy())
+                              self.s.review_mode, self.s.auto_policy(), corner)
         except Exception as exc:  # noqa: BLE001 — auto-review must never block a video
             self.log(f"{job.slug}: auto-review failed ({type(exc).__name__}: {exc}); "
                      "falling back to a normal review")
@@ -159,7 +187,8 @@ class PipelineOps:
             verdict = f"shadow: would have had {verdict} (review as normal)"
         elif mode == "off" and not result.clean:
             verdict = f"{len(result.exceptions)} unchecked decision(s), not pausing"
-        self.log(f"{job.slug}: auto-review confirmed {result.confirmed} pulls; {verdict}")
+        self.log(f"{job.slug}: auto-review confirmed {result.confirmed} pulls; {verdict}"
+                 + (f" (corner OCR settled {result.corner_settled})" if corner else ""))
         for e in result.exceptions:
             self.log(f"{job.slug}:   {e}")
 

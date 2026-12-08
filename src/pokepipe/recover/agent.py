@@ -114,6 +114,33 @@ TOOLS: list[dict] = [
 ]
 
 
+# Offered only when corner OCR is on (`Evidence.corner`), so the default agent sees
+# exactly the tools and prompt above.
+READ_CORNER_TOOL: dict = {
+    "name": "read_corner", "strict": True,
+    "description": "OCR the collector number, printed total and set code from the corner "
+                   "of the card shown in a short stretch (max 4 s; slow, limited reads). "
+                   "Use it on a near-tie between cards that share art: their numbers "
+                   "differ. Returns the voted number with how many frames agreed, and the "
+                   "card it names in this set (status 'match'), or why it names none.",
+    "input_schema": _schema({"pack": {"type": "integer"}, "start": {"type": "number"},
+                             "end": {"type": "number"}}),
+}
+CORNER_NOTE = """
+You can also read the card's printed collector number with read_corner. Prefer it over
+guessing on a near-tie between cards that share art; a read with status 'match' and
+several frames agreeing is strong evidence, an 'unread' one is no evidence either way.
+"""
+
+
+def tools_for(evidence: Evidence) -> list[dict]:
+    return TOOLS + ([READ_CORNER_TOOL] if evidence.corner is not None else [])
+
+
+def system_for(evidence: Evidence) -> str:
+    return SYSTEM + (CORNER_NOTE if evidence.corner is not None else "")
+
+
 @dataclass(frozen=True)
 class AgentSettings:
     model: str = "claude-opus-5-5"
@@ -155,6 +182,8 @@ def _run_tool(ev: Evidence, name: str, args: dict) -> dict:
                             [(a["card_id"], float(a["time"])) for a in args["add"]])
     if name == "find_cards":
         return ev.find_cards(args["query"])
+    if name == "read_corner" and ev.corner is not None:
+        return ev.read_corner(int(args["pack"]), float(args["start"]), float(args["end"]))
     raise ToolError(f"unknown tool {name!r}")
 
 
@@ -178,8 +207,8 @@ def build_agent(
             fallbacks="default",  # server-side fallback if a safety classifier declines
             output_config={"effort": settings.effort},
             cache_control={"type": "ephemeral"},  # the growing history is re-read each turn
-            system=SYSTEM,
-            tools=TOOLS,
+            system=system_for(evidence),
+            tools=tools_for(evidence),
             messages=state["messages"],
         )
         update: dict[str, Any] = {

@@ -16,7 +16,7 @@ from pokepipe.ocr.match import SetInfo, resolve
 from pokepipe.ocr.models import FILENAME, CornerReadsFile, PullRead
 from pokepipe.ocr.reader import CornerReader, ReaderSettings
 from pokepipe.ocr.tiebreak import OcrTieBreaker, TieBreakPolicy
-from pokepipe.ocr.video import DecodeSettings, VideoCornerReader
+from pokepipe.ocr.video import DecodeSettings, MatcherLocator, VideoCornerReader
 from pokepipe.ocr.vote import VotePolicy
 
 
@@ -116,3 +116,13 @@ def live_tiebreaker(video_dir: Path, sets_root: Path, engine: OcrEngine | None =
     reader = video_reader(Path(det.video), engine,
                           known_codes=[info.code] if info.code else ())
     return OcrTieBreaker(lambda _i, pull: reader.read_pull(pull).vote, info, cards, policy)
+
+
+def recovery_corner(video: Path, matcher, sets_root: Path, set_id: str,
+                    engine: OcrEngine | None = None) -> VideoCornerReader:
+    """The recovery agent's `read_corner` (when `OCR_RECOVER` is on): its stretches have
+    no detected pull, so each frame's card is located with detection's CLIP matcher
+    (the scanner's, already on the GPU) before its corner is read."""
+    info = set_info(sets_root, set_id)
+    return video_reader(video, engine, known_codes=[info.code] if info.code else (),
+                        locator=MatcherLocator(matcher))
