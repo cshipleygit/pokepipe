@@ -107,6 +107,58 @@ def test_a_low_confidence_card_waits_alone_in_a_complete_pack(env):
     assert res.confirmed == 19 and len(res.exceptions) == 1
 
 
+def _rivals(alts):
+    """Pack 1's slot-6 Uncommon (s-8) with these runner-ups: [(card number, score)]."""
+    def tweak(pulls):
+        pulls[5].alternatives = [Alternative(card_id="s-8", score=0.85),
+                                 *[Alternative(card_id=f"s-{n}", score=s) for n, s in alts]]
+        return pulls
+    return tweak(make_pack(1, 10))
+
+
+def test_a_lookalike_that_cant_be_in_the_slot_is_no_rival(env):
+    """Trainer Uncommon vs its full-art: CLIP can barely tell them apart, but slot 6
+    only holds Uncommons, so the IR is ruled out and the next real rival is far."""
+    store, write, _ = env
+    write([_rivals([(14, 0.845), (7, 0.70)])])
+    res = decide(store)
+    p = res.state.pulls[5]
+    assert p.status == Status.CONFIRMED and res.clean
+    assert "beats every card that could be in slot 6 by 0.15" in p.auto_note
+
+
+def test_a_rival_that_fits_the_slot_still_needs_a_person(env):
+    store, write, _ = env
+    write([_rivals([(14, 0.845), (7, 0.80)])])  # another Uncommon only 0.05 behind
+    res = decide(store)
+    assert res.state.pulls[5].status == Status.PENDING and res.confirmed == 9
+    assert res.state.pulls[5].auto_note.startswith("Mon8: only 0.005 ahead of s-14")
+
+
+def test_a_weak_card_far_ahead_of_everything_is_not_a_lookalike_question(env):
+    """Low confidence with a big lead means weak evidence (a re-show, a binder card),
+    not two printings: the slot settles nothing, so a person still decides."""
+    store, write, _ = env
+    write([make_pack(1, 10, tweak={5: {"conf": 0.3, "runner_up": 0.6}})])
+    assert decide(store).state.pulls[5].status == Status.PENDING
+
+
+def test_slot_lead_can_be_turned_off(env):
+    store, write, _ = env
+    write([_rivals([(14, 0.845), (7, 0.70)])])
+    assert decide(store, policy=AutoPolicy(slot_lead=0)).state.pulls[5].status == Status.PENDING
+
+
+def test_when_no_listed_rival_fits_the_weakest_one_bounds_the_lead(env):
+    """Only rare-slot cards were listed; any card that fits slot 6 scored below all of
+    them, so the lead is at least the gap to the weakest (0.85 - 0.74 = 0.11)."""
+    store, write, _ = env
+    write([_rivals([(14, 0.845), (13, 0.80), (12, 0.74)])])
+    assert decide(store).state.pulls[5].status == Status.CONFIRMED
+    write([_rivals([(14, 0.845), (13, 0.80), (12, 0.78)])])  # bound only 0.07
+    assert decide(store).state.pulls[5].status == Status.PENDING
+
+
 def test_per_pack_policy_holds_the_whole_pack_for_one_doubtful_card(env):
     store, write, _ = env
     write([make_pack(1, 10, tweak={3: {"conf": 0.4}}), make_pack(2, 100)])

@@ -14,6 +14,9 @@ reviewer would when the evidence is clear, and leaves the rest pending with a re
   for a person (`per_card`). A full pack's slots are fixed by reveal order, so a
   doubtful card's identity doesn't change the other cards' reverse holos. With
   `per_card=False`, one doubtful card holds back its whole pack (the first policy).
+- A doubtful card whose close rival is a printing that can't be in its slot (a
+  full-art Ultra Rare beside an Uncommon trainer in slot 6) is confirmed if it beats
+  every card that *could* be there by `slot_lead` (`slot_lead()`).
 - If the agent's *unsure* (medium/low) suggestions would complete the pack exactly,
   its cards are confirmed only where the answer doesn't depend on them
   (`settled_reverse`): each clear card whose reverse holo is the same whether those
@@ -63,6 +66,10 @@ class AutoPolicy:
     suggestion_gap: float = 2.0
     # In a settled pack, ask only about the doubtful cards (False: hold the whole pack).
     per_card: bool = True
+    # A doubtful card whose close rivals can't be in its slot (a lookalike printing of
+    # another rarity) is confirmed if it beats every card that could be there by this
+    # much. Only cards whose plain lead is below it qualify. 0: off.
+    slot_lead: float = 0.10
     calibration: Calibration | None = None  # if fitted, replaces min_confidence
 
     def describe(self) -> dict:
@@ -119,6 +126,54 @@ def _layout_reverse(members: list[ReviewedPull], cards: dict[str, Card], pack: i
     return {p.id: f.reverse_guess for p, f in zip(ordered, fakes, strict=True)}
 
 
+def _placements(ordered: list[ReviewedPull], doubtful: set[int], cards: dict[str, Card],
+                layout: PackLayout) -> list[tuple[int, ...]]:
+    """Every order-keeping way to put `ordered` into the layout's slots (0-based slot
+    per card) where each card's rarity fits; a doubtful card may go in any slot."""
+    rarity = [cards[p.card_id].rarity for p in ordered]
+    return [combo for combo in combinations(range(len(layout)), len(ordered))
+            if all(p.id in doubtful or layout.slots[s].fits(r)
+                   for p, r, s in zip(ordered, rarity, combo, strict=True))]
+
+
+def _slot_options(members: list[ReviewedPull], det: PullsFile, doubtful: set[int],
+                  cards: dict[str, Card], layout: PackLayout,
+                  hedged: bool) -> dict[int, set[int]]:
+    """The slots (0-based) each card could be in. A full pack straight from detection
+    uses detection's own slots; one the agent completed uses reveal order; a pack
+    waiting on unsure agent cards gets every slot any placement allows."""
+    ordered = sorted(members, key=lambda p: p.time)
+    if hedged:
+        combos = _placements(ordered, doubtful, cards, layout)
+        return {p.id: {c[i] for c in combos} for i, p in enumerate(ordered)}
+    if len(ordered) != len(layout):
+        return {}
+    detected = [det.pulls[p.detected_index].slot if p.detected_index is not None else None
+                for p in ordered]
+    if all(detected):
+        return {p.id: {s - 1} for p, s in zip(ordered, detected, strict=True)}
+    return {p.id: {i} for i, p in enumerate(ordered)}
+
+
+def slot_lead(pull: Pull, slots: set[int], cards: dict[str, Card],
+              layout: PackLayout) -> float | None:
+    """How far a pull beats the best *different* card that could sit in one of `slots`.
+
+    A full-art Ultra Rare can't be in an Uncommon slot, so it is no rival to the
+    Uncommon printing there. If none of the listed alternatives could be in the slot,
+    the weakest one listed is used: every card that could is scored lower still.
+    """
+    others = [(a.card_id, a.score) for a in pull.alternatives
+              if a.card_id != pull.card_id and not a.card_id.startswith("decoy:")
+              and a.card_id in cards]
+    if not others or not slots:
+        return None
+    rivals = [s for cid, s in others
+              if any(layout.slots[i].fits(cards[cid].rarity) for i in slots)]
+    best = max(rivals) if rivals else min(s for _, s in others)
+    return round(pull.peak_score - best, 4)
+
+
 def settled_reverse(core: list[ReviewedPull], unsure: list[ReviewedPull], doubtful: set[int],
                     cards: dict[str, Card], pack: int,
                     layout: PackLayout | None) -> dict[int, bool] | None:
@@ -138,9 +193,7 @@ def settled_reverse(core: list[ReviewedPull], unsure: list[ReviewedPull], doubtf
         return None
     ordered = sorted(core, key=lambda p: p.time)
     rarity = [cards[p.card_id].rarity for p in ordered]
-    combos = [combo for combo in combinations(range(len(layout)), len(ordered))
-              if all(p.id in doubtful or layout.slots[s].fits(r)
-                     for p, r, s in zip(ordered, rarity, combo, strict=True))]
+    combos = _placements(ordered, doubtful, cards, layout)
     if not combos:
         return None
     out = {s.id: full[s.id] for s in unsure}
@@ -198,6 +251,27 @@ def auto_review(
         elif len(members) != want and not hedged:
             problems.append(f"{len(members)} cards, expected {want}")
 
+        # Doubtful cards that clearly beat every card that could be in their slot.
+        by_slot: dict[int, str] = {}
+        if (not problems and doubtful and policy.per_card and policy.slot_lead > 0
+                and set_layout is not None):
+            options = _slot_options(members, det, set(doubtful), cards, set_layout, hedged)
+            for p in members:
+                slots = options.get(p.id)
+                if p.id not in doubtful or not slots:
+                    continue
+                dp = det.pulls[p.detected_index]
+                if not any(set_layout.slots[i].fits(cards[p.card_id].rarity) for i in slots):
+                    continue
+                gap, plain = slot_lead(dp, slots, cards, set_layout), lead(dp)
+                # Only when the slot is what settles it: a close rival was ruled out.
+                # A card far ahead of everything yet still doubtful (few frames, weak
+                # peak: a re-show or a binder card?) isn't a lookalike question.
+                if gap is not None and plain is not None and plain < policy.slot_lead <= gap:
+                    where = "/".join(str(i + 1) for i in sorted(slots))
+                    by_slot[p.id] = (f"{doubtful.pop(p.id)}, but it beats every card that "
+                                     f"could be in slot {where} by {gap:.2f}")
+
         reverse: dict[int, bool] | None = None
         open_slots: set[int] = set()  # clear cards whose slot depends on the unsure ones
         if not problems:
@@ -222,7 +296,8 @@ def auto_review(
             problems.extend(doubtful.values())
             doubtful = {}
         if problems:
-            problems.extend(why for why in doubtful.values() if why not in problems)
+            problems.extend(why for why in [*doubtful.values(), *by_slot.values()]
+                            if why not in problems)
             if hedged:
                 problems.extend(unsure_why.values())
             result.exceptions.extend(f"pack {pack}: {why}" for why in problems)
@@ -252,7 +327,7 @@ def auto_review(
                 continue
             p.status = Status.CONFIRMED
             p.decided_by = "auto"
-            p.auto_note = settled
+            p.auto_note = f"{by_slot[p.id]}; {settled}" if p.id in by_slot else settled
             result.confirmed += 1
 
     if mode == "off":

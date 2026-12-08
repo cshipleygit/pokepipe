@@ -97,6 +97,7 @@ def replay(
     no_calibration: bool = typer.Option(False, help="ignore review_calibration.json"),
     per_pack: bool = typer.Option(False, "--per-pack",
                                   help="hold a whole pack for one doubtful card (old policy)"),
+    slot_lead: float = typer.Option(None, help="try another slot lead (0 turns it off)"),
 ):
     """Score the auto-reviewer against finished human reviews: what it would have
     confirmed, what it would have asked you, and every silent error."""
@@ -114,6 +115,8 @@ def replay(
         policy = replace(policy, calibration=None)
     if per_pack:
         policy = replace(policy, per_card=False)
+    if slot_lead is not None:
+        policy = replace(policy, slot_lead=slot_lead)
     store = _store()
     if not all_ and not slug:
         raise typer.BadParameter("give a video slug or --all")

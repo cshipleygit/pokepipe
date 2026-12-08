@@ -502,17 +502,20 @@ silent errors either way:**
 |---|---|---|---|
 | per pack (one doubtful card holds its pack) | 190 | 328 | 318 |
 | per card, packs with an unsure agent card still held | 361 | 157 | 148 |
-| **per card + settle around unsure agent cards** (default) | **418** | **100** | 91 |
+| per card + settle around unsure agent cards | 418 | 100 | 91 |
+| **+ slot rules out lookalike printings** (default) | **431** | **87** | 78 |
 
 Of the 37 untrusted pulls, only 4 were wrong (3 re-shows rejected, Custom Vest UR → U),
 so holding the 9 clear cards beside each one cost ~170 needless questions. Lowering
 `AUTO_MIN_CONFIDENCE` is not the lever: at 0.45 the first silent error appears (Custom
 Vest). The agent's 10 medium suggestions were all kept, but 10 is too few to trust them,
 so the clear cards around them are settled instead (below): 98 questions → 18.
-Left (100): 38 in packs with a wrong count and no suggestion, 34 single doubtful cards
-(lookalike printings: trainer U vs full-art UR, split-art Legendary twins, Enamorus U
-vs IR), 10 cards whose slot hinges on an unsure agent card, 10 in a pack that doesn't
-fit the layout, 8 unsure agent cards.
+The slot check then settled 13 lookalikes (trainer U vs full-art UR ×7, Enamorus U vs
+IR ×3, Pawmot, Purrloin, Cyclizar), all kept by the reviewer.
+Left (87): 38 in packs with a wrong count and no suggestion (the agent's job: it found
+no card), 21 single doubtful cards (split-art Legendary twins and other same-rarity
+near-ties, rare-slot DR vs UR, weak reveals), 10 cards whose slot hinges on an unsure
+agent card, 10 in a pack that doesn't fit the layout, 8 unsure agent cards.
 
 - Runs after recover (`auto_review` node in the graph; inside the detecting step of
   the old runner). Never touches an existing `review.json`.
@@ -537,6 +540,19 @@ fit the layout, 8 unsure agent cards.
 - A **pull** is trusted iff `confidence ≥ AUTO_MIN_CONFIDENCE` (0.6; or the fitted
   calibration's threshold if `data/review_calibration.json` exists) and it leads the
   best *different* non-decoy card by `AUTO_MIN_LEAD` (0.02; Enamorus U vs IR was 0.007).
+- **Slot rules out lookalikes** (`slot_lead()`, `AUTO_SLOT_LEAD` 0.10, 0 = off;
+  `review replay --slot-lead X` to try others): in a settled pack each card's possible
+  slots are known (detection's slots; reveal order if the agent completed it; every
+  placement if it waits on unsure agent cards). A doubtful card is confirmed when its
+  plain lead is under 0.10 but it beats every card that could be in one of its slots by
+  ≥ 0.10: the close rival was a printing of another rarity (Tate & Liza's U in slot 6
+  vs its full-art UR). If no listed alternative fits, the weakest listed one bounds the
+  lead. Cards already ≥ 0.10 ahead of everything but still untrusted (few frames, weak
+  peak: re-shows, binder cards) are *not* settled this way: the slot answers "which
+  printing", not "is this a real reveal". Measured: the two wrong untrusted cards in
+  settled packs led their slot rivals by 0.033 (Custom Vest, U and UR both fit slot 9)
+  and 0.036; every card ≥ 0.10 was right. Same-rarity twins (Legendary Trench #98/#99)
+  can't be helped by the slot; the collector number (OCR, see above) is what would.
 - `ReviewedPull.decided_by = "auto"` marks untouched auto decisions; every store edit
   clears it. `ReviewState.auto` records mode, policy, exceptions.
 - Modes: `always` (off), `shadow` (default: predictions to `auto_review.json`, human
