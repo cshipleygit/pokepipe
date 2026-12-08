@@ -76,6 +76,14 @@ class Settings(BaseSettings):
     recover_effort: str = "medium"
     recover_max_turns: int = 14
 
+    # Price finder agent (pokepipe prices ...): proposes price-sheet rows for approval
+    price_model: str = "claude-opus-5-5"
+    price_effort: str = "medium"
+    price_max_turns: int = 8
+    price_max_usd: float = 0.50  # per run, checked before every model call
+    price_max_targets: int = 30  # printings per run, rarest first
+    price_live_lookup: bool = True  # ask pokemontcg.io live (off: the quotes file only)
+
     @property
     def sets_dir(self) -> Path:
         return self.data_dir / "sets"
@@ -88,6 +96,15 @@ class Settings(BaseSettings):
     def purchases_dir(self) -> Path:
         """What each video's products cost (private; P/L only, never read by video code)."""
         return self.data_dir / "purchases"
+
+    @property
+    def price_quotes_dir(self) -> Path:
+        """Hand-collected price quotes per set, read by the price finder."""
+        return self.prices_dir / "quotes"
+
+    @property
+    def price_checkpoints(self) -> Path:
+        return self.data_dir / "graph" / "prices.sqlite"
 
     @property
     def tiktok_token_path(self) -> Path:

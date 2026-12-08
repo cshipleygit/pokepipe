@@ -350,7 +350,8 @@ Public mechanics worth knowing:
   price per printing (stored on `Card.prices` by `cards fetch`) overridden by
   `data/prices/<set>.csv` (card_id, variant, usd, source, as_of). Lookups are exact
   printing only; unpriced stays unpriced. Delta Reign had no API prices yet (0/141), so
-  its hits were entered from tcgplayer.com market prices (2026-11-12).
+  its hits were entered from tcgplayer.com market prices (2026-11-12). `pokepipe prices
+  find` now proposes such rows for approval (see "Price finder" below).
 - **P/L input:** `pokepipe collection value <slug>` → `values.json` (each pull's price,
   source and date; totals per pack and video; unpriced count). The cost side and the
   P/L itself are below ("Profit / loss").
@@ -783,6 +784,61 @@ on re-detected pulls; the reviews are keyed to the old `pulls.json` by index, so
 needs them re-mapped by card and time first (`recall.score` does the matching, not
 wired into replay yet).
 
+### Price finder (`pricefind/`, `pokepipe prices ...`)
+
+New sets have no TCGplayer prices on pokemontcg.io for weeks, so their prices come from
+the price sheet (`data/prices/<set>.csv`). The price finder proposes rows for it and
+waits for a person: the second agent on the LangGraph engine, built like the recovery
+agent. **Built 2026-12-08 offline (mocked sources, scripted model); not yet run against
+the live API or Claude.**
+
+- **Graph** (`graph.py`): `propose → check → approval ⏸ → write`. SQLite checkpoints in
+  `data/graph/prices.sqlite`, thread `prices:<run_id>`; graph state is only the run id.
+  The model is confined to `propose`. `approval` loops on `interrupt()` while any
+  proposal is pending (like the pipeline's review node); `write` is the only place the
+  sheet is written, and only approved rows. A crash in `propose` (API, network) marks
+  the run failed and `prices resume` retries that node.
+- **Targets** (`targets.py`): unpriced printings of a video's kept pulls
+  (`prices find <slug>`, needs `collection.json`) or of a whole set (`--set`). Hits only
+  by default (`collection.values.is_hit`), `--all` for the rest; rarest first, at most
+  `PRICE_MAX_TARGETS` (30) per run.
+- **Sources** (`sources.py`, `PriceSource` protocol, all mocked in tests):
+  pokemontcg.io's live card record through `PokemonTCGClient.get_card_payload`
+  (TCGplayer market/mid/low in USD per printing; Cardmarket trend/avg in EUR, split only
+  reverse vs the rest), and `data/prices/quotes/<set>.csv` (card_id, variant, amount,
+  currency, kind, source, as_of, url, note) for prices a person collected by hand (eBay
+  solds, a listing). `--offline` / `PRICE_LIVE_LOOKUP=false` uses the quotes file only.
+- **Tools** (`tools.py`, no model): `lookup_prices` (≤10 target cards per call, each
+  card fetched once per run) numbers every quote `q1, q2, ...`; `rarity_prices` gives the
+  set's priced cards of a rarity (median, range, top 5). `submit_proposals` ends the loop
+  with `{card_id, variant, usd, confidence, reason, evidence: [quote ids]}` and skips.
+- **Limits:** `PRICE_MAX_TURNS` (8) as a graph edge, `PRICE_MAX_USD` ($0.50) per run
+  checked before every call; model `PRICE_MODEL` (`claude-opus-5-5`), effort medium,
+  server-side fallbacks, same call shape as `recover/agent.py`.
+- **Checks** (`checks.py`, before a person sees anything). Block: the printing is a
+  target; one proposal per printing; positive USD in whole cents ≤ $5,000; cites quotes
+  that exist and are about this card; at least one cited quote in **USD for this exact
+  printing** (a EUR trend or the holo's price never becomes the reverse's price; no
+  currency conversion); the price lies within the cited USD quotes (±15%); not ≥20× off
+  the set's same-rarity median (reverse holos compared with reverse holos, ≥3 priced
+  cards needed). Warn: ≥5× off that median, newest cited quote > 30 days old, low
+  confidence. A blocked proposal is marked `rejected (checks)` with the reason, never
+  dropped; targets the agent didn't address are listed as skipped.
+- **Decisions** (`store.py`): `approve` (at the agent's price; refused for a
+  check-rejected proposal), `edit --usd` (the person's own price, allowed even on a
+  rejected one), `reject`. Then `prices resume` writes the sheet via `upsert_sheet`
+  (replaces only the same printing). Row source: e.g. `tcgplayer via pokemontcg.io
+  market (price-finder <run>, approved)`, as_of = the quote's date; an edited row says
+  `set by hand (...)` with the decision date.
+- **Files:** `data/prices/runs/<run_id>.json` (`PriceRun`: targets, every quote, tool
+  calls, proposals with checks and decisions, turns, cost) and `data/prices/audit.jsonl`,
+  append-only: started, proposed, checked, approved / edited / rejected, written (with
+  any row it replaced), failed.
+- Not done: no approval page (the CLI is the interface); the watcher doesn't start a run
+  after collecting (it still logs unpriced hits); the cost goes to the run file, not
+  the video's `costs.json`. The loop duplicates `recover/agent.py`'s ~60 lines and
+  could become one shared helper.
+
 ## Commands
 
 ```bash
@@ -824,6 +880,13 @@ pokepipe collection cost list <slug>      # what was recorded (ids for remove)
 pokepipe collection cost remove <slug> <id>
 pokepipe collection pnl <slug>            # value pulled − cost for one video (private)
 pokepipe collection pnl [--series sv3pt5] [--name main]   # per series (set), with totals
+pokepipe prices find <slug> | --set <id>  # agent proposes price-sheet rows, checks, waits
+pokepipe prices pending                   # price runs waiting for your approval
+pokepipe prices show <run>                # proposals, evidence, check results
+pokepipe prices approve <run> 1 3 | --all # approve at the proposed price
+pokepipe prices edit <run> 2 --usd 12.50  # approve at your own price
+pokepipe prices reject <run> 4            # write nothing for it
+pokepipe prices resume <run>              # write approved rows to data/prices/<set>.csv
 pokepipe narrate plan <slug> --posts "1-3, 9, 10-12"  # packs per post (omit = suggest)
 pokepipe narrate script <slug> [-p 2]     # Claude writes each post's voiceover (+ critic)
 pokepipe narrate critique <slug> [--all]  # free: check scripts on disk against the critic
