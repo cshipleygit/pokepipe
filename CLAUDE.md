@@ -442,7 +442,15 @@ not used.
 - `recover eval` scores against every missed card a person confirmed: added by hand,
   or an agent suggestion the reviewer kept (reported separately, a weaker label);
   rejected or corrected suggestions count as wrong, untouched auto decisions are
-  ignored. Across the 3 videos reviewed by 2026-11-13: 10/10 suggestions kept, none missed.
+  ignored. **Re-scored 2026-12-07 on all 5 reviewed videos (520 cards): 28 of 34 missed
+  cards found, 28/28 suggestions correct, $1.13 in total. Detection + agent find 514/520
+  (98.8%).** Per video: img-6054 3/3, img-6081 4/4, img-6065 nothing missed,
+  img-6084 10/13, box-live 11/14 ($0.53, 11 turns; run after its review, so it's
+  held-out). The 6 misses: 2 near-ties the agent named as unresolved in its notes
+  (Tauros and Magmortar reverses), split-art twin Trench #99 read as #98 throughout, a
+  second Darkrai held with the first (same card id, so a rescan sees one card), and 2
+  packs that weren't short at detection time because a false detection (a re-shown hit,
+  a misread) filled the 10th slot, so the agent never looked at them.
   **Delta Reign: 3/3 (Enamorus U in pack 9; Nidoran♀ and a second Tornadus as
   reverse holos in pack 10, shown together in one stretch), 0 wrong, 5 turns, $0.13.**
   This video was also used to design the tools: validate on new footage.

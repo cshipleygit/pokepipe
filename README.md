@@ -13,8 +13,7 @@
 **Turn a raw Pokémon TCG pack-opening video into narrated, edited vertical shorts,
 locally, for under $1 per video.**
 
-Used for a real channel: 4 videos, 280 cards, and 7 posts sent to TikTok drafts and
-published.
+Used for a real channel: 5 videos, 520 cards, and 13 posts sent to TikTok drafts.
 
 pokepipe watches the footage, recognises every card on a local GPU, sends a Claude agent
 to look for any card detection missed, lets you confirm the results in a small review
@@ -32,12 +31,12 @@ zoomed and labelled, and the master-set bar updates.</sub></p>
 
 ## Highlights
 
-- **Measured against human labels.** On four creator videos (280 cards, every one
-  confirmed by a person) the local detector reaches **92.9% recall at 99.2% precision**;
-  with the recovery agent, **98.9%**. See [Results](#results).
+- **Measured against human labels.** On five creator videos (520 cards, every one
+  confirmed by a person) the local detector reaches **93.5% recall at 99.0% precision**;
+  with the recovery agent, **98.8%**. See [Results](#results).
 - **An agent only where it earns its keep.** CLIP finds most cards. A Claude agent
   (LangGraph tool loop) works only on packs that came up short, with local GPU tools, and
-  sends no video frames to the model. **17 suggestions, 17 correct**, at about $0.13–$0.33
+  sends no video frames to the model. **28 suggestions, 28 correct**, at about $0.13–$0.53
   a video. See [Agent for the gaps](#engineering-notes).
 - **Evaluation built into the repo.** Finished human reviews are frozen as test
   fixtures and CI replays the auto-reviewer against them, failing if its silent errors
@@ -133,36 +132,44 @@ The diagrams are drawn by [`docs/architecture/make_diagrams.py`](docs/architectu
 
 ## Results
 
-The headline numbers are the four-video results below. The two tables after them are
+The headline numbers are the five-video results below. The two tables after them are
 the earlier calibration runs.
 
-### Across four reviewed creator videos (280 cards)
+### Across five reviewed creator videos (520 cards)
 
 Every card was confirmed by a person in the review page, so these are measured against
-human labels, not the pipeline's own output. Two of the videos (a 30-card clip and a
-12-pack booster box) came after the thresholds were set.
+human labels, not the pipeline's own output. Three of the videos (a 30-card clip, a
+12-pack booster box and a 24-pack livestream recording) came after the thresholds were set.
 
 | | |
 |---|---|
-| Detector alone: precision | **99.2%** (260 of 262 detections right, 2 rejected) |
-| Detector alone: recall | **92.9%** (260 of 280; 20 missed) |
-| Detector + recovery agent: recall | **98.9%** (277 of 280) |
-| Agent suggestions | 17 correct, **0 wrong**, $0.13–$0.33 per video |
+| Detector alone: precision | **99.0%** (485 of 490 detections right: 4 rejected, 1 corrected to another card) |
+| Detector alone: recall | **93.5%** (486 of 520; 34 missed) |
+| Detector + recovery agent: recall | **98.8%** (514 of 520) |
+| Agent suggestions | 28 correct, **0 wrong**, $0.13–$0.53 per video |
 | Auto-review silent errors | **0** (it confirms only what the evidence settles) |
+| API cost | about **$0.35 per 60 s post** (script + voice; $0.23–0.40 per minute across clean runs) |
 
 | Video | Cards | Detector recall | After agent |
 |---|---|---|---|
 | Elite Trainer Box, 9 packs | 90 | 97% | 100% |
+| Short clip, 4 packs | 40 | 100% | 100% |
 | Short clip, 3 packs | 30 | 87% | 100% |
 | Booster box, 12 packs | 120 | 89% | 97.5% |
+| Livestream, 24 packs (720p) | 240 | 94% | 98.8% |
 
-Recall was lower on the newest footage than on the video the thresholds were tuned on,
-which is the generalisation gap to expect from one camera and one room. The agent missed
-3 cards on the booster box, one of them a second copy of a card already in its pack.
-Auto-review is deliberately cautious: it confirmed about a third of cards on its own and
-sent the rest to a person, nearly all of which (187 of 189) it had already got right.
+Recall was lower on the newer footage than on the video the thresholds were tuned on,
+which is the generalisation gap to expect from one camera and one room. The agent was run
+on the livestream only after its review was finished, so that video is a held-out test:
+it found 11 of 14 missed cards ($0.53). Its 6 misses across all five are understood:
+near-ties it flagged for a person instead of guessing, a split-art twin read as its other
+half, a second copy of a card already in the pack (same card id, so a rescan sees one
+card), and two packs that didn't look short because a false detection filled the tenth
+slot, so the agent never looked at them.
+Auto-review is deliberately cautious: it confirmed about a quarter of cards on its own and
+sent the rest to a person, nearly all of which (357 of 367) it had already got right.
 
-*Four videos are still not a benchmark. Thresholds were calibrated on the first footage,
+*Five videos are still not a benchmark. Thresholds were calibrated on the first footage,
 and other cameras, rooms and lighting may need recalibrating (see
 [Limitations](#limitations)).*
 
