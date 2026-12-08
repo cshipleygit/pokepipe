@@ -22,6 +22,9 @@ reviewer would when the evidence is clear, and leaves the rest pending with a re
   (`settled_reverse`): each clear card whose reverse holo is the same whether those
   suggestions are real or not. The suggestions, and any card whose slot hinges on
   them, wait for a person.
+- Opt-in (`corner`, `OCR_TIEBREAK`, off by default): a near-tie the slot can't settle
+  (same-rarity twins such as split-art cards) may be settled by the collector number
+  read from the card's corner (`pokepipe.ocr.tiebreak`). Unmeasured on real footage.
 
 Every auto decision carries `decided_by="auto"` and a note; a human edit clears the
 flag. `review replay` measures this against finished human reviews, and
@@ -39,9 +42,10 @@ Modes (`REVIEW_MODE`):
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from itertools import combinations
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from pokepipe.cards.models import Card
 from pokepipe.cards.rarity import is_special
@@ -51,6 +55,9 @@ from pokepipe.recover.evidence import synthetic_pull
 from pokepipe.review.calibrate import Calibration
 from pokepipe.review.models import AutoReviewInfo, ReviewedPull, ReviewState, Status
 from pokepipe.review.store import ReviewStore
+
+if TYPE_CHECKING:
+    from pokepipe.ocr.tiebreak import OcrTieBreaker
 
 MODES = ("always", "shadow", "exceptions", "off")
 SHADOW_FILE = "auto_review.json"
@@ -84,6 +91,7 @@ class AutoResult:
     state: ReviewState
     exceptions: list[str] = field(default_factory=list)
     confirmed: int = 0
+    corner_settled: int = 0  # doubtful cards the corner OCR hook settled (opt-in)
 
     @property
     def clean(self) -> bool:
@@ -207,11 +215,38 @@ def settled_reverse(core: list[ReviewedPull], unsure: list[ReviewedPull], doubtf
     return out
 
 
+def _corner_settles(members: list[ReviewedPull], doubtful: dict[int, str], det: PullsFile,
+                    policy: AutoPolicy, corner: OcrTieBreaker) -> dict[int, str]:
+    """Doubtful cards the printed collector number settles (opt-in corner OCR), by
+    review pull id → note. Removes them from `doubtful`; may switch a card to the
+    same-rarity twin its number names.
+
+    Only lookalike questions qualify: a card that clears the confidence bar and is in
+    doubt only for its lead. A weak reveal (a re-show, a binder card) is a question of
+    whether the card was pulled at all, which its number can't answer.
+    """
+    out: dict[int, str] = {}
+    no_lead = replace(policy, min_lead=float("-inf"))
+    for p in members:
+        if p.id not in doubtful or p.detected_index is None:
+            continue
+        pull = det.pulls[p.detected_index]
+        if not trust(pull, no_lead)[0]:
+            continue
+        verdict = corner.settle(p.detected_index, pull)
+        if verdict is None:
+            continue
+        p.card_id = verdict.card_id
+        out[p.id] = f"{doubtful.pop(p.id)}, but {verdict.note}"
+    return out
+
+
 def auto_review(
     det: PullsFile, state: ReviewState, cards: dict[str, Card], policy: AutoPolicy,
-    mode: str = "exceptions",
+    mode: str = "exceptions", corner: OcrTieBreaker | None = None,
 ) -> AutoResult:
-    """Decide what can be decided on a fresh review. `state` is changed in place."""
+    """Decide what can be decided on a fresh review. `state` is changed in place.
+    `corner` (opt-in) settles same-rarity near-ties from the card's printed number."""
     if mode not in MODES or mode == "always":
         raise ValueError(f"auto-review mode must be one of {MODES[1:]}, not {mode!r}")
     expected = {pk.index: pk.expected_cards for pk in det.packs}
@@ -296,6 +331,12 @@ def auto_review(
         if doubtful and not policy.per_card:
             problems.extend(doubtful.values())
             doubtful = {}
+        # The corner's printed number, for lookalikes the slot couldn't rule out. Not in
+        # a pack hedged on unsure agent cards: there a doubtful card's slot is open.
+        by_corner: dict[int, str] = {}
+        if corner is not None and doubtful and not problems and not hedged:
+            by_corner = _corner_settles(members, doubtful, det, policy, corner)
+            result.corner_settled += len(by_corner)
         if problems:
             problems.extend(why for why in [*doubtful.values(), *by_slot.values()]
                             if why not in problems)
@@ -328,7 +369,8 @@ def auto_review(
                 continue
             p.status = Status.CONFIRMED
             p.decided_by = "auto"
-            p.auto_note = f"{by_slot[p.id]}; {settled}" if p.id in by_slot else settled
+            why = by_slot.get(p.id) or by_corner.get(p.id)
+            p.auto_note = f"{why}; {settled}" if why else settled
             result.confirmed += 1
 
     if mode == "off":
@@ -471,7 +513,8 @@ def write_shadow(video_dir: Path, result: AutoResult, policy: AutoPolicy) -> Pat
     return path
 
 
-def run(store: ReviewStore, slug: str, mode: str, policy: AutoPolicy) -> AutoResult | None:
+def run(store: ReviewStore, slug: str, mode: str, policy: AutoPolicy,
+        corner: OcrTieBreaker | None = None) -> AutoResult | None:
     """The pipeline step: auto-review a video that has no review yet.
 
     Never touches a review a person has started (or one already auto-reviewed), so it
@@ -484,7 +527,7 @@ def run(store: ReviewStore, slug: str, mode: str, policy: AutoPolicy) -> AutoRes
         return None
     det = store.detection(slug)
     state = store.initial_state(slug)
-    result = auto_review(det, state, store.cards(det.set_id), policy, mode)
+    result = auto_review(det, state, store.cards(det.set_id), policy, mode, corner)
     if mode == "shadow":
         write_shadow(root, result, policy)
         return result
