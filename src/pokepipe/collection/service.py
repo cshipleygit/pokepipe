@@ -43,6 +43,11 @@ class CollectionStore:
             return Collection(name=name, set_id=set_id)
         return Collection.model_validate_json(path.read_text(encoding="utf-8"))
 
+    def set_ids(self, name: str) -> list[str]:
+        """Sets collection `name` has a file for (each is one master-set run)."""
+        folder = self.path(name, "_").parent  # path() validates the name
+        return sorted(p.stem for p in folder.glob("*.json"))
+
     def save(self, coll: Collection) -> None:
         path = self.path(coll.name, coll.set_id)
         path.parent.mkdir(parents=True, exist_ok=True)
