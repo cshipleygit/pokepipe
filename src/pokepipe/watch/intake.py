@@ -15,7 +15,6 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from pokepipe.detection.service import video_slug
 from pokepipe.watch.models import Job
 
 VIDEO_EXTS = {".mp4", ".mov", ".mkv", ".m4v", ".avi", ".webm"}
@@ -124,6 +123,10 @@ class Inbox:
         return out
 
     def _unique_slug(self, path: Path) -> str:
+        # Imported here: detection.service pulls in torch, and read-only users of this
+        # module (control room status, the MCP server) should start without it.
+        from pokepipe.detection.service import video_slug
+
         base = video_slug(path)
         slug, n = base, 2
         while (self.jobs.root / slug).exists():
