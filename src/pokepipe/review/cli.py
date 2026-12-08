@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import threading
 import webbrowser
+from pathlib import Path
 
 import typer
 from rich.console import Console
 from rich.table import Table
 
 from pokepipe.config import get_settings
+from pokepipe.detection.models import PullsFile
 from pokepipe.review.store import ReviewStore
 
 app = typer.Typer(help="Stage 3: confirm or fix detected pulls in a local web page.")
@@ -289,6 +291,134 @@ def _fit_heldout(store: ReviewStore, videos: int, min_wrong: int, quiet: bool = 
     verdict = "safe" if result.safe(LOGISTIC) else "[red]NOT safe[/]"
     console.print(f"Logistic refit held out: {verdict}.")
     return result
+
+
+@app.command()
+def recall(
+    slug: str = typer.Argument(None, help="a video with a finished human review"),
+    all_: bool = typer.Option(False, "--all", help="every finished human review"),
+    testset: bool = typer.Option(False, "--testset",
+                                 help="use the reviews frozen in tests/fixtures"),
+    pulls: Path = typer.Option(None, help="score this pulls.json instead (e.g. a re-run "
+                               "into another folder); one video only"),
+    misses: bool = typer.Option(True, "--misses/--no-misses", help="list every miss"),
+    what_if: bool = typer.Option(False, "--what-if",
+                                 help="rules testable on pulls.json alone: raised "
+                                 "thresholds, repeats in short packs as second copies"),
+    frames_dir: Path = typer.Option(None, help="DIR/<slug>/frames.json from `detect run "
+                                    "--dump-frames`: sweep thresholds, held out per video"),
+    extra_slack: int = typer.Option(0, help="with --frames-dir: extra detections a "
+                                    "setting may add over the defaults on the other videos"),
+):
+    """Detector recall against finished reviews: what was missed and what the recorded
+    data says about why. With --frames-dir, which thresholds would have found more."""
+    from rich.markup import escape
+
+    from pokepipe.recover.models import load_recovered
+    from pokepipe.review import recall as rc
+
+    store = _review_store(testset)
+    if not all_ and not slug:
+        raise typer.BadParameter("give a video slug or --all")
+    if pulls is not None and all_:
+        raise typer.BadParameter("--pulls scores one video")
+    slugs = [sl for sl in (store.slugs() if all_ else [slug]) if store.load(sl).completed]
+    table = Table("video", "cards", "detected", "recall", "detections", "right printing",
+                  "extra", "precision")
+    tags: dict[str, int] = {}
+    listed: list[str] = []
+    total = [0, 0, 0, 0, 0]
+    truths = {}
+    for sl in slugs:
+        det = store.detection(sl)
+        truth = rc.truth_cards(det, store.load(sl))
+        truths[sl] = (det, truth)
+        found = det.pulls if pulls is None else PullsFile.model_validate_json(
+            pulls.read_text(encoding="utf-8")).pulls
+        sc = rc.score(truth, found)
+        n_found = len(sc.found) + len(sc.found_other)
+        for i, v in enumerate((sc.truth, n_found, sc.detections, len(sc.found),
+                               len(sc.extra))):
+            total[i] += v
+        table.add_row(sl, str(sc.truth), str(n_found), f"{sc.recall:.1%}", str(sc.detections),
+                      str(len(sc.found)), str(len(sc.extra)), f"{sc.precision:.1%}")
+        cards = store.cards(det.set_id)
+        rec = load_recovered(store.video_dir(sl))
+        for m in sorted(sc.missed, key=lambda t: t.time):
+            d = rc.diagnose(m, det, cards, rec)
+            for t in d.tags:
+                key = t.split(" (")[0]
+                tags[key] = tags.get(key, 0) + 1
+            agent = escape(d.agent[:160] + ("…" if len(d.agent) > 160 else "")) or "-"
+            listed.append(f"{sl} pack {m.pack} @{m.time:.0f}s [b]{escape(d.name)}[/]: "
+                          f"{escape('; '.join(d.tags))}\n      agent: {agent}")
+    if len(slugs) > 1:
+        t_, f_, n_, r_, e_ = total
+        table.add_row("[b]total[/]", str(t_), str(f_), f"{f_ / t_:.1%}" if t_ else "-",
+                      str(n_), str(r_), str(e_), f"{r_ / n_:.1%}" if n_ else "-")
+    console.print(table)
+    if misses:
+        for line in listed:
+            console.print(f"  - {line}")
+    if tags:
+        console.print("Misses by what the recorded data shows (a miss can have several): "
+                      + ", ".join(f"{k} {v}" for k, v in sorted(tags.items(),
+                                                                key=lambda kv: -kv[1])))
+    if what_if:
+        _recall_what_if(truths)
+    if frames_dir is not None:
+        _recall_frames(store, truths, frames_dir, extra_slack)
+
+
+def _recall_what_if(truths: dict) -> None:
+    from pokepipe.review import recall as rc
+
+    table = Table("what if", "detected", "extra")
+    rows = [("as recorded", lambda det: det.pulls)]
+    rows += [(f"min_peak ≥ {mp:.2f}", lambda det, mp=mp: rc.raise_only(det.pulls, min_peak=mp))
+             for mp in (0.73, 0.74, 0.75)]
+    rows += [(f"min_frames ≥ {mf}", lambda det, mf=mf: rc.raise_only(det.pulls, min_frames=mf))
+             for mf in (4, 5)]
+    rows.append(("repeats in short packs kept as copies", rc.split_repeats))
+    for label, pulls_of in rows:
+        found = extra = 0
+        for det, truth in truths.values():
+            sc = rc.score(truth, pulls_of(det))
+            found += len(sc.found) + len(sc.found_other)
+            extra += len(sc.extra)
+        table.add_row(label, str(found), str(extra))
+    console.print(table)
+    console.print("[dim]Thresholds can only be raised here: a card below today's left no "
+                  "trace in pulls.json. Lowering them needs --frames-dir.[/]")
+
+
+def _recall_frames(store, truths: dict, frames_dir: Path, extra_slack: int) -> None:
+    from pokepipe.review import recall as rc
+
+    settings = rc.grid()
+    swept = {}
+    for sl, (det, truth) in truths.items():
+        path = frames_dir / sl / "frames.json"
+        if not path.exists():
+            console.print(f"[dim]no {path}, skipped[/]")
+            continue
+        console.print(f"sweeping {len(settings)} settings on {sl} …")
+        swept[sl] = rc.sweep(rc.load_frames(path), truth, store.cards(det.set_id),
+                             det.duration, settings)
+    if not swept:
+        return
+    table = Table("held out", "chosen on the others", "detected: default → chosen",
+                  "right printing", "extra: default → chosen")
+    for c in rc.choose_held_out(swept, extra_slack):
+        table.add_row(c.slug, c.setting.describe(),
+                      f"{c.default.found} → {c.chosen.found} of {c.chosen.truth}",
+                      f"{c.default.exact} → {c.chosen.exact}",
+                      f"{c.default.extra} → {c.chosen.extra}")
+    console.print(table)
+    console.print("[dim]A setting is picked on the other videos only (most cards found, no "
+                  "more extra detections than the defaults there) and scored on the one "
+                  "held out. Before adopting one, re-run detection with it and replay "
+                  "auto-review: extra detections are what it must not confirm.[/]")
 
 
 @app.command("export-testset")
