@@ -56,11 +56,75 @@
       <p id="inbox" class="muted small" hidden></p>
     </section>
 
+    <!-- Profit/loss: private to the creator, shown here and in the CLI, never in a video. -->
+    <section id="pnl" class="panel pnl-panel" hidden>
+      <div class="panel-head">
+        <h2>Profit / loss</h2>
+        <span class="muted small">private · never in a video</span>
+      </div>
+      <div id="pnl-series"></div>
+      <p id="pnl-basis" class="muted small"></p>
+    </section>
+
     <section>
       <h2 class="list-title">Videos</h2>
       <div id="videos" class="videos"><p class="muted">Loading…</p></div>
     </section>
   </main>
+
+  <dialog id="cost-dialog" class="sheet" aria-labelledby="cost-title">
+    <form id="cost-form" method="dialog" class="sheet-body">
+      <div class="panel-head">
+        <h2 id="cost-title">What did it cost?</h2>
+        <span id="cost-video" class="muted small"></span>
+      </div>
+      <label class="field">Product
+        <input name="product" list="products" required maxlength="80"
+               placeholder="Elite Trainer Box" autocomplete="off">
+      </label>
+      <datalist id="products">
+        <option value="Elite Trainer Box"><option value="Booster bundle">
+        <option value="Booster pack"><option value="Booster box">
+        <option value="Collection box"><option value="Tin"><option value="Blister pack">
+      </datalist>
+      <div class="row2">
+        <label class="field">Price for one
+          <input name="unit_cost" type="number" inputmode="decimal" min="0" step="0.01"
+                 required placeholder="49.99">
+        </label>
+        <label class="field">How many
+          <input name="quantity" type="number" inputmode="numeric" min="1" step="1" value="1"
+                 required>
+        </label>
+      </div>
+      <div class="row2">
+        <label class="field">Currency
+          <input name="currency" list="currencies" maxlength="3" required value="USD"
+                 autocapitalize="characters" autocomplete="off">
+        </label>
+        <label class="field">Bought on
+          <input name="bought_on" type="date">
+        </label>
+      </div>
+      <datalist id="currencies">
+        <option value="USD"><option value="EUR"><option value="GBP"><option value="CAD">
+        <option value="AUD"><option value="JPY">
+      </datalist>
+      <label id="rate-field" class="field" hidden><span id="rate-label">USD per 1</span>
+        <input name="usd_rate" type="number" inputmode="decimal" min="0" step="any"
+               placeholder="from your card statement">
+        <span class="hint">Without it this cost stays out of P/L (no guessed rates).</span>
+      </label>
+      <label class="field">Where from (optional)
+        <input name="store" maxlength="80" placeholder="Target, a local shop…">
+      </label>
+      <p id="cost-error" class="error" hidden></p>
+      <div class="sheet-actions">
+        <button type="button" id="cost-cancel">Cancel</button>
+        <button type="submit" class="primary" id="cost-save">Save</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="/static/app.js"></script>
 </body>

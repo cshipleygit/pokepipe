@@ -21,6 +21,7 @@ def _access(s: Settings):
 
 def build_config(s: Settings, port: int, lan: bool, live=None, review_url: str | None = None):
     from pokepipe.cards.service import DECOY_SET
+    from pokepipe.collection.pnl import Ledger
     from pokepipe.control.app import ControlConfig
     from pokepipe.control.dashboard import set_names
     from pokepipe.control.uploads import UploadStore, ffprobe_check
@@ -34,7 +35,7 @@ def build_config(s: Settings, port: int, lan: bool, live=None, review_url: str |
     return ControlConfig(
         jobs=JobStore(s.videos_dir), uploads=uploads, access=_access(s), inbox=s.inbox_dir,
         sets_root=s.sets_dir, decoy_set=DECOY_SET, default_set=s.watch_default_set,
-        review_url=review_url, port=port, lan=lan, live=live,
+        review_url=review_url, port=port, lan=lan, live=live, ledger=Ledger.from_settings(s),
     )
 
 

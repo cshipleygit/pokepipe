@@ -214,6 +214,47 @@ main {
 }
 .post-link + .post-link { background: transparent; color: var(--ink); border: 1px solid var(--line); }
 
+/* profit / loss: private, so it reads as a quiet ledger, not a highlight */
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.pnl { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { display: grid; gap: 2px; min-width: 0; }
+.stat .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.stat .v { font: 600 16px/1.2 var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat .v.pos { color: var(--ok); }
+.stat .v.neg { color: var(--bad); }
+.buys { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
+.buys li { display: flex; gap: 10px; align-items: baseline; }
+.buys .buy-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.buys button { font-size: 13px; color: var(--muted); }
+.add-cost { justify-self: start; min-height: 32px; font-size: 14px; }
+.series { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); }
+.series:first-child { border-top: 0; padding-top: 0; }
+.series-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+
+/* the cost form: a bottom sheet on phones, a centred card on the PC */
+.sheet {
+  width: min(520px, 100vw);
+  max-width: 100vw;
+  max-height: 100dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 24px 24px 0 0;
+  background: var(--panel);
+  color: var(--ink);
+}
+.sheet::backdrop { background: rgb(0 0 0 / .6); backdrop-filter: blur(2px); }
+@media (min-width: 560px) { .sheet { margin: auto; border-radius: 24px; } }
+.sheet-body {
+  display: grid;
+  gap: 14px;
+  padding: 20px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+}
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hint { font-size: 12px; color: var(--muted); }
+.sheet-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
 body.login main { min-height: 100vh; align-content: center; max-width: 420px; }
 body.login .panel { gap: 16px; }
 body.login input { font-family: var(--mono); letter-spacing: .15em; text-transform: uppercase; font-size: 18px; }

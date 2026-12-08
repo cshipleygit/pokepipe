@@ -85,6 +85,11 @@ class Settings(BaseSettings):
         return self.data_dir / "prices"
 
     @property
+    def purchases_dir(self) -> Path:
+        """What each video's products cost (private; P/L only, never read by video code)."""
+        return self.data_dir / "purchases"
+
+    @property
     def tiktok_token_path(self) -> Path:
         return self.data_dir / "tiktok" / "token.json"
 

@@ -50,7 +50,12 @@ async function api(path, options = {}) {
   }
   const body = res.status === 204 ? null : await res.json().catch(() => null);
   if (!res.ok) {
-    const err = new Error((body && body.detail) || `${res.status} ${res.statusText}`);
+    let detail = body && body.detail;
+    if (Array.isArray(detail)) {  // a form field FastAPI rejected: say which and why
+      detail = detail.map((d) => `${d.loc[d.loc.length - 1]}: ${d.msg.replace(/^Value error, /, "")}`)
+        .join("; ");
+    }
+    const err = new Error(detail || `${res.status} ${res.statusText}`);
     err.status = res.status;
     err.body = body;
     throw err;
@@ -274,6 +279,8 @@ function videoCard(v) {
     card.append(el("p", { class: "muted small last", text: `${v.message} · ${ago(v.updated_at)}` }));
   }
 
+  if (v.pnl) card.append(pnlBlock(v));
+
   if (v.posts.length) {
     const row = el("div", { class: "posts" });
     for (const n of v.posts) {
@@ -284,6 +291,147 @@ function videoCard(v) {
   }
   return card;
 }
+
+// --- profit / loss -------------------------------------------------------------------
+// Private to the creator: shown here and in the CLI, never in a video. Nothing missing
+// is shown as zero: an unknown amount is "—" and the reason is listed under it.
+
+const usd = (x) => `$${Math.abs(x).toLocaleString(undefined,
+  { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const signed = (x) => `${x >= 0 ? "+" : "−"}${usd(x)}`;
+const netClass = (x) => (x == null ? "" : x >= 0 ? "pos" : "neg");
+
+function stat(label, value, cls = "") {
+  return el("div", { class: "stat" },
+    el("span", { class: "k", text: label }),
+    el("span", { class: `v num ${cls}`, text: value }));
+}
+
+// cost / pulled / net; "≥" when some pulls have no price yet (the value is a floor)
+function stats(cost, value, net, lowerBound) {
+  const lb = lowerBound ? "≥ " : "";
+  return el("div", { class: "stats" },
+    stat("Cost", cost == null ? "—" : usd(cost)),
+    stat("Pulled", value == null ? "—" : lb + usd(value)),
+    stat("Net", net == null ? "—" : lb + signed(net), netClass(net)));
+}
+
+function paidText(b) {
+  const total = Math.round(b.unit_cost * b.quantity * 100) / 100;
+  if (b.currency === "USD") return usd(total);
+  const amount = `${total.toFixed(2)} ${b.currency}`;
+  return b.usd_rate ? `${amount} ≈ ${usd(total * b.usd_rate)}` : `${amount} (no USD rate)`;
+}
+
+function pnlBlock(v) {
+  const p = v.pnl;
+  const box = el("div", { class: "pnl" },
+    stats(p.cost_usd, p.value_usd, p.net_usd, p.value_is_lower_bound));
+  if (p.purchases.length) {
+    const list = el("ul", { class: "buys" });
+    for (const b of p.purchases) {
+      const drop = el("button", { type: "button", class: "link", text: "Remove",
+        "aria-label": `Remove ${b.product}` });
+      drop.addEventListener("click", async () => {
+        if (!confirm(`Remove ${b.product} (${paidText(b)})?`)) return;
+        drop.disabled = true;
+        try { await api(`/api/videos/${v.slug}/purchases/${b.id}`, { method: "DELETE" }); refresh(); }
+        catch (err) { drop.disabled = false; alertBox(box, err.message); }
+      });
+      list.append(el("li", {},
+        el("span", { class: "buy-name", text: `${b.quantity > 1 ? `${b.quantity} × ` : ""}${b.product}` }),
+        el("span", { class: "num", text: paidText(b) }), drop));
+    }
+    box.append(list);
+  }
+  for (const problem of p.problems) box.append(el("p", { class: "muted small", text: problem }));
+  const add = el("button", { type: "button", class: "link add-cost",
+    text: p.purchases.length ? "+ Add another product" : "+ Add what you paid" });
+  add.addEventListener("click", () => openCost(v.slug));
+  box.append(add);
+  return box;
+}
+
+function pnlPanel(pnl) {
+  const box = $("pnl");
+  if (!pnl || !pnl.series.length) { box.hidden = true; return; }
+  box.hidden = false;
+  const list = $("pnl-series");
+  list.replaceChildren();
+  for (const s of pnl.series) {
+    const known = s.net_usd != null;
+    const counted = `${s.counted.length} of ${s.videos} video${s.videos === 1 ? "" : "s"} counted`;
+    const roi = s.roi_pct != null ? ` · ${s.roi_pct > 0 ? "+" : ""}${s.roi_pct}% on cost` : "";
+    list.append(el("div", { class: "series" },
+      el("div", { class: "series-head" },
+        el("strong", { text: s.set_name }),
+        el("span", { class: "muted small num", text: counted + roi })),
+      stats(known ? s.cost_usd : null, known ? s.value_usd : null, s.net_usd, s.value_is_lower_bound),
+      ...s.problems.map((t) => el("p", { class: "muted small", text: t }))));
+  }
+  $("pnl-basis").textContent =
+    `Pulled = ${pnl.basis}. Totals add up only the videos with both a value and a cost.`;
+}
+
+// The cost form is one <dialog> outside the video list, so the 3-second refresh that
+// rebuilds the list never wipes what is being typed.
+let costSlug = null;
+const costForm = $("cost-form");
+const field = (name) => costForm.elements.namedItem(name);
+
+function rateField() {
+  const cur = field("currency").value.trim().toUpperCase();
+  $("rate-field").hidden = cur.length !== 3 || cur === "USD";
+  $("rate-label").textContent = `USD per 1 ${cur}`;
+}
+
+function openCost(slug) {
+  costSlug = slug;
+  costForm.reset();
+  field("currency").value = storeGet("pokepipe.currency") || "USD";
+  field("store").value = storeGet("pokepipe.store") || "";
+  const now = new Date();
+  field("bought_on").value = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+    .toISOString().slice(0, 10);  // today, as a local date
+  $("cost-video").textContent = slug;
+  $("cost-error").hidden = true;
+  rateField();
+  $("cost-dialog").showModal();
+}
+
+field("currency").addEventListener("input", rateField);
+$("cost-cancel").addEventListener("click", () => $("cost-dialog").close());
+costForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const currency = field("currency").value.trim().toUpperCase();
+  const body = {
+    product: field("product").value,
+    unit_cost: Number(field("unit_cost").value),
+    quantity: Number(field("quantity").value),
+    currency,
+    store: field("store").value || null,
+    bought_on: field("bought_on").value || null,
+  };
+  if (currency !== "USD" && field("usd_rate").value) body.usd_rate = Number(field("usd_rate").value);
+  const save = $("cost-save");
+  save.disabled = true;
+  try {
+    await api(`/api/videos/${costSlug}/purchases`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    storeSet("pokepipe.currency", currency);
+    storeSet("pokepipe.store", body.store || "");
+    $("cost-dialog").close();
+    refresh();
+  } catch (err) {
+    $("cost-error").textContent = err.message;
+    $("cost-error").hidden = false;
+  } finally {
+    save.disabled = false;
+  }
+});
 
 // The lime "Needs you" card: the review is the pipeline's only human stop, so it goes
 // above everything else. It links to the review page only on the PC (loopback-only).
@@ -325,6 +473,7 @@ async function refresh() {
     : "";
 
   needsCard(data);
+  pnlPanel(data.pnl);
 
   const list = $("videos");
   list.replaceChildren();
