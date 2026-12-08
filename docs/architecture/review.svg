@@ -9,8 +9,8 @@
 <text x="60" y="200" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#9a9aa8" text-anchor="start">after recover</text>
 <rect x="178" y="150" width="186" height="80" rx="14" fill="#15151b" stroke="#2a2a35" stroke-width="1.5"/>
 <text x="198" y="179" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#f4f4f6" text-anchor="start">count matches</text>
-<text x="198" y="200" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#9a9aa8" text-anchor="start">agent&#x27;s high-confidence</text>
-<text x="198" y="219" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#9a9aa8" text-anchor="start">finds included</text>
+<text x="198" y="200" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#9a9aa8" text-anchor="start">with the agent&#x27;s finds</text>
+<text x="198" y="219" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#9a9aa8" text-anchor="start">(unsure ones wait)</text>
 <rect x="388" y="150" width="186" height="80" rx="14" fill="#15151b" stroke="#2a2a35" stroke-width="1.5"/>
 <text x="408" y="179" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#f4f4f6" text-anchor="start">fits slot layout</text>
 <text x="408" y="200" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#9a9aa8" text-anchor="start">so reverse holos</text>

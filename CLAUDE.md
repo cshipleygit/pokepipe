@@ -501,14 +501,18 @@ silent errors either way:**
 | Policy | Auto-confirmed | Asked you | …already right |
 |---|---|---|---|
 | per pack (one doubtful card holds its pack) | 190 | 328 | 318 |
-| **per card** (`AUTO_PER_CARD`, default) | **361** | **157** | 148 |
+| per card, packs with an unsure agent card still held | 361 | 157 | 148 |
+| **per card + settle around unsure agent cards** (default) | **418** | **100** | 91 |
 
 Of the 37 untrusted pulls, only 4 were wrong (3 re-shows rejected, Custom Vest UR → U),
 so holding the 9 clear cards beside each one cost ~170 needless questions. Lowering
 `AUTO_MIN_CONFIDENCE` is not the lever: at 0.45 the first silent error appears (Custom
-Vest). What's left is mostly whole packs held for structure (short count, the agent's
-medium suggestions) and lookalike printings (trainer U vs full-art UR, split-art
-Legendary twins, Enamorus U vs IR).
+Vest). The agent's 10 medium suggestions were all kept, but 10 is too few to trust them,
+so the clear cards around them are settled instead (below): 98 questions → 18.
+Left (100): 38 in packs with a wrong count and no suggestion, 34 single doubtful cards
+(lookalike printings: trainer U vs full-art UR, split-art Legendary twins, Enamorus U
+vs IR), 10 cards whose slot hinges on an unsure agent card, 10 in a pack that doesn't
+fit the layout, 8 unsure agent cards.
 
 - Runs after recover (`auto_review` node in the graph; inside the detecting step of
   the old runner). Never touches an existing `review.json`.
@@ -520,6 +524,16 @@ Legendary twins, Enamorus U vs IR).
   (`AutoPolicy.per_card`, `AUTO_PER_CARD=true`). A full pack's slots come from reveal
   order, so a doubtful card's identity can't move the others' reverse holos.
   `review replay --per-pack` scores the old whole-pack policy for comparison.
+- **Unsure agent cards** (medium/low) that would complete the pack exactly
+  (`settled_reverse`, also under `per_card`): if they're real, the full pack must fit
+  the layout; if they aren't, the other cards sit in the slots some other way, so
+  every order-keeping placement of them is tried (doubtful cards allowed in any slot).
+  A clear card is confirmed only if its reverse holo is the same in all of them. The
+  unsure cards and any card whose slot hinges on them wait. The test
+  `test_a_wrong_medium_suggestion_cannot_flip_a_confirmed_reverse_holo` covers the
+  case the real data never hit (every medium suggestion so far was right): trusting
+  a wrong one would have pushed a rare-slot holo into the reverse slot. Unsure cards
+  that leave the pack short or long still hold it whole.
 - A **pull** is trusted iff `confidence ≥ AUTO_MIN_CONFIDENCE` (0.6; or the fitted
   calibration's threshold if `data/review_calibration.json` exists) and it leads the
   best *different* non-decoy card by `AUTO_MIN_LEAD` (0.02; Enamorus U vs IR was 0.007).

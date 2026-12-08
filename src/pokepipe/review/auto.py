@@ -14,6 +14,11 @@ reviewer would when the evidence is clear, and leaves the rest pending with a re
   for a person (`per_card`). A full pack's slots are fixed by reveal order, so a
   doubtful card's identity doesn't change the other cards' reverse holos. With
   `per_card=False`, one doubtful card holds back its whole pack (the first policy).
+- If the agent's *unsure* (medium/low) suggestions would complete the pack exactly,
+  its cards are confirmed only where the answer doesn't depend on them
+  (`settled_reverse`): each clear card whose reverse holo is the same whether those
+  suggestions are real or not. The suggestions, and any card whose slot hinges on
+  them, wait for a person.
 
 Every auto decision carries `decided_by="auto"` and a note; a human edit clears the
 flag. `review replay` measures this against finished human reviews, and
@@ -32,6 +37,7 @@ Modes (`REVIEW_MODE`):
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
+from itertools import combinations
 from pathlib import Path
 
 from pokepipe.cards.models import Card
@@ -113,6 +119,40 @@ def _layout_reverse(members: list[ReviewedPull], cards: dict[str, Card], pack: i
     return {p.id: f.reverse_guess for p, f in zip(ordered, fakes, strict=True)}
 
 
+def settled_reverse(core: list[ReviewedPull], unsure: list[ReviewedPull], doubtful: set[int],
+                    cards: dict[str, Card], pack: int,
+                    layout: PackLayout | None) -> dict[int, bool] | None:
+    """Reverse holos that hold whether or not the agent's unsure cards are real.
+
+    `core` (detected + accepted cards) plus `unsure` fill the pack exactly. If the
+    unsure cards are real, that full pack must fit the layout (else None). If they
+    aren't, the core cards sit in the slots some other way: every order-keeping
+    placement of the core into the slots is tried, with each doubtful card allowed in
+    any slot (its rarity may be wrong). A core card is settled when its reverse holo is
+    the same in all of them; the full-pack fit is one of those placements, so it
+    agrees too. Returns {pull id: reverse} for settled core cards plus the full-pack
+    guess for each unsure card (a prefill for the reviewer), or None.
+    """
+    full = _layout_reverse(core + unsure, cards, pack, layout)
+    if full is None or layout is None:
+        return None
+    ordered = sorted(core, key=lambda p: p.time)
+    rarity = [cards[p.card_id].rarity for p in ordered]
+    combos = [combo for combo in combinations(range(len(layout)), len(ordered))
+              if all(p.id in doubtful or layout.slots[s].fits(r)
+                     for p, r, s in zip(ordered, rarity, combo, strict=True))]
+    if not combos:
+        return None
+    out = {s.id: full[s.id] for s in unsure}
+    for i, p in enumerate(ordered):
+        if p.id in doubtful:
+            continue
+        rev = {rarity[i] in layout.slots[combo[i]].reverse_if for combo in combos}
+        if len(rev) == 1:
+            out[p.id] = rev.pop()
+    return out
+
+
 def auto_review(
     det: PullsFile, state: ReviewState, cards: dict[str, Card], policy: AutoPolicy,
     mode: str = "exceptions",
@@ -139,23 +179,38 @@ def auto_review(
                 doubtful[p.id] = why
         accepted = [s for s in suggested
                     if policy.accept_suggestions and s.suggested.startswith("high")]
-        for s in suggested:
-            if s not in accepted:
-                problems.append(f"agent suggestion {cards[s.card_id].name} is "
-                                f"{s.suggested.split(':')[0]}")
+        unsure = [s for s in suggested if s not in accepted]
+        unsure_why = {s.id: f"agent suggestion {cards[s.card_id].name} is "
+                            f"{s.suggested.split(':')[0]}" for s in unsure}
         times = sorted(s.time for s in accepted)
         if any(b - a < policy.suggestion_gap for a, b in zip(times, times[1:], strict=False)):
             problems.append("the agent found cards shown together, so their order is a guess")
         members = detected + accepted
         want = expected.get(pack)
+        # The agent's unsure cards would make the pack exactly complete: settle every
+        # card whose reverse holo doesn't depend on whether they're real (below).
+        hedged = (policy.per_card and bool(unsure) and want is not None
+                  and len(members) + len(unsure) == want)
+        if not hedged:
+            problems.extend(unsure_why.values())
         if want is None:
             problems.append("not a pack detection grouped (a card shown on its own?)")
-        elif len(members) != want:
+        elif len(members) != want and not hedged:
             problems.append(f"{len(members)} cards, expected {want}")
 
         reverse: dict[int, bool] | None = None
+        open_slots: set[int] = set()  # clear cards whose slot depends on the unsure ones
         if not problems:
-            if accepted:  # pack completed by the agent: re-infer slots for all 10
+            if hedged:
+                reverse = settled_reverse(members, unsure, set(doubtful), cards, pack,
+                                          set_layout)
+                if reverse is None:
+                    problems.append("with the agent's cards the pack doesn't fit the "
+                                    "slot layout")
+                else:
+                    open_slots = {p.id for p in members
+                                  if p.id not in reverse and p.id not in doubtful}
+            elif accepted:  # pack completed by the agent: re-infer slots for all 10
                 reverse = _layout_reverse(members, cards, pack, set_layout)
                 if reverse is None and policy.require_layout:
                     problems.append("with the agent's cards the pack doesn't fit the "
@@ -168,19 +223,32 @@ def auto_review(
             doubtful = {}
         if problems:
             problems.extend(why for why in doubtful.values() if why not in problems)
+            if hedged:
+                problems.extend(unsure_why.values())
             result.exceptions.extend(f"pack {pack}: {why}" for why in problems)
             for p in pulls:
                 p.auto_note = "; ".join(problems)
             continue
-        result.exceptions.extend(f"pack {pack}: {why}" for why in doubtful.values())
-        settled = ("pack complete, layout fits, every card clear" if not doubtful else
-                   f"pack complete, layout fits, this card clear ({len(doubtful)} other "
-                   "card(s) in the pack wait for you)")
-        for p in members:
-            if reverse is not None:  # a pending card gets the re-inferred guess too
+
+        name = {p.id: cards[p.card_id].name for p in pulls}
+        waiting = {**doubtful, **(unsure_why if hedged else {}),
+                   **{i: f"{name[i]}: its slot depends on the agent's unsure card"
+                      for i in open_slots}}
+        result.exceptions.extend(f"pack {pack}: {why}" for why in waiting.values())
+        if not waiting:
+            settled = "pack complete, layout fits, every card clear"
+        elif hedged:
+            settled = ("this card is clear, and its reverse holo is the same whether or "
+                       f"not the agent's unsure card is real ({len(waiting)} card(s) in "
+                       "the pack wait for you)")
+        else:
+            settled = (f"pack complete, layout fits, this card clear ({len(waiting)} other "
+                       "card(s) in the pack wait for you)")
+        for p in members + (unsure if hedged else []):
+            if reverse is not None and p.id in reverse:  # pending cards get the guess too
                 p.reverse_holo = reverse[p.id]
-            if p.id in doubtful:
-                p.auto_note = f"{doubtful[p.id]} (the rest of the pack is confirmed)"
+            if p.id in waiting:
+                p.auto_note = f"{waiting[p.id]} (the clear cards around it are confirmed)"
                 continue
             p.status = Status.CONFIRMED
             p.decided_by = "auto"

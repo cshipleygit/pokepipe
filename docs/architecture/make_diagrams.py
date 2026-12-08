@@ -291,7 +291,7 @@ def review() -> None:
     section(132, "1", "EVERY PACK IS CHECKED")
     gy, gh = 150, 80
     s.node(40, gy, 112, gh, "each pack", ["after recover"], mono=False, fill=PANEL2)
-    gates = [("count matches", ["agent's high-confidence", "finds included"]),
+    gates = [("count matches", ["with the agent's finds", "(unsure ones wait)"]),
              ("fits slot layout", ["so reverse holos", "are known"]),
              ("each pull trusted", ["score ≥ threshold, lead", "≥ 0.02 over next card"])]
     gx = [178, 388, 598]

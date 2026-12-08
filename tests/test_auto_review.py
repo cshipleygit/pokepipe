@@ -161,13 +161,60 @@ def test_two_agent_cards_shown_together_are_escalated(env):
     assert any("order is a guess" in e for e in res.exceptions)
 
 
-def test_medium_suggestion_and_short_pack_wait_for_a_person(env):
+def test_per_pack_policy_holds_a_pack_with_a_medium_suggestion(env):
+    store, write, _ = env
+    write([make_pack(1, 10, skip={8})], suggestions=[Suggestion(
+        pack=1, card_id="s-10", time=26.0, confidence="medium", evidence="maybe")])
+    res = decide(store, policy=AutoPolicy(per_card=False))
+    assert {"medium" in e for e in res.exceptions} == {True, False}
+    assert all(p.status == Status.PENDING for p in res.state.pulls)
+
+
+def test_medium_suggestion_confirms_the_cards_that_dont_depend_on_it(env):
+    """Slot 9's Uncommon was missed and the agent is only fairly sure it found it. If
+    it's wrong, the missing card could be any of slots 5-9, so the third Uncommon
+    (s-9) could be the slot-8 reverse holo: it waits with the agent's card. Every
+    other card's reverse holo is the same either way, so it's confirmed."""
     store, write, _ = env
     write([make_pack(1, 10, skip={8})], suggestions=[Suggestion(
         pack=1, card_id="s-10", time=26.0, confidence="medium", evidence="maybe")])
     res = decide(store)
-    assert {"medium" in e for e in res.exceptions} == {True, False}
+    pending = {p.card_id for p in res.state.pulls if p.status == Status.PENDING}
+    assert pending == {"s-9", "s-10"} and res.confirmed == 8
+    assert "slot depends" in next(p for p in res.state.pulls if p.card_id == "s-9").auto_note
+    by_card = {p.card_id: p for p in res.state.pulls}
+    assert by_card["s-5"].reverse_holo and not by_card["s-13"].reverse_holo
+    assert by_card["s-10"].reverse_holo  # prefilled from the full-pack fit
+
+
+def test_a_wrong_medium_suggestion_cannot_flip_a_confirmed_reverse_holo(env):
+    """Truth: the slot-8 Common (s-5) was missed, so the two Rares are the slot-9
+    reverse holo and the rare-slot holo. The agent instead suggests a Double Rare
+    after them. Trusting it would push the second Rare into slot 9 as a reverse
+    holo; that card has to wait, and nothing confirmed is wrong."""
+    store, write, _ = env
+    cards = [1, 2, 3, 4, 7, 8, 9, 5, 11, 12]
+    write([make_pack(1, 10, cards=cards, skip={7})], suggestions=[Suggestion(
+        pack=1, card_id="s-13", time=29.0, confidence="medium", evidence="maybe")])
+    res = decide(store)
+    by_card = {p.card_id: p for p in res.state.pulls}
+    assert by_card["s-12"].status == Status.PENDING  # reverse holo or not depends on it
+    assert by_card["s-11"].status == Status.CONFIRMED and by_card["s-11"].reverse_holo
+    # the person rejects the agent's card and adds the real one: no silent errors
+    human_review(store, edits=[
+        lambda: store.update(SLUG, 9, PullUpdate(status=Status.REJECTED)),
+        lambda: store.add(SLUG, NewPull(card_id="s-5", pack=1, time=24.0, reverse_holo=True)),
+    ])
+    assert replay(store, SLUG, AutoPolicy()).silent_errors == []
+
+
+def test_medium_suggestions_that_dont_complete_the_pack_hold_it(env):
+    store, write, _ = env
+    write([make_pack(1, 10, skip={7, 8})], suggestions=[Suggestion(
+        pack=1, card_id="s-10", time=26.0, confidence="medium", evidence="maybe")])
+    res = decide(store)
     assert all(p.status == Status.PENDING for p in res.state.pulls)
+    assert any("8 cards, expected 10" in e for e in res.exceptions)  # 9 with the agent's
 
 
 def test_no_layout_means_reverse_holos_unknown(env):
@@ -185,7 +232,9 @@ def test_off_mode_decides_everything(env):
     assert not any(p.status == Status.PENDING for p in res.state.pulls)
     agent = next(p for p in res.state.pulls if p.detected_index is None)
     assert agent.status == Status.REJECTED and "UNCHECKED" in agent.auto_note
-    assert all("UNCHECKED" in p.auto_note for p in res.state.pulls)
+    # what the evidence settled is confirmed; whatever was left is marked UNCHECKED
+    unchecked = {p.card_id for p in res.state.pulls if "UNCHECKED" in p.auto_note}
+    assert unchecked == {"s-1", "s-9", "s-10"}
 
 
 # --- the pipeline step -------------------------------------------------------------------
