@@ -32,3 +32,11 @@ def test_cardset_from_api_reads_aliases_and_images():
         }
     )
     assert (s.printed_total, s.total, s.logo_url, s.symbol_url) == (165, 207, "L", "S")
+
+
+def test_cardset_keeps_the_printed_set_code_when_the_api_has_one():
+    s = CardSet.from_api({"id": "sv3pt5", "name": "151", "ptcgoCode": "MEW"})
+    assert s.ptcgo_code == "MEW"
+    # older caches (and sets the API gives no code) load with None
+    assert CardSet.model_validate_json('{"id": "x", "name": "X"}').ptcgo_code is None
+    assert CardSet.model_validate_json(s.model_dump_json()).ptcgo_code == "MEW"
