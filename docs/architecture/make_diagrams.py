@@ -293,7 +293,7 @@ def review() -> None:
     s.node(40, gy, 112, gh, "each pack", ["after recover"], mono=False, fill=PANEL2)
     gates = [("count matches", ["agent's high-confidence", "finds included"]),
              ("fits slot layout", ["so reverse holos", "are known"]),
-             ("every pull trusted", ["score ≥ threshold, lead", "≥ 0.02 over next card"])]
+             ("each pull trusted", ["score ≥ threshold, lead", "≥ 0.02 over next card"])]
     gx = [178, 388, 598]
     GW = 186
     for x, (name, desc) in zip(gx, gates, strict=True):
@@ -309,10 +309,13 @@ def review() -> None:
     for x in gx:
         s.path([(x + GW / 2, gy + gh), (x + GW / 2, py - 2)], AMBER)
         s.text(x + GW / 2 + 10, gy + gh + 24, "no", 11, fill=AMBER, weight=700)
-    s.rect(178, py, 598 + GW - 178, 44, fill="#1f1a10", stroke=AMBER)
-    s.text((178 + 598 + GW) / 2, py + 27,
-           ["the whole pack stays pending, with an ", ("auto_note", "mono"), " saying why"],
+    # gates 1-2 hold the whole pack (a missing card shifts every slot); gate 3 is per card
+    s.rect(178, py, 388 + GW - 178, 44, fill="#1f1a10", stroke=AMBER)
+    s.text((178 + 388 + GW) / 2, py + 27,
+           ["whole pack stays pending (", ("auto_note", "mono"), " says why)"],
            14, anchor="middle")
+    s.rect(598, py, GW, 44, fill="#1f1a10", stroke=AMBER)
+    s.text(598 + GW / 2, py + 27, "only that card waits", 14, anchor="middle")
 
     section(366, "2", "REVIEW_MODE DECIDES WHO LOOKS")
     cy0, ch, cw = 384, 176, 212
@@ -322,7 +325,7 @@ def review() -> None:
                                     "a person reviews blind,", "so labels stay unbiased."],
               "every video", AMBER),
              ("exceptions", None, ["Decisions applied.", "Pauses only for pending",
-                                   "packs; clean videos run", "straight to render."],
+                                   "cards; clean videos run", "straight to render."],
               "only for exceptions", LIME),
              ("off", None, ["Never pauses. Leftovers", "keep detection's guess,",
                             "marked UNCHECKED."], "never", MUTED)]

@@ -4,8 +4,8 @@ Re-runs auto-review on a fresh review (detection + recovery, nothing decided) wi
 the *current* policy, and compares each decision with what the person did:
 
 - **silent errors**: the auto-reviewer confirmed something the person changed
-  (rejected it, picked another card, flipped reverse holo, moved pack), or completed a
-  pack the person had to add a card to. These would reach the collection and the
+  (rejected it, picked another card, flipped reverse holo, moved pack), or confirmed
+  every card of a pack the person had to add a card to. These would reach the collection and the
   posts unchecked. The goal is zero.
 - **escalations**: pulls left for a person. Fewer is better, but these are safe.
 - **escalated but already right**: escalations the person simply confirmed, i.e. what
@@ -98,13 +98,17 @@ def replay(store: ReviewStore, slug: str, policy: AutoPolicy) -> ReplayResult:
             if h is not None and _human_view(h) == (Status.CONFIRMED, p.card_id,
                                                     p.reverse_holo, p.pack):
                 res.escalated_but_right += 1
-    # a card the person had to add by hand to a pack the auto-reviewer called complete
+    # a card the person had to add by hand to a pack the auto-reviewer called complete.
+    # A pack with a card left pending was put in front of the person, so adding a card
+    # there is the review working; anything it did to the confirmed cards (another card,
+    # a flipped reverse holo) is still caught above.
+    pending_packs = {p.pack for p in fresh.pulls if p.status == Status.PENDING}
+    complete_packs = auto_packs - pending_packs
     for p in human.pulls:
         if p.detected_index is None and p.status == Status.CONFIRMED \
-                and p.pack in auto_packs and (p.pack, p.card_id) not in matched:
+                and p.pack in complete_packs and (p.pack, p.card_id) not in matched:
             res.silent_errors.append(f"{name(p.card_id)} (pack {p.pack}): person added it, "
                                      "auto had called the pack complete")
     res.packs = len(all_packs)
-    res.clean_packs = len(all_packs - {p.pack for p in fresh.pulls
-                                       if p.status == Status.PENDING})
+    res.clean_packs = len(all_packs - pending_packs)
     return res

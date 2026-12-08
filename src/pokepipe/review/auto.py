@@ -3,13 +3,17 @@
 Review used to be the one human stop for every video. This decides each pack the way a
 reviewer would when the evidence is clear, and leaves the rest pending with a reason:
 
-- A **pack** is auto-confirmed only if, with the recovery agent's high-confidence
-  suggestions, it has exactly the expected number of cards, its rarities fit the slot
-  layout (so reverse holos are known), and every pull in it is trusted.
+- A **pack is settled** if, with the recovery agent's high-confidence suggestions, it
+  has exactly the expected number of cards and its rarities fit the slot layout (so
+  reverse holos are known). If not, the whole pack stays pending, so the reviewer
+  sees it in context: a missing or extra card shifts every slot after it.
 - A **pull** is trusted if its score clears the bar (`min_confidence`, or the fitted
   calibration from `pokepipe review fit`) and it beats the best *other* card by at
   least `min_lead` (near-identical art like Enamorus U vs IR is a person's call).
-- Otherwise the whole pack stays pending, so the reviewer sees it in context.
+- In a settled pack, trusted pulls are confirmed and only the doubtful ones wait
+  for a person (`per_card`). A full pack's slots are fixed by reveal order, so a
+  doubtful card's identity doesn't change the other cards' reverse holos. With
+  `per_card=False`, one doubtful card holds back its whole pack (the first policy).
 
 Every auto decision carries `decided_by="auto"` and a note; a human edit clears the
 flag. `review replay` measures this against finished human reviews, and
@@ -51,6 +55,8 @@ class AutoPolicy:
     # Two agent cards closer than this (seconds) came from one stretch of footage, so
     # their order (and so which slot, which reverse holo) is a guess: escalate.
     suggestion_gap: float = 2.0
+    # In a settled pack, ask only about the doubtful cards (False: hold the whole pack).
+    per_card: bool = True
     calibration: Calibration | None = None  # if fitted, replaces min_confidence
 
     def describe(self) -> dict:
@@ -123,13 +129,14 @@ def auto_review(
         by_pack.setdefault(p.pack, []).append(p)
 
     for pack, pulls in sorted(by_pack.items()):
-        problems: list[str] = []
+        problems: list[str] = []  # about the pack as a whole: nothing in it is confirmed
+        doubtful: dict[int, str] = {}  # review pull id → why that card needs a person
         detected = [p for p in pulls if p.detected_index is not None]
         suggested = [p for p in pulls if p.detected_index is None and p.suggested]
         for p in detected:
             ok, why = trust(det.pulls[p.detected_index], policy)
             if not ok:
-                problems.append(why)
+                doubtful[p.id] = why
         accepted = [s for s in suggested
                     if policy.accept_suggestions and s.suggested.startswith("high")]
         for s in suggested:
@@ -156,17 +163,28 @@ def auto_review(
             elif layouts.get(pack) is None and policy.require_layout:
                 problems.append("no slot layout, so reverse holos are unknown")
 
+        if doubtful and not policy.per_card:
+            problems.extend(doubtful.values())
+            doubtful = {}
         if problems:
+            problems.extend(why for why in doubtful.values() if why not in problems)
             result.exceptions.extend(f"pack {pack}: {why}" for why in problems)
             for p in pulls:
                 p.auto_note = "; ".join(problems)
             continue
+        result.exceptions.extend(f"pack {pack}: {why}" for why in doubtful.values())
+        settled = ("pack complete, layout fits, every card clear" if not doubtful else
+                   f"pack complete, layout fits, this card clear ({len(doubtful)} other "
+                   "card(s) in the pack wait for you)")
         for p in members:
+            if reverse is not None:  # a pending card gets the re-inferred guess too
+                p.reverse_holo = reverse[p.id]
+            if p.id in doubtful:
+                p.auto_note = f"{doubtful[p.id]} (the rest of the pack is confirmed)"
+                continue
             p.status = Status.CONFIRMED
             p.decided_by = "auto"
-            if reverse is not None:
-                p.reverse_holo = reverse[p.id]
-            p.auto_note = "pack complete, layout fits, every card clear"
+            p.auto_note = settled
             result.confirmed += 1
 
     if mode == "off":

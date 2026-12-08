@@ -66,6 +66,7 @@ class Settings(BaseSettings):
     auto_min_lead: float = 0.02
     auto_accept_suggestions: bool = True  # the recovery agent's high-confidence ones
     auto_require_layout: bool = True
+    auto_per_card: bool = True  # settled pack: ask only about its doubtful cards
     auto_use_calibration: bool = True  # use data/review_calibration.json once fitted
 
     # Missed-card recovery agent (runs in the graph engine, before review)
@@ -115,7 +116,8 @@ class Settings(BaseSettings):
         cal = Calibration.load(self.calibration_path) if self.auto_use_calibration else None
         return AutoPolicy(min_confidence=self.auto_min_confidence, min_lead=self.auto_min_lead,
                           accept_suggestions=self.auto_accept_suggestions,
-                          require_layout=self.auto_require_layout, calibration=cal)
+                          require_layout=self.auto_require_layout,
+                          per_card=self.auto_per_card, calibration=cal)
 
     @property
     def graph_checkpoints(self) -> Path:

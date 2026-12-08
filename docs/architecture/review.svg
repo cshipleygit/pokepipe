@@ -16,7 +16,7 @@
 <text x="408" y="200" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#9a9aa8" text-anchor="start">so reverse holos</text>
 <text x="408" y="219" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#9a9aa8" text-anchor="start">are known</text>
 <rect x="598" y="150" width="186" height="80" rx="14" fill="#15151b" stroke="#2a2a35" stroke-width="1.5"/>
-<text x="618" y="179" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#f4f4f6" text-anchor="start">every pull trusted</text>
+<text x="618" y="179" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#f4f4f6" text-anchor="start">each pull trusted</text>
 <text x="618" y="200" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#9a9aa8" text-anchor="start">score ≥ threshold, lead</text>
 <text x="618" y="219" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#9a9aa8" text-anchor="start">≥ 0.02 over next card</text>
 <rect x="810" y="150" width="110" height="80" rx="14" fill="#171d08" stroke="#d4ff3a" stroke-width="1.5"/>
@@ -36,8 +36,10 @@
 <text x="491.0" y="254" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="11" font-weight="700" fill="#ffb547" text-anchor="start">no</text>
 <path d="M691.0,230 L691.0,270" fill="none" stroke="#ffb547" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#mffb547)"/>
 <text x="701.0" y="254" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="11" font-weight="700" fill="#ffb547" text-anchor="start">no</text>
-<rect x="178" y="272" width="606" height="44" rx="14" fill="#1f1a10" stroke="#ffb547" stroke-width="1.5"/>
-<text x="481.0" y="299" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f4f4f6" text-anchor="middle">the whole pack stays pending, with an <tspan font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="13.0" fill="#f4f4f6">auto_note</tspan> saying why</text>
+<rect x="178" y="272" width="396" height="44" rx="14" fill="#1f1a10" stroke="#ffb547" stroke-width="1.5"/>
+<text x="376.0" y="299" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f4f4f6" text-anchor="middle">whole pack stays pending (<tspan font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="13.0" fill="#f4f4f6">auto_note</tspan> says why)</text>
+<rect x="598" y="272" width="186" height="44" rx="14" fill="#1f1a10" stroke="#ffb547" stroke-width="1.5"/>
+<text x="691.0" y="299" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#f4f4f6" text-anchor="middle">only that card waits</text>
 <text x="40" y="366" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="12" font-weight="800" fill="#d4ff3a" text-anchor="start">2</text>
 <text x="62" y="366" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#9a9aa8" text-anchor="start" letter-spacing="0.1em">REVIEW_MODE DECIDES WHO LOOKS</text>
 <rect x="40" y="384" width="212" height="176" rx="14" fill="#15151b" stroke="#2a2a35" stroke-width="1.5"/>
@@ -63,7 +65,7 @@
 <text x="502" y="416" font-family="ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace" font-size="17" font-weight="700" fill="#f4f4f6" text-anchor="start">exceptions</text>
 <text x="502" y="444" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13.5" font-weight="400" fill="#9a9aa8" text-anchor="start">Decisions applied.</text>
 <text x="502" y="464" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13.5" font-weight="400" fill="#9a9aa8" text-anchor="start">Pauses only for pending</text>
-<text x="502" y="484" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13.5" font-weight="400" fill="#9a9aa8" text-anchor="start">packs; clean videos run</text>
+<text x="502" y="484" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13.5" font-weight="400" fill="#9a9aa8" text-anchor="start">cards; clean videos run</text>
 <text x="502" y="504" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13.5" font-weight="400" fill="#9a9aa8" text-anchor="start">straight to render.</text>
 <line x1="502" y1="516" x2="678" y2="516" stroke="#2a2a35" stroke-width="1.5"/>
 <text x="502" y="542" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12" font-weight="400" fill="#9a9aa8" text-anchor="start">pauses:</text>

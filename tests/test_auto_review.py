@@ -94,14 +94,37 @@ def test_clean_packs_are_confirmed_with_reverse_holos_kept(env):
     assert sum(p.reverse_holo for p in res.state.pulls) == 4
 
 
-def test_a_low_confidence_card_sends_its_whole_pack_to_a_person(env):
+def test_a_low_confidence_card_waits_alone_in_a_complete_pack(env):
     store, write, _ = env
     write([make_pack(1, 10, tweak={3: {"conf": 0.4}}), make_pack(2, 100)])
     res = decide(store)
     pack1 = [p for p in res.state.pulls if p.pack == 1]
+    assert [p.status for p in pack1].count(Status.PENDING) == 1
+    assert pack1[3].status == Status.PENDING and "confidence 0.40" in pack1[3].auto_note
+    assert "1 other card(s)" in pack1[0].auto_note
+    # the rest keep their layout reverse holos (slots 8 and 9)
+    assert [p.reverse_holo for p in pack1] == [i in REVERSE_SLOTS for i in range(10)]
+    assert res.confirmed == 19 and len(res.exceptions) == 1
+
+
+def test_per_pack_policy_holds_the_whole_pack_for_one_doubtful_card(env):
+    store, write, _ = env
+    write([make_pack(1, 10, tweak={3: {"conf": 0.4}}), make_pack(2, 100)])
+    res = decide(store, policy=AutoPolicy(per_card=False))
+    pack1 = [p for p in res.state.pulls if p.pack == 1]
     assert all(p.status == Status.PENDING for p in pack1)
     assert "confidence 0.40" in pack1[0].auto_note
     assert res.confirmed == 10 and len(res.exceptions) == 1
+
+
+def test_a_doubtful_card_in_an_incomplete_pack_still_holds_the_pack(env):
+    """A missing card shifts the slots after it, so nothing in that pack is settled."""
+    store, write, _ = env
+    write([make_pack(1, 10, skip={8}, tweak={2: {"conf": 0.4}})])
+    res = decide(store)
+    assert all(p.status == Status.PENDING for p in res.state.pulls)
+    note = res.state.pulls[0].auto_note
+    assert "9 cards, expected 10" in note and "confidence 0.40" in note
 
 
 def test_near_identical_runner_up_is_escalated(env):
@@ -187,7 +210,9 @@ def test_run_leaves_exceptions_pending_and_never_overwrites_a_review(env):
     before = (vdir / "review.json").read_text()
     assert auto.run(store, SLUG, "exceptions", AutoPolicy()) is None
     assert (vdir / "review.json").read_text() == before
-    assert all(p.decided_by is None for p in store.load(SLUG).pulls if p.pack == 2)
+    # only pack 2's doubtful card waited for the person; the other nine were auto
+    pack2 = [p.decided_by for p in store.load(SLUG).pulls if p.pack == 2]
+    assert pack2 == [None] + ["auto"] * 9
 
 
 def test_shadow_mode_records_predictions_but_leaves_the_review_alone(env):
@@ -225,8 +250,10 @@ def test_replay_agrees_with_a_matching_human_review(env):
     write([make_pack(1, 10), make_pack(2, 100, tweak={4: {"conf": 0.3}})])
     human_review(store)
     r = replay(store, SLUG, AutoPolicy())
-    assert r.silent_errors == [] and r.auto_confirmed == 10 and r.escalated == 10
-    assert r.escalated_but_right == 10 and r.clean_packs == 1
+    assert r.silent_errors == [] and r.auto_confirmed == 19 and r.escalated == 1
+    assert r.escalated_but_right == 1 and r.clean_packs == 1
+    old = replay(store, SLUG, AutoPolicy(per_card=False))
+    assert old.auto_confirmed == 10 and old.escalated == 10 and old.escalated_but_right == 10
 
 
 def test_replay_catches_silent_errors(env):
@@ -241,6 +268,22 @@ def test_replay_catches_silent_errors(env):
     assert len(errs) == 3
     assert any("rejected" in e for e in errs) and any("person chose Mon6" in e for e in errs)
     assert any("person added it" in e for e in errs)
+
+
+def test_replay_judges_a_partly_confirmed_pack_card_by_card(env):
+    """The person saw pack 1 (one card was pending): replacing that card is the review
+    working, but flipping a confirmed card's reverse holo is still a silent error."""
+    store, write, _ = env
+    write([make_pack(1, 10, tweak={3: {"conf": 0.4}})])
+    human_review(store, edits=[
+        lambda: store.update(SLUG, 3, PullUpdate(status=Status.REJECTED)),
+        lambda: store.add(SLUG, NewPull(card_id="s-6", pack=1, time=16.5)),
+    ])
+    assert replay(store, SLUG, AutoPolicy()).silent_errors == []
+    store.update(SLUG, 8, PullUpdate(reverse_holo=False))
+    store.complete(SLUG)
+    errs = replay(store, SLUG, AutoPolicy()).silent_errors
+    assert len(errs) == 1 and "reverse holo" in errs[0]
 
 
 def test_replay_refuses_unfinished_or_auto_decided_reviews(env):

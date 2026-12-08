@@ -495,17 +495,31 @@ not used.
 ### Auto-review (`review/auto.py`, `replay.py`, `calibrate.py`)
 
 Goal: no manual review. Built 2026-11-14, before any new footage. **Replayed
-2026-12-07 on all 5 reviewed videos (54 pack groups, 507 pulls, test set below): 0
-silent errors, but it auto-confirmed only 14 of 54 groups (140 pulls) and asked about 367
-pulls, 357 of which detection already had right.** Safe so far, far too cautious:
-the next work is cutting escalations, not errors.
+2026-12-07 on all 5 reviewed videos (54 pack groups, 518 pulls, test set below), 0
+silent errors either way:**
+
+| Policy | Auto-confirmed | Asked you | …already right |
+|---|---|---|---|
+| per pack (one doubtful card holds its pack) | 190 | 328 | 318 |
+| **per card** (`AUTO_PER_CARD`, default) | **361** | **157** | 148 |
+
+Of the 37 untrusted pulls, only 4 were wrong (3 re-shows rejected, Custom Vest UR → U),
+so holding the 9 clear cards beside each one cost ~170 needless questions. Lowering
+`AUTO_MIN_CONFIDENCE` is not the lever: at 0.45 the first silent error appears (Custom
+Vest). What's left is mostly whole packs held for structure (short count, the agent's
+medium suggestions) and lookalike printings (trainer U vs full-art UR, split-art
+Legendary twins, Enamorus U vs IR).
 
 - Runs after recover (`auto_review` node in the graph; inside the detecting step of
   the old runner). Never touches an existing `review.json`.
-- A **pack** is auto-confirmed iff, with the agent's *high* suggestions, it has exactly
-  `expected_cards`, it has a slot layout (re-inferred over all 10 if the agent filled
-  it), and every detected pull is trusted. Otherwise the whole pack stays pending with
-  `auto_note` saying why.
+- A **pack** is settled iff, with the agent's *high* suggestions, it has exactly
+  `expected_cards` and a slot layout (re-inferred over all 10 if the agent filled it).
+  Otherwise the whole pack stays pending with `auto_note` saying why (a missing or
+  extra card shifts every slot after it, so no reverse holo in it is safe).
+- In a settled pack, trusted pulls are confirmed and only untrusted ones stay pending
+  (`AutoPolicy.per_card`, `AUTO_PER_CARD=true`). A full pack's slots come from reveal
+  order, so a doubtful card's identity can't move the others' reverse holos.
+  `review replay --per-pack` scores the old whole-pack policy for comparison.
 - A **pull** is trusted iff `confidence ≥ AUTO_MIN_CONFIDENCE` (0.6; or the fitted
   calibration's threshold if `data/review_calibration.json` exists) and it leads the
   best *different* non-decoy card by `AUTO_MIN_LEAD` (0.02; Enamorus U vs IR was 0.007).
@@ -518,7 +532,8 @@ the next work is cutting escalations, not errors.
   detection's guess, unresolved suggestions are rejected, both noted "UNCHECKED").
 - `review replay` re-runs auto-review on a fresh state and diffs it with a finished
   human review. **Silent errors** = auto-confirmed but the person rejected / changed
-  card / flipped reverse / moved pack, or added a card to a pack auto called complete.
+  card / flipped reverse / moved pack, or added a card to a pack auto called complete
+  (every card confirmed; a pack with a pending card was in front of the person).
   Refuses reviews containing untouched auto decisions (not ground truth).
 - `review fit`: logistic regression (numpy, Newton, L2) on peak score, mean margin,
   log frames, lead; human decisions only; threshold = just above the highest-scoring
