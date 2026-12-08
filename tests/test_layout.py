@@ -1,6 +1,6 @@
 import pytest
 
-from pokepipe.detection.layout import SCARLET_VIOLET, apply_layout, layout_for
+from pokepipe.detection.layout import LAYOUTS, MODERN, SCARLET_VIOLET, apply_layout, layout_for
 from pokepipe.detection.models import Pull
 
 C, U, R, IR, SIR, UR = (
@@ -107,3 +107,8 @@ def test_delta_reign_packs_fit_including_new_rarities():
     assert [p.reverse_guess for p in kecleon[7:]] == [True, False, False]
     mega = pack(C, C, C, C, U, U, U, C, U, "Mega Hyper Rare")
     assert apply_layout(mega, SCARLET_VIOLET).mode == "full"
+
+
+def test_files_from_before_the_rename_still_find_the_layout():
+    # pulls.json written before "modern" stores "scarlet-violet" as its pack_layout
+    assert LAYOUTS["scarlet-violet"] is MODERN and LAYOUTS["modern"] is MODERN

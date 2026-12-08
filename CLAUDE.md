@@ -577,6 +577,12 @@ agent card, 10 in a pack that doesn't fit the layout, 8 unsure agent cards.
   detected (the agent's misses: Trench #99, Darkrai, Adventure Lantern, Tauros,
   Hakamo-o, Magmortar) and one reverse holo in a pack short of one of them. Rules
   3–5 rest on one or two cases each; `off_baseline.json` (below) guards them.
+  Held-out check (2026-12-07) on the third-party 151 calibration video (12 packs,
+  detection verified 120/120, never reviewed in the UI): `exceptions` and `off` both
+  confirm all 120 with no questions, and `off` changes nothing. Every card there clears
+  the confidence bar, so the new rules never fired: it shows they don't misfire on
+  another set and camera, not that they're right. Its `pulls.json` names the layout
+  `scarlet-violet` (the pre-rename name), which `LAYOUTS` now also accepts.
 - `review replay` re-runs auto-review on a fresh state and diffs it with a finished
   human review. **Silent errors** = auto-confirmed but the person rejected / changed
   card / flipped reverse / moved pack, or added a card to a pack auto called complete
