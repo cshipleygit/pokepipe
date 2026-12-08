@@ -46,15 +46,21 @@ class CornerReader:
         score = sum(s for _, s in lines) / len(lines) if lines else 0.0
         return FrameRead(parse_lines([t for t, _ in lines], self.known_codes), score)
 
-    def crops(self, frames: Sequence[np.ndarray], boxes: Sequence[Box]) -> list[np.ndarray]:
-        """The sharpest corner crops, in frame order."""
-        if len(frames) != len(boxes):
-            raise ValueError("one box per frame")
-        crops = [c for f, b in zip(frames, boxes, strict=True)
-                 if (c := crop_corner(f, b, self.settings.region)) is not None]
-        return sharpest(crops, [sharpness(c) for c in crops], self.settings.frames)
+    def crop(self, frame: np.ndarray, box: Box) -> np.ndarray | None:
+        """The corner region of one frame (None if it is out of shot)."""
+        return crop_corner(frame, box, self.settings.region)
+
+    def read_crops(self, crops: Sequence[np.ndarray]) -> CornerVote:
+        """OCR the sharpest `frames` crops and vote. Crops are ranked against each
+        other, so pass every candidate crop of one reveal."""
+        best = sharpest(list(crops), [sharpness(c) for c in crops], self.settings.frames)
+        return vote([self.read_crop(c) for c in best])
 
     def read_frames(self, frames: Sequence[np.ndarray], boxes: Sequence[Box]) -> CornerVote:
         """Vote over the sharpest frames' corners. `boxes[i]` is where the card is in
         `frames[i]` (fractions of the frame), e.g. a pull's peak box for every frame."""
-        return vote([self.read_crop(c) for c in self.crops(frames, boxes)])
+        if len(frames) != len(boxes):
+            raise ValueError("one box per frame")
+        crops = [c for f, b in zip(frames, boxes, strict=True)
+                 if (c := self.crop(f, b)) is not None]
+        return self.read_crops(crops)
