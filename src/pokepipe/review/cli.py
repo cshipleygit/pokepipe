@@ -171,18 +171,43 @@ def _replay_off(store, slugs: list[str], policy) -> None:
         console.print(f"  {d}")
 
 
+def _review_store(testset: bool) -> ReviewStore:
+    """The live store under data/, or the reviews frozen in tests/fixtures (so anyone
+    with a clone can re-run the evaluation numbers quoted in the docs)."""
+    if not testset:
+        return _store()
+    from pokepipe.config import PROJECT_ROOT
+    from pokepipe.review.testset import fixture_store
+
+    return fixture_store(PROJECT_ROOT / "tests" / "fixtures")
+
+
 @app.command()
 def fit(
     save: bool = typer.Option(False, "--save", help="write review_calibration.json"),
+    heldout: bool = typer.Option(False, "--heldout",
+                                 help="leave-one-video-out: fit on the others, score each"),
+    testset: bool = typer.Option(False, "--testset",
+                                 help="use the reviews frozen in tests/fixtures"),
+    min_wrong: int = typer.Option(None, help="wrong pulls a fit needs (default 3)"),
+    force: bool = typer.Option(False, "--force",
+                               help="save even if the held-out check finds silent errors"),
 ):
     """Learn detection confidence from finished human reviews; show the trade-off."""
     from pokepipe.review import calibrate
+    from pokepipe.review.heldout import labelled_by_video
 
+    if save and testset:
+        raise typer.BadParameter("--save writes data/review_calibration.json; fit on your "
+                                 "own reviews, not --testset")
     s = get_settings()
-    store = _store()
-    data = []
-    for sl in store.slugs():
-        data += calibrate.examples(store.detection(sl), store.load(sl))
+    store = _review_store(testset)
+    by_slug = labelled_by_video(store)
+    min_wrong = calibrate.MIN_WRONG if min_wrong is None else min_wrong
+    if heldout:
+        _fit_heldout(store, len(by_slug), min_wrong)
+        return
+    data = [e for ex in by_slug.values() for e in ex]
     wrong = [e for e in data if not e.right]
     console.print(f"{len(data)} labelled pulls from finished reviews, {len(wrong)} wrong")
     for e in sorted(wrong, key=lambda e: -e.confidence):
@@ -194,24 +219,76 @@ def fit(
         table.add_row(f"{cut:.2f}", str(through), str(asked))
     console.print(table)
     try:
-        cal = calibrate.fit(data)
+        cal = calibrate.fit(data, min_wrong=min_wrong)
     except ValueError as exc:
         console.print(f"[yellow]No calibrated model:[/] {exc}")
         return
-    asked = 0
-    for sl in store.slugs():
-        det = store.detection(sl)
-        state = store.load(sl)
-        if not state.completed:
-            continue
-        asked += sum(cal.probability(det.pulls[p.detected_index]) < cal.threshold
-                     for p in state.pulls if p.detected_index is not None
-                     and p.decided_by != "auto" and p.status == "confirmed" and not p.corrected)
+    asked = sum(e.right and cal.probability(e.pull) < cal.threshold for e in data)
     console.print(f"Calibrated: threshold {cal.threshold:.3f} lets 0 known wrong pulls "
-                  f"through and sends {asked} right ones to you")
+                  f"through and sends {asked} right ones to you (in-sample: see --heldout)")
     if save:
+        from pokepipe.review.heldout import LOGISTIC
+
+        result = _fit_heldout(store, len(by_slug), min_wrong, quiet=True)
+        if not result.safe(LOGISTIC) and not force:
+            console.print("[red]Not saved:[/] fitted without one video at a time, the "
+                          "calibration let a wrong pull through on the video it didn't "
+                          "see. Run with --heldout for details, --force to save anyway.")
+            raise typer.Exit(1)
+        untested = sorted({r.slug for r in result.for_candidate(LOGISTIC) if r.fallback})
+        if untested:
+            console.print(f"[yellow]Held-out check could not fit without "
+                          f"{', '.join(untested)}[/] (too few wrong pulls elsewhere), so the "
+                          "fit is untested on that footage.")
         cal.save(s.calibration_path)
         console.print(f"Saved → {s.calibration_path} (used by auto-review from now on)")
+
+
+def _fit_heldout(store: ReviewStore, videos: int, min_wrong: int, quiet: bool = False):
+    """`review fit --heldout`: each video scored by settings fitted without it."""
+    from pokepipe.review.heldout import CANDIDATES, LOGISTIC, evaluate
+
+    result = evaluate(store, get_settings().auto_policy(), min_wrong)
+    if quiet:
+        return result
+    slugs = list(dict.fromkeys(r.slug for r in result.rows))
+    console.print(f"Leave one video out: each of {videos} videos scored with settings "
+                  f"fitted on the other {videos - 1} (a fit needs {min_wrong}+ wrong "
+                  "pulls; with fewer the hand-weighted cut-off is used).\n"
+                  "[b]gate[/]: the trust rule alone on every labelled pull: wrong pulls "
+                  "let through, right pulls sent to you.\n"
+                  "[b]replay[/]: the whole auto-reviewer, as `review replay` scores it.")
+    table = Table("held out", "setting", "fitted", "gate wrong", "gate right→you",
+                  "confirmed", "asked", "silent")
+    for i, slug in enumerate(slugs):
+        for r in (r for r in result.rows if r.slug == slug):
+            silent = r.silent_errors or 0
+            table.add_row(slug if r.candidate == CANDIDATES[0] else "", r.candidate,
+                          f"[dim]{r.note}[/]" if r.fallback else r.note,
+                          ", ".join(r.gate.wrong_through) or "0", str(r.gate.right_asked),
+                          str(r.replay.auto_confirmed), str(r.replay.escalated),
+                          f"[red]{silent}[/]" if silent else "[green]0[/]")
+        if i < len(slugs) - 1:
+            table.add_section()
+    console.print(table)
+    totals = Table("all held out", "gate wrong", "gate right→you", "confirmed", "asked",
+                   "silent")
+    for name in CANDIDATES:
+        t = result.totals(name)
+        totals.add_row(name, *(str(t[k]) for k in ("wrong_through", "right_asked",
+                                                   "auto_confirmed", "asked",
+                                                   "silent_errors")))
+    console.print(totals)
+    for r in result.rows:
+        for e in r.replay.silent_errors if r.replay else []:
+            console.print(f"[red]silent error[/] {r.slug} / {r.candidate}: {e}")
+    falls = sorted({r.slug for r in result.rows if r.candidate == LOGISTIC and r.fallback})
+    if falls:
+        console.print(f"[yellow]Logistic refit not tested on {', '.join(falls)}:[/] the "
+                      "other videos hold too few wrong pulls, so it would run uncalibrated.")
+    verdict = "safe" if result.safe(LOGISTIC) else "[red]NOT safe[/]"
+    console.print(f"Logistic refit held out: {verdict}.")
+    return result
 
 
 @app.command("export-testset")
@@ -226,7 +303,7 @@ def export_testset(
 
     from pokepipe.config import PROJECT_ROOT
     from pokepipe.review.auto import AutoPolicy
-    from pokepipe.review.testset import export
+    from pokepipe.review.testset import export, record_heldout
 
     if not all_ and not slug:
         raise typer.BadParameter("give a video slug or --all")
@@ -239,3 +316,7 @@ def export_testset(
             console.print(f"[dim]skipped {exc}[/]")
             continue
         console.print(f"{sl} → {root / 'reviews' / sl} (baseline: {n} silent errors)")
+    held = record_heldout(root, AutoPolicy())
+    worst = max((n for per in held.values() for n in per.values()), default=0)
+    console.print(f"Held-out confidence check re-run on the whole test set "
+                  f"(worst fold: {worst} silent errors)")
