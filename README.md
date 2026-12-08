@@ -417,6 +417,45 @@ pokepipe render post <video-slug>          # → data/videos/<slug>/posts/<n>/po
 Every stage reads and writes JSON under `data/`, so any step can be re-run or
 inspected on its own. Run `pokepipe <stage> --help` for all options.
 
+### Ask Claude about your collection (MCP)
+
+`pokepipe mcp serve` is a read-only [MCP](https://modelcontextprotocol.io) server, so a
+chat client such as Claude Desktop can answer questions from your local data: set
+progress, missing cards, what a video pulled and what it was worth, where each video
+is in the pipeline, recent activity. It only reads `data/`: it can't change the
+collection, start a stage, spend API budget or post anything.
+
+```bash
+pip install -e ".[mcp]"
+pokepipe mcp tools                          # what the chat client will see
+pokepipe mcp call set_progress set_id=151   # try one without a chat client
+```
+
+Then add it to Claude Desktop (Settings → Developer → Edit Config, which opens
+`%APPDATA%\Claude\claude_desktop_config.json`), pointing at your venv's Python, and
+restart Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "pokepipe": {
+      "command": "C:\\Users\\you\\pokepipe\\.venv\\Scripts\\python.exe",
+      "args": ["-m", "pokepipe.mcp_server", "serve"]
+    }
+  }
+}
+```
+
+The data directory comes from your `.env` as usual (add `"--data-dir", "D:\\data"` to
+`args` to override). Then ask, for example:
+
+- *How far am I in the 151 master set? Which Illustration Rares am I still missing?*
+- *What did my last video pull, and what were the hits worth?*
+- *Did anything fail in the pipeline? Which rendered posts haven't gone to TikTok yet?*
+
+`pokepipe mcp serve --http` serves the same tools over streamable HTTP at
+`http://127.0.0.1:8811/mcp` (loopback only) for clients that connect to a URL.
+
 ### Measuring the AI parts
 
 Each AI component has a command that scores it against decisions a person made, so
@@ -472,6 +511,7 @@ src/pokepipe/
   graph/        stage 7  the same pipeline as a checkpointed LangGraph state graph
   control/      stage 8  phone-friendly control room: resumable uploads, job status
   tiktok/       stage 8  Login Kit (PKCE) + Content Posting API draft uploads
+  mcp_server/            read-only MCP server: collection + pipeline status for chat apps
   preflight.py           recording-day checks: GPU, ffmpeg, keys, quota, disk
 tests/          pytest; APIs mocked, no GPU needed except tests marked `gpu`
 config/         style guide (and optional intro clip)
