@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pokepipe live dock</title>
+  <link rel="stylesheet" href="/static/live.css">
+</head>
+<!-- For the streamer only (OBS: Docks → Custom Browser Docks). Never on stream. -->
+<body class="page">
+  <h1>Live</h1>
+  <p><span id="status" class="status">starting</span> <span id="status-msg" class="muted"></span></p>
+
+  <h2>Needs a check <span id="check-count" class="muted"></span></h2>
+  <p class="muted small">Cards the stream didn't name because detection wasn't sure. They
+    stay pending for the review after the stream.</p>
+  <div id="check" class="rows"></div>
+
+  <h2>This stream <span id="pulled-count" class="muted"></span></h2>
+  <div id="pulled" class="rows"></div>
+
+  <h2>Chat</h2>
+  <div id="answers" class="rows"></div>
+
+  <script type="module">
+    import { apply, connect, el, money } from "/static/live.js";
+    let state = null;
+
+    function row(r, extra) {
+      const node = el("div", `row${r.hit ? " hit" : ""}`);
+      const img = el("img"); img.src = r.image; img.alt = "";
+      const text = el("div", "grow");
+      text.append(el("div", null, `${r.name} #${r.number}`),
+                  el("div", "muted small", [r.rarity, r.pack ? `pack ${r.pack}` : "no pack yet",
+                     r.new_card ? "new" : null, money(r.price_usd)].filter(Boolean).join(" · ")));
+      if (extra) text.append(el("div", "why", extra));
+      node.append(img, text);
+      return node;
+    }
+
+    function draw() {
+      const s = state.status;
+      const badge = document.getElementById("status");
+      badge.textContent = s.state; badge.className = `status ${s.state}`;
+      document.getElementById("status-msg").textContent = s.message || "";
+      const reveals = Object.values(state.reveals).sort((a, b) => b.id - a.id);
+      const check = reveals.filter((r) => r.final && !r.trusted && !r.repeat);
+      const pulled = reveals.filter((r) => r.trusted && !r.repeat);
+      document.getElementById("check-count").textContent = check.length || "";
+      document.getElementById("pulled-count").textContent = pulled.length || "";
+      document.getElementById("check").replaceChildren(
+        ...check.map((r) => row(r, r.why_not)));
+      document.getElementById("pulled").replaceChildren(...pulled.slice(0, 40).map((r) => row(r)));
+      document.getElementById("answers").replaceChildren(...[...state.answers].reverse().map((a) => {
+        const node = el("div", "row");
+        node.append(el("div", "grow", `${a.platform} @${a.user} !${a.command}: ${a.text}`));
+        return node;
+      }));
+    }
+
+    connect((snap) => { state = snap; draw(); }, (e) => { apply(state, e); draw(); });
+  </script>
+</body>
+</html>

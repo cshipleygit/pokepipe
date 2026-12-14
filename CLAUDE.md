@@ -27,6 +27,7 @@ reviewer as much as for function.
 | 7 | `watch/` | **built** | Watch folder: drop a video in → run stages 2→6, pausing only at review. |
 | 7 | `graph/` | **built** | The same pipeline as a LangGraph state graph: SQLite checkpoints, review as `interrupt()` (`--engine graph`). |
 | 8 | `control/` | **first cut** | Control room: phone-friendly page to upload videos (resumable chunks → inbox) and follow every job. TikTok analytics come later. |
+| 9 | `live/` | **first cut** | Livestreams: detection on the live feed, OBS overlays (pull alert, pack tracker, progress, chat answers) for any platform, streamer's dock, platform-neutral chat commands. Not yet run on the GPU. |
 
 Work proceeds **one stage at a time**; stop and show the user after each stage
 before starting the next.
@@ -459,6 +460,62 @@ Public mechanics worth knowing:
   rendered posts; failed jobs get a Retry button; posts play from the page.
 - iPhone note: Safari's Photos picker may hand over a compressed copy. Sending from
   the Files app, or with LocalSend into `data/inbox/<set>/`, keeps the original.
+
+### Stage 9 design (live/) — first cut, 2026-12-14, not yet run on the GPU
+
+Goal: use the pipeline *during* a livestream. The creator streams on TikTok LIVE but
+wants other platforms too, so nothing on screen depends on the platform.
+
+- **Platform-neutral by construction.** Overlays are web pages that OBS draws *into
+  the video* (browser sources), so the same overlay reaches TikTok, Twitch, YouTube or a
+  multistream. `layout=vertical` (1080×1920; widgets in the band between TikTok's header
+  and the card) or `horizontal` (1920×1080). OBS's dual-canvas plugins can carry both.
+  Only chat differs per platform: `chat.py` has a `ChatAdapter` protocol
+  (`messages()`, `reply()`, `can_reply`) and pure commands (`!progress`, `!pulls`,
+  `!missing [hits]`, `!card <name>`, `!commands`; 10 s cooldown, 140 chars). Answers are
+  also drawn on stream (`ChatAnswerEvent`). As of 2026-12, TikTok has no official API to
+  read LIVE chat; only unofficial or paid third-party readers exist, and they can't
+  post. Adapters so far: `console` only. TikTok, Twitch and YouTube are next.
+- **Frames:** `source.py` replays a file at real speed (`--replay`, how it's developed)
+  or captures anything ffmpeg opens (`--format dshow --input "video=OBS Virtual Camera"`,
+  a capture card, `srt://…`). 4 fps, longest side 960, frame time = index / fps like
+  offline. `pokepipe live devices` lists DirectShow devices.
+- **Incremental segmenter** (`segmenter.py`): `segment()`'s rules one frame at a time.
+  It reports `qualified` once a segment has ≥ 3 frames and a peak ≥ 0.72, which is
+  certain to survive, about 0.75 s after the card appears. Then `grew`, then `closed`
+  once `max_gap` has passed. Tested against `segment()` on 40 random feeds: identical
+  segments.
+- **Tracker** (`tracker.py`, pure): segments → `RevealEvent`/`PackEvent`/`ProgressEvent`.
+  It reuses the offline rules:
+  - a segment becomes a Pull via `detection.service.pull_from_segment`;
+  - a card is named on stream only if `review.auto.trust` passes (the setting's
+    `AutoPolicy`), and an untrusted card shows as "?" and goes to the dock;
+  - decoys are ignored;
+  - packs split on 8 s gaps, and silence closes one after 8 + 2 s of grace (the
+    qualification delay);
+  - a group is a pack once it holds 3 different cards (the satellite rule);
+  - the same card again in its group is a re-show, while in another pack it's a second
+    copy.
+
+  Progress is **card numbers** (any printing): master-set progress needs reverse holos,
+  which only the review settles. The stream never writes the collection; its cards
+  reach it via review + `collection apply` as usual.
+- **Check on `box-live`** (synthetic frames rebuilt from its `pulls.json`, so this checks
+  grouping, not scores): the same 24 packs with identical card counts as offline, its
+  1-card preview correctly not a pack, and 30 re-shows (offline: 30 showings).
+- **Bus/server:** `EventBus` numbers events, appends `events.jsonl`, folds a
+  `LiveSnapshot` and fans out to SSE. Overlays fetch `/api/state`, then
+  `/events?since=seq`, so a reloaded browser source doesn't replay alerts.
+  127.0.0.1 only. `/cards/<id>.png` serves only ids in the set's checklist.
+- **Session output** `data/live/<session>/`: `events.jsonl`, `session.json`,
+  `frames.json` (the `--dump-frames` format), `pulls.json` (the same frames through
+  offline detection's rules; for a replay it names the file and can be reviewed like
+  any video).
+- Prices may show (same market prices as post price tags); costs/P/L never.
+  `test_pnl_guard.py` now scans `live/`.
+- Not done: timing on the RTX 3060 (`--replay box-live --speed 0`, then 1×), a real OBS
+  stream, platform chat adapters, one-tap fixes in the dock, lining up the OBS recording
+  with the session (`pulls.json` from a capture names no video; the watcher re-scans).
 
 ### MCP server (`mcp_server/`)
 
@@ -951,6 +1008,10 @@ pokepipe watch run --lan                  # + control room reachable from phones
 pokepipe ui code                          # the access code phones sign in with
 pokepipe watch status                     # where every video is
 pokepipe watch retry <slug>               # resume a failed video at its failed stage
+pokepipe live run --set me6 --format dshow --input "video=OBS Virtual Camera"  # overlays at 127.0.0.1:8820
+pokepipe live run --set me6 --replay video.mp4 [--speed 0] [--chat console]  # same, from a file
+pokepipe live devices                     # capture devices ffmpeg sees (Windows)
+pokepipe live summary <session>           # what a finished session named on stream
 pokepipe mcp serve                        # read-only MCP server (stdio) for Claude Desktop
 pokepipe mcp serve --http                 # same over streamable HTTP, 127.0.0.1:8811/mcp
 pokepipe mcp call missing_cards set_id=sv3pt5 rarity=hits  # one tool, no chat client

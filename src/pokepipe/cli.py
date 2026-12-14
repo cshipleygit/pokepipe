@@ -9,6 +9,7 @@ from pokepipe.cards.cli import app as cards_app
 from pokepipe.collection.cli import app as collection_app
 from pokepipe.control.cli import app as ui_app
 from pokepipe.detection.cli import app as detect_app
+from pokepipe.live.cli import app as live_app
 from pokepipe.mcp_server.cli import app as mcp_app
 from pokepipe.narration.cli import app as narrate_app
 from pokepipe.ocr.cli import app as ocr_app
@@ -51,6 +52,7 @@ app.add_typer(tiktok_app, name="tiktok")
 app.add_typer(ui_app, name="ui")
 app.add_typer(mcp_app, name="mcp")
 app.add_typer(ocr_app, name="ocr")
+app.add_typer(live_app, name="live")
 
 
 

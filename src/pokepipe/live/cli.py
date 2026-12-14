@@ -1,0 +1,151 @@
+"""`pokepipe live ...` — stage 9: card detection during a livestream."""
+
+from __future__ import annotations
+
+import threading
+import webbrowser
+from pathlib import Path
+
+import typer
+from rich.console import Console
+from rich.table import Table
+
+from pokepipe.config import get_settings
+from pokepipe.live import source
+
+app = typer.Typer(help="Stage 9: detect cards during a livestream; overlays for OBS.")
+console = Console()
+
+
+def _ts(seconds: float) -> str:
+    m, s = divmod(seconds, 60)
+    return f"{int(m)}:{s:04.1f}"
+
+
+@app.command()
+def run(
+    set_id: str = typer.Option(..., "--set", help="Set being opened, e.g. me6"),
+    replay: Path = typer.Option(None, exists=True, dir_okay=False,
+                                help="Replay a recorded video instead of a live feed"),
+    speed: float = typer.Option(1.0, help="Replay speed (0 = as fast as the GPU goes)"),
+    start: float = typer.Option(0.0, help="Replay from this many seconds in"),
+    input_: str = typer.Option(None, "--input",
+                               help='Live source for ffmpeg, e.g. "video=OBS Virtual Camera"'),
+    fmt: str = typer.Option(None, "--format", help="ffmpeg input format, e.g. dshow"),
+    size: str = typer.Option(None, help="Source size like 1080x1920 (default: ask ffprobe)"),
+    collection: str = typer.Option(None, help="Collection for NEW / progress (default: "
+                                   "WATCH_COLLECTION)"),
+    chat: str = typer.Option("none", help="Chat commands from: none | console"),
+    port: int = typer.Option(8820, help="Overlay server port (127.0.0.1)"),
+    name: str = typer.Option(None, help="Session name (default: date and time)"),
+    fps: float = typer.Option(4.0, help="Frames per second to match"),
+    open_page: bool = typer.Option(True, "--open/--no-open", help="Open the overlay links"),
+):
+    """Watch a live feed (or replay a video), name cards as they're revealed, and serve
+    overlays for OBS at http://127.0.0.1:PORT/. Ctrl+C ends the session."""
+    import uvicorn
+
+    from pokepipe.cards import service as cards_service
+    from pokepipe.cards.cache import SetCache
+    from pokepipe.cards.embeddings import OpenClipEmbedder
+    from pokepipe.detection.frames import probe, scaled_size
+    from pokepipe.detection.matcher import FrameMatcher
+    from pokepipe.live.bus import EventBus
+    from pokepipe.live.chat import ADAPTERS, ChatContext
+    from pokepipe.live.engine import LiveEngine, run_chat
+    from pokepipe.live.segmenter import LiveSegmenter
+    from pokepipe.live.server import create_app
+    from pokepipe.live.service import set_context
+    from pokepipe.live.session import offline_pulls, session_id, write_session
+    from pokepipe.live.tracker import LiveTracker
+
+    if (replay is None) == (input_ is None):
+        console.print("[red]give exactly one of --replay FILE or --input SOURCE[/]")
+        raise typer.Exit(1)
+    if chat != "none" and chat not in ADAPTERS:
+        console.print(f"[red]unknown chat {chat!r}; choose none or {', '.join(ADAPTERS)}[/]")
+        raise typer.Exit(1)
+
+    s = get_settings()
+    ctx = set_context(s.sets_dir, set_id, s.data_dir / "collection",
+                      collection or s.watch_collection, s.prices_dir)
+    if replay is not None:
+        frame_size = scaled_size(probe(replay), 960)
+        frames = source.replay_frames(replay, fps=fps, speed=speed, start=start)
+    else:
+        src_size = source.parse_size(size) if size else source.probe_size(input_, fmt)
+        frame_size = source.out_size(src_size)
+        frames = source.capture_frames(input_, fmt, fps=fps, size=src_size)
+
+    folder = s.data_dir / "live" / session_id(name=name)
+    bus = EventBus(folder / "events.jsonl")
+    cache = SetCache(s.sets_dir, set_id)
+    server = uvicorn.Server(uvicorn.Config(
+        create_app(bus, cache.image_path, set(ctx.cards)), host="127.0.0.1", port=port,
+        log_level="warning"))
+    threading.Thread(target=server.run, daemon=True, name="live-server").start()
+
+    console.print("Loading CLIP…")
+    embedder = OpenClipEmbedder(s.clip_model, s.clip_pretrained, fit=s.clip_fit)
+    index = cards_service.load_index(s.sets_dir, set_id, embedder.model_tag)
+    engine = LiveEngine(FrameMatcher(embedder, index), LiveSegmenter(),
+                        LiveTracker(ctx, frame_size, s.auto_policy()), bus)
+
+    stop = threading.Event()
+    if chat != "none":
+        chat_ctx = ChatContext(bus.snapshot, ctx.cards, ctx.owned_card_ids)
+        threading.Thread(target=run_chat, args=(ADAPTERS[chat](), chat_ctx, bus, stop),
+                         daemon=True, name="live-chat").start()
+
+    url = f"http://127.0.0.1:{port}/"
+    console.print(f"[bold]Live[/] on {embedder.device}: overlays and dock at {url} · "
+                  f"session {folder.name} · Ctrl+C to end")
+    if open_page:
+        webbrowser.open(url)
+    try:
+        engine.run(frames, stop)
+    except KeyboardInterrupt:
+        console.print("Ending the session…")
+    finally:
+        stop.set()
+
+    pulls = offline_pulls(engine.results, set_id, s.sets_dir, index.model_tag, frame_size,
+                          fps, video=str(replay.resolve()) if replay else "")
+    write_session(folder, bus.snapshot(), engine.results, pulls)
+    bus.close()
+    _print_summary(bus.snapshot(), engine.max_lag)
+    console.print(f"→ {folder}")
+
+
+def _print_summary(snap, max_lag: float | None = None) -> None:
+    counted = snap.counted()
+    table = Table("pack", "time", "card", "rarity", "new", "price")
+    for r in sorted(counted, key=lambda r: r.id):
+        table.add_row(str(r.pack or "-"), _ts(r.time), f"{r.name} #{r.number}",
+                      r.rarity or "", "yes" if r.new_card else "",
+                      f"${r.price_usd:.2f}" if r.price_usd is not None else "")
+    console.print(table)
+    check = snap.needs_check()
+    console.print(f"{len(counted)} cards named on stream in {len(snap.packs)} packs, "
+                  f"{len(check)} left for review"
+                  + (f", worst lag {max_lag:.1f}s" if max_lag is not None else ""))
+    for r in check:
+        console.print(f"  [yellow]?[/] {_ts(r.time)} {r.why_not}")
+
+
+@app.command()
+def summary(session: str):
+    """What a finished session named on stream, from data/live/<session>/events.jsonl."""
+    from pokepipe.live.bus import LiveSnapshot
+
+    path = get_settings().data_dir / "live" / session / "events.jsonl"
+    if not path.exists():
+        console.print(f"[red]no session {session!r}[/]")
+        raise typer.Exit(1)
+    _print_summary(LiveSnapshot.replay(path))
+
+
+@app.command()
+def devices():
+    """List video devices ffmpeg can capture (Windows: OBS Virtual Camera, capture cards)."""
+    console.print(source.list_dshow_devices())

@@ -1,0 +1,128 @@
+/* Live overlay + dock. Public default look, same as the review page and control room:
+   near-black panels, acid lime, Unbounded. The overlay page is transparent: OBS draws
+   it over the camera. */
+:root {
+  --bg: #0b0b0f;
+  --panel: rgba(11, 11, 15, 0.86);
+  --panel-solid: #15151b;
+  --ink: #f4f4f6;
+  --muted: #9a9aa8;
+  --line: #2a2a35;
+  --accent: #d4ff3a;
+  --accent-ink: #0b0b0f;
+  --warn: #ffb547;
+  --display: Unbounded, system-ui, sans-serif;
+  --body: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --holo: linear-gradient(115deg, #ff8fd0, #8fd3ff, #b6ffa8, #fff38f, #ff8fd0);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font-family: var(--body); color: var(--ink); }
+
+/* ---------- overlay ---------- */
+body.overlay { background: transparent; overflow: hidden; width: 100vw; height: 100vh; }
+.widget { position: absolute; }
+
+/* Vertical canvas (1080x1920). Everything sits in the band between TikTok's header
+   (host, viewers: the top ~200 px) and the card, which a phone shot holds at about
+   40-60% of the height (detection's portrait crop grid). The right edge is left to
+   TikTok's buttons, the bottom to its comments. The alert slides over the pack
+   tracker while it shows. For other spots, add one browser source per widget
+   (widgets=alert, ...) and place each in OBS. */
+.vertical .progress { top: 230px; left: 48px; width: 640px; }
+.vertical .pack, .vertical .alert-zone { top: 368px; left: 48px; width: 820px; }
+.vertical .chat { top: 1330px; left: 48px; width: 760px; }
+.vertical.alerting .pack { opacity: 0; transition: opacity 200ms; }
+.vertical .pack { transition: opacity 300ms 200ms; }
+.vertical .alert-card { padding: 16px; gap: 18px; }
+.vertical .alert-img { width: 150px; }
+.vertical .alert-name { font-size: 40px; }
+/* Horizontal canvas (1920x1080). */
+.horizontal .progress { top: 40px; left: 48px; width: 560px; }
+.horizontal .pack { bottom: 48px; left: 48px; width: 820px; }
+.horizontal .alert-zone { top: 140px; right: 48px; width: 620px; }
+.horizontal .chat { bottom: 48px; right: 48px; width: 760px; }
+
+.progress, .pack, .answer {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 18px 22px;
+  backdrop-filter: blur(6px);
+}
+.progress-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.set-name { font: 700 26px/1.1 var(--display); letter-spacing: -0.01em; }
+.progress-count { font: 800 30px/1 var(--display); color: var(--accent); }
+.bar { height: 14px; margin-top: 12px; border-radius: 99px; background: #26262f; overflow: hidden; }
+.bar-fill { height: 100%; width: 0; background: var(--accent); transition: width 900ms cubic-bezier(.2,.8,.2,1); }
+.progress-new { margin-top: 8px; font: 600 18px/1.2 var(--body); color: var(--accent); min-height: 1.2em; }
+
+.pack.idle { display: none; }
+.pack.closed { opacity: 0.7; }
+.pack-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+.pack-title { font: 800 26px/1 var(--display); }
+.pack-hint { font: 700 18px/1 var(--display); color: var(--accent); text-transform: uppercase;
+  letter-spacing: 0.06em; animation: pulse 1.1s ease-in-out infinite alternate; }
+.slots { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; }
+.slot { position: relative; aspect-ratio: 63 / 88; border-radius: 8px; border: 2px dashed #3a3a46;
+  display: grid; place-items: center; overflow: hidden; }
+.slot .n { font: 600 16px var(--display); color: #555563; }
+.slot.rare-slot { border-color: var(--accent); }
+.slot.filled { border: 2px solid var(--line); animation: drop 380ms cubic-bezier(.2,.9,.3,1.3); }
+.slot img { width: 100%; height: 100%; object-fit: cover; }
+.slot.hit { border: 3px solid transparent; background: var(--holo) border-box; background-size: 300% 100%;
+  animation: drop 380ms cubic-bezier(.2,.9,.3,1.3), foil 3s linear infinite; }
+.slot.unsure { border-color: var(--warn); }
+.slot .q { font: 800 26px var(--display); color: var(--warn); }
+.slot .dot { position: absolute; top: 4px; right: 4px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 0 2px var(--bg); }
+
+.alert-card { display: flex; gap: 22px; align-items: center; padding: 20px; border-radius: 26px;
+  background: var(--panel-solid); border: 2px solid var(--line);
+  animation: rise 420ms cubic-bezier(.2,.9,.3,1.2); }
+.alert-card.hit { border: 4px solid transparent;
+  background: linear-gradient(var(--panel-solid), var(--panel-solid)) padding-box, var(--holo) border-box;
+  background-size: 100% 100%, 300% 100%; animation: rise 420ms cubic-bezier(.2,.9,.3,1.2), foil 2.5s linear infinite; }
+.alert-card.leaving { animation: fall 450ms ease-in forwards; }
+.alert-img { width: 190px; aspect-ratio: 63 / 88; border-radius: 10px; object-fit: cover; flex: none; }
+.alert-text { display: grid; gap: 8px; min-width: 0; }
+.alert-name { font: 800 44px/1.05 var(--display); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.alert-meta { font: 500 22px/1.2 var(--body); color: var(--muted); }
+.alert-price { font: 800 34px/1 var(--display); color: var(--accent); }
+.badges { display: flex; gap: 8px; }
+.badge { font: 800 16px/1 var(--display); padding: 8px 12px; border-radius: 99px; letter-spacing: 0.08em; }
+.new-badge { background: var(--accent); color: var(--accent-ink); }
+.hit-badge { background: var(--holo); background-size: 300% 100%; color: var(--accent-ink); animation: foil 2.5s linear infinite; }
+
+.answer { display: grid; gap: 6px; animation: rise 300ms ease-out; }
+.answer.leaving { animation: fall 450ms ease-in forwards; }
+.answer .who { font: 700 18px/1 var(--display); color: var(--accent); }
+.answer .what { font: 600 26px/1.25 var(--body); }
+
+@keyframes rise { from { transform: translateY(24px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fall { to { transform: translateY(16px); opacity: 0; } }
+@keyframes drop { from { transform: scale(1.35); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes foil { from { background-position: 0% 0, 0% 0; } to { background-position: 0% 0, 300% 0; } }
+@keyframes pulse { from { opacity: .55; } to { opacity: 1; } }
+
+/* ---------- dock and index (for the streamer, not on stream) ---------- */
+body.page { background: var(--bg); padding: 16px; font-size: 15px; line-height: 1.45; }
+.page h1 { font: 800 28px/1 var(--display); margin: 0 0 4px; letter-spacing: -0.03em; }
+.page h2 { font: 700 16px/1.2 var(--display); margin: 20px 0 8px; }
+.page .muted { color: var(--muted); }
+.page .small { font-size: 13px; }
+.page code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; }
+.status { display: inline-block; padding: 4px 10px; border-radius: 99px; font-weight: 700;
+  background: var(--panel-solid); border: 1px solid var(--line); }
+.status.live { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.status.behind { color: var(--accent-ink); background: var(--warn); border-color: var(--warn); }
+.rows { display: grid; gap: 6px; }
+.row { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px;
+  background: var(--panel-solid); border: 1px solid var(--line); }
+.row img { width: 36px; aspect-ratio: 63 / 88; border-radius: 4px; object-fit: cover; }
+.row .grow { flex: 1; min-width: 0; }
+.row .why { color: var(--warn); font-size: 13px; }
+.row.hit { border-color: #8fd3ff; }
+.links li { margin: 6px 0; }
+.links a { color: var(--accent); word-break: break-all; }

@@ -17,7 +17,7 @@ from pokepipe.detection.matcher import CropGrid, FrameMatcher, FrameResult, Pixe
 from pokepipe.detection.models import Alternative, DetectionParams, Pack, Pull, PullsFile
 from pokepipe.detection.packs import PackParams
 from pokepipe.detection.reshows import merge_reshows
-from pokepipe.detection.segment import SegmentParams, confidence, segment
+from pokepipe.detection.segment import Segment, SegmentParams, confidence, segment
 
 
 def video_slug(video: Path) -> str:
@@ -33,28 +33,27 @@ def build_pulls(
     """Segments → Pull records. A segment whose best match is a decoy (the ordinary
     basic Energy every pack contains, see cards.service.DECOY_SET) is not a pull and is
     dropped. Real Energy pulls match their own card and are kept."""
+    return [pull_from_segment(seg, cards_by_id[seg.card_id], frame_size)
+            for seg in segment(frames, params) if not is_decoy(seg.card_id)]
+
+
+def pull_from_segment(seg: Segment, card, frame_size: tuple[int, int]) -> Pull:
+    """One segment → its Pull record. Shared with the live engine (`pokepipe.live`), so
+    a card on stream is judged by exactly the numbers offline detection would give it."""
     w, h = frame_size
-    pulls = []
-    for seg in segment(frames, params):
-        if is_decoy(seg.card_id):
-            continue
-        card = cards_by_id[seg.card_id]
-        peak = seg.peak
-        x1, y1, x2, y2 = peak.box
-        pulls.append(
-            Pull(
-                card_id=card.id, name=card.name, number=card.number, rarity=card.rarity,
-                start=round(seg.start, 3), end=round(seg.end, 3),
-                peak_time=round(peak.time, 3), peak_score=round(peak.best.score, 4),
-                mean_margin=round(seg.mean_margin, 4), frames=len(seg.frames),
-                confidence=confidence(seg),
-                box=(x1 / w, y1 / h, x2 / w, y2 / h),
-                alternatives=[Alternative(card_id=c, score=round(s, 4))
-                              for c, s in seg.alternatives()
-                              if c != card.id and not is_decoy(c)],
-            )
-        )
-    return pulls
+    peak = seg.peak
+    x1, y1, x2, y2 = peak.box
+    return Pull(
+        card_id=card.id, name=card.name, number=card.number, rarity=card.rarity,
+        start=round(seg.start, 3), end=round(seg.end, 3),
+        peak_time=round(peak.time, 3), peak_score=round(peak.best.score, 4),
+        mean_margin=round(seg.mean_margin, 4), frames=len(seg.frames),
+        confidence=confidence(seg),
+        box=(x1 / w, y1 / h, x2 / w, y2 / h),
+        alternatives=[Alternative(card_id=c, score=round(s, 4))
+                      for c, s in seg.alternatives()
+                      if c != card.id and not is_decoy(c)],
+    )
 
 
 def infer_slots(pulls: list[Pull], packs: list[Pack], layout: PackLayout | None):

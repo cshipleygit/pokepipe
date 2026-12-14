@@ -392,6 +392,21 @@ are ready. Fixed a card after the posts rendered? Finish the review again, then
 `pokepipe watch run --engine graph` runs the same pipeline as a LangGraph graph
 (checkpoints in `data/graph/`), with the missed-card agent before review.
 
+### Livestreams (first cut)
+
+`pokepipe live run --set <id> --format dshow --input "video=OBS Virtual Camera"` runs
+detection on the stream as it happens and serves overlays at `http://127.0.0.1:8820/`:
+a pull alert (card, rarity, market price, NEW for the collection), a pack tracker that
+fills its 10 slots, set progress, and chat answers. They are OBS browser sources, so
+OBS draws them into the video and they look the same on TikTok, Twitch, YouTube or
+several at once; `layout=vertical|horizontal` fits either canvas. A card is named on
+stream only when auto-review's own trust rule passes; anything unsure goes to a dock
+for the streamer and is settled in the review afterwards. Chat commands (`!progress`,
+`!pulls`, `!missing hits`, `!card <name>`) are platform-neutral, with one adapter per
+platform, and their answers are drawn on stream (TikTok has no official API for a bot
+to post in LIVE chat). `--replay video.mp4` plays a recorded video through the same
+path at real speed, which is how it is tested without going live.
+
 **Or stage by stage:**
 
 ```bash
@@ -520,6 +535,8 @@ src/pokepipe/
   graph/        stage 7  the same pipeline as a checkpointed LangGraph state graph
   control/      stage 8  phone-friendly control room: resumable uploads, job status
   tiktok/       stage 8  Login Kit (PKCE) + Content Posting API draft uploads
+  live/         stage 9  livestreams: incremental segmenter, pack tracker, OBS overlays,
+                         platform-neutral chat commands
   mcp_server/            read-only MCP server: collection + pipeline status for chat apps
   preflight.py           recording-day checks: GPU, ffmpeg, keys, quota, disk
 tests/          pytest; APIs mocked, no GPU needed except tests marked `gpu`
@@ -606,6 +623,8 @@ critic loop, the LangGraph engine, the phone control room and TikTok drafts.
    proposals.
 7. **TikTok analytics in the control room**, and creator profiles (style guide, voice,
    intro and collection per creator).
+8. **Livestreams on real footage:** time `live run --replay` on the GPU, then a real
+   stream through OBS; then chat adapters per platform and a one-tap fix in the dock.
 
 ## Disclaimer
 

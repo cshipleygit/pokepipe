@@ -26,8 +26,9 @@ from tests.test_caption import PLAN, REPORT, VALUES
 SRC = Path(__file__).resolve().parents[1] / "src" / "pokepipe"
 PNL_MODULES = {"pokepipe.collection.pnl", "pokepipe.collection.purchases"}
 # Everything that makes, drives or posts a video. Cost data has no business here.
+# `live` draws on the stream itself: prices may show there, costs and P/L never.
 VIDEO_PACKAGES = ["render", "narration", "tiktok", "watch", "graph", "detection", "review",
-                  "recover", "cards"]
+                  "recover", "cards", "live"]
 # The only places allowed to import the P/L modules.
 ALLOWED = {"collection/pnl.py", "collection/purchases.py", "collection/cli.py",
            "control/app.py", "control/cli.py", "control/dashboard.py"}
@@ -80,7 +81,8 @@ def test_video_code_never_mentions_purchases_or_pnl():
 def test_loading_the_video_code_does_not_load_pnl():
     modules = ["pokepipe.render.service", "pokepipe.narration.service",
                "pokepipe.narration.caption", "pokepipe.tiktok.service",
-               "pokepipe.watch.pipeline", "pokepipe.graph.pipeline"]
+               "pokepipe.watch.pipeline", "pokepipe.graph.pipeline",
+               "pokepipe.live.cli", "pokepipe.live.server", "pokepipe.live.service"]
     code = ("import sys\n" + "".join(f"import {m}\n" for m in modules)
             + f"print(sorted(m for m in sys.modules if m in {sorted(PNL_MODULES)!r}))")
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,

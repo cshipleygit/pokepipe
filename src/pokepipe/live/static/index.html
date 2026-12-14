@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pokepipe live</title>
+  <link rel="stylesheet" href="/static/live.css">
+</head>
+<body class="page">
+  <h1>pokepipe live</h1>
+  <p class="muted">Add these to OBS as <b>Browser sources</b>. OBS draws them into the
+    video, so they show on every platform you stream to (TikTok, Twitch, YouTube, or
+    several at once).</p>
+
+  <h2>Overlays</h2>
+  <ul class="links" id="links"></ul>
+  <p class="muted">Options: <code>widgets=alert,pack,progress,chat</code> (any subset: add
+    one source per widget to place each yourself), <code>layout=vertical|horizontal</code>,
+    <code>alerts=notable|hits|all</code>.</p>
+
+  <h2>For you</h2>
+  <ul class="links">
+    <li><a href="/dock">/dock</a>: cards the stream didn't name, chat answers. In OBS:
+      Docks → Custom Browser Docks.</li>
+  </ul>
+
+  <script>
+    const base = location.origin;
+    const items = [
+      ["Vertical 1080×1920 (TikTok, Shorts)", "/overlay?layout=vertical"],
+      ["Horizontal 1920×1080 (Twitch, YouTube)", "/overlay?layout=horizontal"],
+      ["Pull alerts only", "/overlay?widgets=alert&layout=vertical"],
+      ["Pack tracker only", "/overlay?widgets=pack&layout=vertical"],
+    ];
+    const list = document.getElementById("links");
+    for (const [label, path] of items) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = path; a.textContent = base + path;
+      li.append(label + ": ", a);
+      list.append(li);
+    }
+  </script>
+</body>
+</html>
