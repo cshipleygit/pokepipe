@@ -60,19 +60,15 @@ def run(
 ):
     """Watch a live feed (or replay a video), name cards as they're revealed, and serve
     overlays for OBS at http://127.0.0.1:PORT/. Ctrl+C ends the session."""
-    import uvicorn
-
     from pokepipe.cards import service as cards_service
     from pokepipe.cards.cache import SetCache
     from pokepipe.cards.embeddings import OpenClipEmbedder
     from pokepipe.detection.frames import probe, scaled_size
     from pokepipe.detection.matcher import FrameMatcher
     from pokepipe.live.bus import EventBus
-    from pokepipe.live.chat import ChatContext, ChatOptions, ChatSetupError, make_adapters
-    from pokepipe.live.engine import LiveEngine, run_chat
+    from pokepipe.live.engine import LiveEngine
     from pokepipe.live.handoff import SessionMeta
     from pokepipe.live.segmenter import LiveSegmenter
-    from pokepipe.live.server import create_app
     from pokepipe.live.service import set_context
     from pokepipe.live.session import offline_pulls, session_id, write_session
     from pokepipe.live.tracker import LiveTracker
@@ -82,17 +78,7 @@ def run(
         raise typer.Exit(1)
     s = get_settings()
     stop = threading.Event()
-    try:
-        adapters = make_adapters(chat or s.live_chat, ChatOptions(
-            tiktok_user=tiktok_user or s.live_tiktok_user,
-            tiktok_sign_api_key=s.tiktok_sign_api_key,
-            twitch_client_id=s.twitch_client_id,
-            twitch_channel=twitch_channel or s.live_twitch_channel,
-            twitch_token_path=s.twitch_token_path, stop=stop,
-            log=lambda msg: console.print(f"[dim]{msg}[/]")))
-    except ChatSetupError as exc:
-        console.print(f"[red]{exc}[/]")
-        raise typer.Exit(1) from exc
+    adapters = _adapters(s, chat, tiktok_user, twitch_channel, stop)
     ctx = set_context(s.sets_dir, set_id, s.data_dir / "collection",
                       collection or s.watch_collection, s.prices_dir)
     if replay is not None:
@@ -117,31 +103,8 @@ def run(
     index = cards_service.load_index(s.sets_dir, set_id, embedder.model_tag)
     tracker = LiveTracker(ctx, frame_size, s.auto_policy())
     engine = LiveEngine(FrameMatcher(embedder, index), LiveSegmenter(), tracker, bus)
-    rare_slot = None
-    poll_box = None
-    if adapters:
-        from pokepipe.live.polls import PollBox
-
-        poll_box = PollBox(bus.publish)
-    server = uvicorn.Server(uvicorn.Config(
-        create_app(bus, cache.image_path, ctx.cards, on_fix=engine.fixes.put,
-                   cohost_dir=folder / "cohost", poll=poll_box),
-        host="127.0.0.1", port=port, log_level="warning"))
-    threading.Thread(target=server.run, daemon=True, name="live-server").start()
-    if game and adapters:
-        from pokepipe.live.games import RareSlotGame
-
-        rare_slot = RareSlotGame(bus.publish)
-        bus.listen(rare_slot.on_event)
-        rare_slot.start()
-    # One cooldown per platform, so a busy TikTok chat can't starve Twitch's answers.
-    for adapter in adapters:
-        chat_ctx = ChatContext(bus.snapshot, ctx.cards, ctx.owned_card_ids, game=rare_slot,
-                               poll=poll_box)
-        threading.Thread(target=run_chat, args=(adapter, chat_ctx, bus, stop), daemon=True,
-                         name=f"live-chat-{adapter.platform}").start()
-
-    voice = _start_cohost(s, bus, folder) if cohost else None
+    voice = _start_extras(s, bus, ctx, engine, cache, folder, port, adapters, game, cohost,
+                          stop)
 
     recorder = None
     if obs or obs_record or obs_clips:
@@ -185,6 +148,129 @@ def run(
     console.print(f"→ {folder}")
     console.print(f"Next: [bold]pokepipe live handoff {folder.name}[/] files the recording "
                   "for detection and review, with your dock fixes.")
+
+
+@app.command()
+def demo(
+    slug: str = typer.Argument(None, help="A video in data/videos with a pulls.json"),
+    pulls: Path = typer.Option(None, exists=True, dir_okay=False,
+                               help="Or any pulls.json (e.g. tests/fixtures/reviews/...)"),
+    speed: float = typer.Option(4.0, help="Playback speed (1 = real time)"),
+    start: float = typer.Option(0.0, help="Start this many seconds in"),
+    collection: str = typer.Option(None, help="Collection for NEW / progress (default: "
+                                   "WATCH_COLLECTION)"),
+    chat: str = typer.Option("console", help="Chat to answer: console (type in this "
+                             "terminal), none, tiktok, twitch"),
+    tiktok_user: str = typer.Option(None, help="Your TikTok @handle"),
+    twitch_channel: str = typer.Option(None, help="Twitch channel to read"),
+    game: bool = typer.Option(True, "--game/--no-game", help="Rare-slot game"),
+    cohost: bool = typer.Option(False, "--cohost/--no-cohost",
+                                help="AI co-host (spends real API money)"),
+    port: int = typer.Option(8820, help="Overlay server port (127.0.0.1)"),
+    open_page: bool = typer.Option(True, "--open/--no-open", help="Open the overlay links"),
+):
+    """Rehearse live mode with no GPU and no stream: a reviewed video's detections play
+    through the real overlays, dock and chat, so you can lay out OBS and try it all."""
+    from pokepipe.cards.cache import SetCache
+    from pokepipe.detection.models import PullsFile
+    from pokepipe.live.bus import EventBus
+    from pokepipe.live.demo import ReplayMatcher, demo_frames, synthetic_results
+    from pokepipe.live.engine import LiveEngine
+    from pokepipe.live.segmenter import LiveSegmenter
+    from pokepipe.live.service import set_context
+    from pokepipe.live.session import session_id
+    from pokepipe.live.tracker import LiveTracker
+
+    s = get_settings()
+    path = pulls or (s.videos_dir / slug / "pulls.json" if slug else None)
+    if path is None or not path.exists():
+        console.print("[red]give a video slug with a pulls.json, or --pulls FILE[/]")
+        raise typer.Exit(1)
+    det = PullsFile.model_validate_json(path.read_text(encoding="utf-8"))
+    if not SetCache(s.sets_dir, det.set_id).exists():
+        console.print(f"[red]set {det.set_id} isn't cached: pokepipe cards fetch "
+                      f"{det.set_id}[/]")
+        raise typer.Exit(1)
+    stop = threading.Event()
+    adapters = _adapters(s, chat, tiktok_user, twitch_channel, stop)
+    ctx = set_context(s.sets_dir, det.set_id, s.data_dir / "collection",
+                      collection or s.watch_collection, s.prices_dir)
+    results = synthetic_results(det, det.params.fps)
+    folder = s.data_dir / "live" / session_id(name=f"demo-{path.parent.name}")
+    bus = EventBus(folder / "events.jsonl")
+    engine = LiveEngine(ReplayMatcher(results), LiveSegmenter(),
+                        LiveTracker(ctx, (540, 960), s.auto_policy()), bus)
+    voice = _start_extras(s, bus, ctx, engine, SetCache(s.sets_dir, det.set_id), folder,
+                          port, adapters, game, cohost, stop)
+    url = f"http://127.0.0.1:{port}/"
+    console.print(f"[bold]Demo[/] of {path.parent.name} at {speed:g}x: overlays and dock at "
+                  f"{url} · Ctrl+C to end"
+                  + (" · type chat lines here (e.g. !guess ur, !progress)"
+                     if "console" in (chat or "") else ""))
+    if open_page:
+        webbrowser.open(url)
+    try:
+        engine.run(demo_frames(results, speed, start), stop)
+    except KeyboardInterrupt:
+        console.print("Ending the demo…")
+    finally:
+        stop.set()
+        if voice is not None:
+            voice.stop()
+    bus.close()
+    _print_summary(bus.snapshot())
+
+
+def _adapters(s, chat, tiktok_user, twitch_channel, stop):
+    from pokepipe.live.chat import ChatOptions, ChatSetupError, make_adapters
+
+    try:
+        return make_adapters(chat or s.live_chat, ChatOptions(
+            tiktok_user=tiktok_user or s.live_tiktok_user,
+            tiktok_sign_api_key=s.tiktok_sign_api_key,
+            twitch_client_id=s.twitch_client_id,
+            twitch_channel=twitch_channel or s.live_twitch_channel,
+            twitch_token_path=s.twitch_token_path, stop=stop,
+            log=lambda msg: console.print(f"[dim]{msg}[/]")))
+    except ChatSetupError as exc:
+        console.print(f"[red]{exc}[/]")
+        raise typer.Exit(1) from exc
+
+
+def _start_extras(s, bus, ctx, engine, cache, folder: Path, port: int, adapters, game: bool,
+                  cohost: bool, stop):
+    """Everything around the engine, shared by `run` and `demo`: the overlay server,
+    polls and the rare-slot game (with any chat), one thread per chat platform, and the
+    co-host. Returns the co-host (or None) so the caller can stop it."""
+    import uvicorn
+
+    from pokepipe.live.chat import ChatContext
+    from pokepipe.live.engine import run_chat
+    from pokepipe.live.server import create_app
+
+    poll_box = rare_slot = None
+    if adapters:
+        from pokepipe.live.polls import PollBox
+
+        poll_box = PollBox(bus.publish)
+    server = uvicorn.Server(uvicorn.Config(
+        create_app(bus, cache.image_path, ctx.cards, on_fix=engine.fixes.put,
+                   cohost_dir=folder / "cohost", poll=poll_box),
+        host="127.0.0.1", port=port, log_level="warning"))
+    threading.Thread(target=server.run, daemon=True, name="live-server").start()
+    if game and adapters:
+        from pokepipe.live.games import RareSlotGame
+
+        rare_slot = RareSlotGame(bus.publish)
+        bus.listen(rare_slot.on_event)
+        rare_slot.start()
+    # One cooldown per platform, so a busy TikTok chat can't starve Twitch's answers.
+    for adapter in adapters:
+        chat_ctx = ChatContext(bus.snapshot, ctx.cards, ctx.owned_card_ids, game=rare_slot,
+                               poll=poll_box)
+        threading.Thread(target=run_chat, args=(adapter, chat_ctx, bus, stop), daemon=True,
+                         name=f"live-chat-{adapter.platform}").start()
+    return _start_cohost(s, bus, folder) if cohost else None
 
 
 def _start_cohost(s, bus, folder: Path):
