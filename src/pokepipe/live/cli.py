@@ -117,13 +117,17 @@ def run(
     index = cards_service.load_index(s.sets_dir, set_id, embedder.model_tag)
     tracker = LiveTracker(ctx, frame_size, s.auto_policy())
     engine = LiveEngine(FrameMatcher(embedder, index), LiveSegmenter(), tracker, bus)
+    rare_slot = None
+    poll_box = None
+    if adapters:
+        from pokepipe.live.polls import PollBox
+
+        poll_box = PollBox(bus.publish)
     server = uvicorn.Server(uvicorn.Config(
         create_app(bus, cache.image_path, ctx.cards, on_fix=engine.fixes.put,
-                   cohost_dir=folder / "cohost"),
+                   cohost_dir=folder / "cohost", poll=poll_box),
         host="127.0.0.1", port=port, log_level="warning"))
     threading.Thread(target=server.run, daemon=True, name="live-server").start()
-
-    rare_slot = None
     if game and adapters:
         from pokepipe.live.games import RareSlotGame
 
@@ -132,7 +136,8 @@ def run(
         rare_slot.start()
     # One cooldown per platform, so a busy TikTok chat can't starve Twitch's answers.
     for adapter in adapters:
-        chat_ctx = ChatContext(bus.snapshot, ctx.cards, ctx.owned_card_ids, game=rare_slot)
+        chat_ctx = ChatContext(bus.snapshot, ctx.cards, ctx.owned_card_ids, game=rare_slot,
+                               poll=poll_box)
         threading.Thread(target=run_chat, args=(adapter, chat_ctx, bus, stop), daemon=True,
                          name=f"live-chat-{adapter.platform}").start()
 

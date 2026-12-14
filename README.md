@@ -412,6 +412,20 @@ chat as threaded replies. `--chat tiktok,twitch` answers both during a multistre
 `--replay video.mp4` plays a recorded video through the same
 path at real speed, which is how it is tested without going live.
 
+Also on stream, each optional:
+- **Milestones, chase board and recap:** milestones every 25 cards; a chase board
+  of the rarest missing cards, crossed off as they're pulled; a recap for the
+  ending scene.
+- **Chat games:** "call the rare slot" (`!guess sir`, points only, free to play)
+  and polls started from the dock (`!vote 2`).
+- **AI co-host (`--cohost`):** Claude writes a one-line reaction to each hit and
+  ElevenLabs speaks it, capped per stream.
+
+The streamer's dock fixes a card in one tap (right / other card / not a card).
+`--obs` tells OBS to record, and saves a replay-buffer clip of each hit.
+`pokepipe live handoff <session>` then files the recording for the normal pipeline,
+and the dock's fixes become review decisions.
+
 **Or stage by stage:**
 
 ```bash

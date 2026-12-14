@@ -24,6 +24,7 @@ from pokepipe.live.events import (
     LiveEvent,
     MilestoneEvent,
     PackEvent,
+    PollEvent,
     ProgressEvent,
     RevealEvent,
     StatusEvent,
@@ -45,6 +46,7 @@ class LiveSnapshot(BaseModel):
     milestones: list[MilestoneEvent] = Field(default_factory=list)
     game: GameEvent | None = None
     games: list[GameEvent] = Field(default_factory=list)  # finished rounds
+    poll: PollEvent | None = None
 
     def apply(self, env: Envelope) -> None:
         self.seq = env.seq
@@ -63,6 +65,8 @@ class LiveSnapshot(BaseModel):
             self.chase = e
         elif isinstance(e, MilestoneEvent):
             self.milestones = [*self.milestones, e]
+        elif isinstance(e, PollEvent):
+            self.poll = e
         elif isinstance(e, GameEvent):
             self.game = e
             if e.phase in ("settled", "void"):

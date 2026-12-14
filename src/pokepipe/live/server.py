@@ -9,6 +9,7 @@ every platform the stream goes to.
 - `/api/state`: the current snapshot; `/events?since=N`: server-sent events after N
 - `/cards/<id>.png`: reference scans of the set's cards
 - `POST /api/reveals/<id>/fix`: the dock's corrections, queued for the engine
+- `POST /api/poll`, `POST /api/poll/close`: chat polls started from the dock
 
 Writes need the `X-Pokepipe: 1` header, as in the control room: a web page on another
 site can't add it without a CORS preflight this server never approves, so a page open
@@ -34,6 +35,11 @@ from pokepipe.live.tracker import Fix
 STATIC_DIR = Path(__file__).parent / "static"
 NO_CACHE = {"Cache-Control": "no-cache"}
 CSRF_HEADER = "x-pokepipe"
+
+
+class PollBody(BaseModel):
+    question: str
+    options: list[str]
 
 
 class FixBody(BaseModel):
@@ -67,7 +73,7 @@ async def event_stream(bus: EventBus, since: int,
 
 def create_app(bus: EventBus, image_path: Callable[[str], Path], cards: dict[str, Card],
                on_fix: Callable[[Fix], None] | None = None,
-               cohost_dir: Path | None = None) -> FastAPI:
+               cohost_dir: Path | None = None, poll=None) -> FastAPI:
     """`image_path` maps a card id to its scan (`SetCache.image_path`); `on_fix` queues
     a dock correction for the engine (None: fixes are refused)."""
     app = FastAPI(title="pokepipe live", docs_url=None, redoc_url=None)
@@ -130,6 +136,32 @@ def create_app(bus: EventBus, image_path: Callable[[str], Path], cards: dict[str
         if card_id not in card_ids or not (path := image_path(card_id)).is_file():
             raise HTTPException(404, "no such card image")
         return FileResponse(path, headers={"Cache-Control": "max-age=86400"})
+
+    def _writable(request: Request) -> None:
+        if request.headers.get(CSRF_HEADER) != "1":
+            raise HTTPException(403, "missing X-Pokepipe header")
+        if poll is None:
+            raise HTTPException(409, "polls need a chat: start `live run` with --chat")
+
+    @app.post("/api/poll", status_code=201)
+    def start_poll(body: PollBody, request: Request):
+        from pokepipe.live.polls import PollError
+
+        _writable(request)
+        try:
+            return poll.start(body.question, body.options).model_dump()
+        except PollError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    @app.post("/api/poll/close")
+    def close_poll(request: Request):
+        from pokepipe.live.polls import PollError
+
+        _writable(request)
+        try:
+            return poll.close().model_dump()
+        except PollError as exc:
+            raise HTTPException(409, str(exc)) from exc
 
     @app.get("/cohost/{name}")
     def cohost_audio(name: str):

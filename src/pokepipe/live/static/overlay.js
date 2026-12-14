@@ -242,6 +242,31 @@ function enqueueLine(e) {
   if (!speaking) sayNext();
 }
 
+// --- chat poll (widgets=poll) ---------------------------------------------------------
+let pollTimer = null;
+
+function drawPoll(p) {
+  if (!widgets.has("poll")) return;
+  const box = document.getElementById("poll");
+  clearTimeout(pollTimer);
+  if (!p) { box.classList.add("idle"); return; }
+  box.classList.remove("idle");
+  box.classList.toggle("closed", p.phase === "closed");
+  const total = Math.max(1, p.total);
+  const rows = p.options.map((o, i) => {
+    const bar = el("div", `tally${p.phase === "closed" && o.label === p.winner ? " won" : ""}`);
+    const fill = el("div", "tally-fill");
+    fill.style.width = `${(100 * o.votes) / total}%`;
+    bar.append(fill, el("span", "tally-label", `${i + 1}. ${o.label}`), el("span", "tally-n", String(o.votes)));
+    return bar;
+  });
+  const foot = p.phase === "open"
+    ? `Vote in chat: !vote 1${p.options.length > 1 ? `-${p.options.length}` : ""}`
+    : p.winner === "tie" ? "It's a tie!" : p.winner ? `Chat picked: ${p.winner}` : "No votes";
+  box.replaceChildren(el("div", "poll-q", p.question), ...rows, el("div", "game-help", foot));
+  if (p.phase === "closed") pollTimer = setTimeout(() => box.classList.add("idle"), 15000);
+}
+
 // --- recap ---------------------------------------------------------------------------
 function drawRecap() {
   if (!widgets.has("recap")) return;
@@ -279,6 +304,7 @@ function reset(snap) {
   drawChase(null);
   drawRecap();
   if (state.game && state.game.phase !== "settled" && state.game.phase !== "void") drawGame(state.game);
+  if (state.poll && state.poll.phase === "open") drawPoll(state.poll); else drawPoll(null);
 }
 
 function onEvent(e) {
@@ -293,6 +319,7 @@ function onEvent(e) {
   if (e.type === "chase") drawChase(e.pulled);
   if (e.type === "game") drawGame(e);
   if (e.type === "cohost") enqueueLine(e);
+  if (e.type === "poll") drawPoll(e);
   if (e.type === "chat_answer") showAnswer(e);
   if (["reveal", "pack"].includes(e.type)) drawRecap();
 }

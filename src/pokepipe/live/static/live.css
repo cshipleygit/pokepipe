@@ -149,6 +149,16 @@ body.overlay { background: transparent; overflow: hidden; width: 100vw; height: 
 .game-winners { font: 700 22px/1.35 var(--display); color: var(--ink); }
 .game-note { font: 500 18px/1.3 var(--body); color: var(--muted); }
 
+/* Chat poll (widgets=poll): its own source, placed in OBS. */
+.poll { top: 48px; left: 48px; width: 620px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 22px; padding: 18px 22px; display: grid; gap: 6px; }
+.poll.idle { display: none; }
+.poll-q { font: 800 26px/1.15 var(--display); margin-bottom: 4px; }
+.tally.won { outline: 3px solid var(--accent); }
+.poll-box { display: grid; gap: 6px; }
+.poll-box input, .poll-box textarea { font: 14px var(--body); color: var(--ink); background: #101015;
+  border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+
 /* AI co-host subtitle (widgets=voice). */
 .voice { left: 48px; right: 48px; bottom: 140px; display: flex; justify-content: center; }
 .vertical .voice { bottom: 620px; }

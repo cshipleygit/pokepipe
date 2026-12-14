@@ -27,7 +27,7 @@ reviewer as much as for function.
 | 7 | `watch/` | **built** | Watch folder: drop a video in → run stages 2→6, pausing only at review. |
 | 7 | `graph/` | **built** | The same pipeline as a LangGraph state graph: SQLite checkpoints, review as `interrupt()` (`--engine graph`). |
 | 8 | `control/` | **first cut** | Control room: phone-friendly page to upload videos (resumable chunks → inbox) and follow every job. TikTok analytics come later. |
-| 9 | `live/` | **first cut** | Livestreams: detection on the live feed, OBS overlays (pull alert, pack tracker, progress, chat answers) for any platform, streamer's dock, platform-neutral chat commands. Not yet run on the GPU. |
+| 9 | `live/` | **first cut** | Livestreams: detection on the live feed, OBS overlays (pull alert, pack tracker, progress, milestones, chase board, recap, chat answers, rare-slot game, polls, AI co-host voice) for any platform, a dock with one-tap fixes, TikTok + Twitch chat, OBS recording/clips and a handoff to the normal pipeline. Not yet run on the GPU or a real stream. |
 
 Work proceeds **one stage at a time**; stop and show the user after each stage
 before starting the next.
@@ -551,6 +551,12 @@ wants other platforms too, so nothing on screen depends on the platform.
   so un-counting is exact. Fixes are saved to `fixes.json` with each card's time span
   for the handoff. Checked in Chromium: confirm, change and reject, each
   round-tripping through API → engine → SSE.
+- **Chat polls** (`polls.py`, 2026-12-14): started and closed from the dock
+  (`POST /api/poll`, `/api/poll/close`; 2–5 distinct options), on whenever a chat is
+  connected. `!vote <n|name prefix>` is quiet (no cooldown); one vote per viewer per
+  platform, and a later vote replaces it; an ambiguous prefix isn't a vote.
+  `widgets=poll` shows the live tally, then the winner (or a tie) for 15 s. Checked in
+  Chromium from the dock.
 - **AI co-host** (`cohost.py`, `live run --cohost`, off by default, 2026-12-14): when
   a hit is first named on stream, Claude writes one spoken line from computed facts
   only (card, rarity, market price if known, NEW, progress, pack/rare slot, the last

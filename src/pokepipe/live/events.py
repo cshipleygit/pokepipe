@@ -113,6 +113,23 @@ class GameEvent(BaseModel):
     note: str = ""
 
 
+class PollOption(BaseModel):
+    label: str
+    votes: int = 0
+
+
+class PollEvent(BaseModel):
+    """A chat poll (polls.py): sent on start, on every vote, and on close."""
+
+    type: Literal["poll"] = "poll"
+    number: int
+    phase: Literal["open", "closed"]
+    question: str
+    options: list[PollOption]
+    total: int = 0
+    winner: str | None = None  # an option's label, or "tie"; once closed
+
+
 class CohostEvent(BaseModel):
     """A spoken co-host line (cohost.py), played by the `widgets=voice` source."""
 
@@ -143,7 +160,7 @@ class StatusEvent(BaseModel):
 
 LiveEvent = Annotated[
     RevealEvent | PackEvent | ProgressEvent | MilestoneEvent | ChaseEvent | GameEvent
-    | CohostEvent | ChatAnswerEvent | StatusEvent,
+    | CohostEvent | PollEvent | ChatAnswerEvent | StatusEvent,
     Field(discriminator="type"),
 ]
 

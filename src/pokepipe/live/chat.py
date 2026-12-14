@@ -30,6 +30,7 @@ from pokepipe.cards import rarity
 from pokepipe.cards.models import Card
 from pokepipe.live.bus import LiveSnapshot
 from pokepipe.live.games import OPTIONS, RareSlotGame
+from pokepipe.live.polls import PollBox
 
 MAX_ANSWER = 140  # characters: one overlay line, and fits every platform's chat
 
@@ -203,6 +204,7 @@ class ChatContext:
     cooldown: float = 10.0  # seconds per command, so chat can't flood the overlay
     clock: Callable[[], float] = time.monotonic
     game: RareSlotGame | None = None
+    poll: PollBox | None = None
     _last: dict[str, float] = field(default_factory=dict)
 
     def _cool(self, name: str) -> bool:
@@ -294,8 +296,8 @@ GUESS_HELP = "Call the rare slot: !guess " + " | ".join(
 def answer(ctx: ChatContext, msg: ChatMessage) -> tuple[str, str] | None:
     """(command, answer) for a chat command, or None (not a command, or cooling down).
 
-    `!guess` is quiet: every viewer may guess, so it has no cooldown and no answer on
-    stream (the game widget shows the tally)."""
+    `!guess` and `!vote` are quiet: every viewer may use them, so they have no cooldown
+    and no answer on stream (the game and poll widgets show the tallies)."""
     text = msg.text.strip()
     if not text.startswith("!"):
         return None
@@ -306,6 +308,10 @@ def answer(ctx: ChatContext, msg: ChatMessage) -> tuple[str, str] | None:
             ctx.game.guess(msg.platform, msg.user, arg)
             return None
         name, arg = "guesshelp", ""
+    if name == "vote":
+        if ctx.poll is not None:
+            ctx.poll.vote(msg.platform, msg.user, arg)
+        return None
     if name == "score":
         if not ctx._cool("score"):
             return None

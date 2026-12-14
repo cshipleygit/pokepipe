@@ -22,6 +22,9 @@
   <h2 id="removed-title" hidden>Removed</h2>
   <div id="removed" class="rows"></div>
 
+  <h2>Poll</h2>
+  <div id="poll" class="poll-box"></div>
+
   <h2>Chat</h2>
   <div id="answers" class="rows"></div>
 
@@ -114,7 +117,48 @@
       return node;
     }
 
+    async function pollCall(path, body) {
+      const r = await fetch(path, {
+        method: "POST", headers: { "Content-Type": "application/json", "X-Pokepipe": "1" },
+        body: JSON.stringify(body || {}),
+      });
+      if (!r.ok) {
+        const detail = await r.json().then((j) => j.detail).catch(() => null);
+        document.getElementById("status-msg").textContent =
+          `Poll: ${typeof detail === "string" ? detail : r.status}`;
+      }
+    }
+
+    let pollDraft = { question: "What do we open next?", options: "" };
+    function drawPoll() {
+      const box = document.getElementById("poll");
+      const p = state.poll;
+      if (p && p.phase === "open") {
+        const rows = p.options.map((o, i) => el("div", "muted small", `${i + 1}. ${o.label}: ${o.votes}`));
+        const close = el("button", "btn ok", "Close poll");
+        close.onclick = () => pollCall("/api/poll/close");
+        box.replaceChildren(el("div", null, `${p.question} (${p.total} votes)`), ...rows, close);
+        return;
+      }
+      if (box.querySelector("textarea")) return; // being typed in: don't wipe it
+      const q = el("input"); q.value = pollDraft.question; q.placeholder = "Question";
+      const opts = el("textarea"); opts.rows = 4; opts.value = pollDraft.options;
+      opts.placeholder = "One option per line (2 to 5)\nBooster bundle\nElite Trainer Box";
+      q.oninput = () => { pollDraft.question = q.value; };
+      opts.oninput = () => { pollDraft.options = opts.value; };
+      const go = el("button", "btn ok", "Start poll");
+      go.onclick = async () => {
+        await pollCall("/api/poll", { question: q.value, options: opts.value.split("\n") });
+        box.replaceChildren(); // the open poll draws on the next event
+      };
+      const last = p && p.phase === "closed"
+        ? el("div", "muted small", `Last poll: ${p.winner === "tie" ? "a tie" : p.winner || "no votes"} (${p.total} votes)`)
+        : null;
+      box.replaceChildren(...[last, q, opts, go].filter(Boolean));
+    }
+
     function draw() {
+      drawPoll();
       const s = state.status;
       const live = s.state !== "ended";
       const badge = document.getElementById("status");

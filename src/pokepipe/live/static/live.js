@@ -43,6 +43,7 @@ export function apply(state, e) {
   else if (e.type === "chase") state.chase = e;
   else if (e.type === "milestone") state.milestones = [...(state.milestones || []), e];
   else if (e.type === "game") state.game = e;
+  else if (e.type === "poll") state.poll = e;
 }
 
 export function currentPack(state) {
