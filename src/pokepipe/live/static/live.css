@@ -149,6 +149,14 @@ body.overlay { background: transparent; overflow: hidden; width: 100vw; height: 
 .game-winners { font: 700 22px/1.35 var(--display); color: var(--ink); }
 .game-note { font: 500 18px/1.3 var(--body); color: var(--muted); }
 
+/* AI co-host subtitle (widgets=voice). */
+.voice { left: 48px; right: 48px; bottom: 140px; display: flex; justify-content: center; }
+.vertical .voice { bottom: 620px; }
+.voice-line { max-width: 900px; padding: 14px 22px; border-radius: 18px; background: var(--panel);
+  border: 2px solid var(--accent); font: 700 30px/1.25 var(--display); text-align: center;
+  animation: rise 300ms ease-out; }
+.voice-line.leaving { animation: fall 450ms ease-in forwards; }
+
 /* Recap: for an end-of-stream scene (widgets=recap). */
 .recap { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92vw, 980px);
   background: var(--panel-solid); border: 2px solid var(--line); border-radius: 30px; padding: 36px; }

@@ -81,6 +81,11 @@ class Settings(BaseSettings):
     tiktok_sign_api_key: str | None = None  # Euler Stream key: optional, raises limits
     twitch_client_id: str | None = None  # dev.twitch.tv/console app, client type Public
     live_twitch_channel: str | None = None  # default: the signed-in account's channel
+    # AI co-host (`live run --cohost`): a spoken line when a hit is named on stream
+    live_cohost_max_usd: float = 1.0  # per stream, Claude + speech, checked before each call
+    live_cohost_model: str = "claude-opus-5-5"
+    live_cohost_effort: str = "low"  # a one-liner: lowest latency
+    live_cohost_voice: bool = True  # False: subtitles only (no ElevenLabs)
     # OBS (Tools → WebSocket Server Settings), for `live run --obs`
     obs_websocket_url: str = "ws://127.0.0.1:4455"
     obs_websocket_password: str | None = None

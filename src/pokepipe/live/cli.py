@@ -48,6 +48,9 @@ def run(
     open_page: bool = typer.Option(True, "--open/--no-open", help="Open the overlay links"),
     game: bool = typer.Option(True, "--game/--no-game",
                               help="Chat plays 'call the rare slot' (!guess, !score)"),
+    cohost: bool = typer.Option(False, "--cohost/--no-cohost",
+                                help="AI co-host: a spoken line when a hit is named "
+                                "(Claude + ElevenLabs, capped by LIVE_COHOST_MAX_USD)"),
     obs: bool = typer.Option(False, "--obs/--no-obs",
                              help="Talk to OBS: note where the stream is in its recording"),
     obs_record: bool = typer.Option(False, help="With --obs: start/stop OBS's recording "
@@ -115,7 +118,8 @@ def run(
     tracker = LiveTracker(ctx, frame_size, s.auto_policy())
     engine = LiveEngine(FrameMatcher(embedder, index), LiveSegmenter(), tracker, bus)
     server = uvicorn.Server(uvicorn.Config(
-        create_app(bus, cache.image_path, ctx.cards, on_fix=engine.fixes.put),
+        create_app(bus, cache.image_path, ctx.cards, on_fix=engine.fixes.put,
+                   cohost_dir=folder / "cohost"),
         host="127.0.0.1", port=port, log_level="warning"))
     threading.Thread(target=server.run, daemon=True, name="live-server").start()
 
@@ -131,6 +135,8 @@ def run(
         chat_ctx = ChatContext(bus.snapshot, ctx.cards, ctx.owned_card_ids, game=rare_slot)
         threading.Thread(target=run_chat, args=(adapter, chat_ctx, bus, stop), daemon=True,
                          name=f"live-chat-{adapter.platform}").start()
+
+    voice = _start_cohost(s, bus, folder) if cohost else None
 
     recorder = None
     if obs or obs_record or obs_clips:
@@ -157,6 +163,10 @@ def run(
         console.print("Ending the session…")
     finally:
         stop.set()
+        if voice is not None:
+            log = voice.stop()
+            console.print(f"Co-host: {sum(1 for x in log.lines if x.text)} line(s), "
+                          f"${log.spent_usd:.2f}" + (f" ({log.stopped})" if log.stopped else ""))
         if recorder is not None:
             info = recorder.stop()
             (folder / "obs.json").write_text(info.model_dump_json(indent=2), encoding="utf-8")
@@ -170,6 +180,37 @@ def run(
     console.print(f"→ {folder}")
     console.print(f"Next: [bold]pokepipe live handoff {folder.name}[/] files the recording "
                   "for detection and review, with your dock fixes.")
+
+
+def _start_cohost(s, bus, folder: Path):
+    """The AI co-host, if its keys are set; None (with a note) otherwise."""
+    from pokepipe.live.cohost import ClaudeLineWriter, Cohost, ElevenLabsSpeaker
+    from pokepipe.narration.script import anthropic_client
+
+    style = s.style_guide.read_text(encoding="utf-8") if s.style_guide.exists() else ""
+    writer = ClaudeLineWriter(anthropic_client(s.anthropic_api_key, s.anthropic_workspace_id),
+                              style=style, model=s.live_cohost_model,
+                              effort=s.live_cohost_effort)
+    speaker = None
+    if s.live_cohost_voice and s.elevenlabs_api_key and s.elevenlabs_voice_id:
+        from pokepipe.narration.voice import ElevenLabsClient, VoiceCache, VoiceSettings
+
+        speaker = ElevenLabsSpeaker(
+            ElevenLabsClient(s.elevenlabs_api_key),
+            VoiceSettings(voice_id=s.elevenlabs_voice_id, model_id=s.elevenlabs_model_id,
+                          usd_per_1k_chars=s.elevenlabs_usd_per_1k_chars),
+            VoiceCache(s.data_dir / "tts_cache"))
+    elif s.live_cohost_voice:
+        console.print("[yellow]Co-host: no ElevenLabs key/voice set: subtitles only[/]")
+    host = Cohost(writer, speaker, bus.publish, folder, bus.snapshot,
+                  max_usd=s.live_cohost_max_usd, line_estimate=writer.estimate_usd,
+                  speech_estimate=speaker.estimate if speaker else (lambda text: 0.0),
+                  log=lambda msg: console.print(f"[dim]{msg}[/]"))
+    bus.listen(host.on_event)
+    host.start()
+    console.print(f"Co-host on ({s.live_cohost_model}, up to ${s.live_cohost_max_usd:.2f}). "
+                  "Add the /overlay?widgets=voice source to OBS once.")
+    return host
 
 
 def _print_summary(snap, max_lag: float | None = None) -> None:

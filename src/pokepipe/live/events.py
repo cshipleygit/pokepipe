@@ -113,6 +113,16 @@ class GameEvent(BaseModel):
     note: str = ""
 
 
+class CohostEvent(BaseModel):
+    """A spoken co-host line (cohost.py), played by the `widgets=voice` source."""
+
+    type: Literal["cohost"] = "cohost"
+    reveal_id: int
+    card: str
+    text: str
+    audio: str | None = None  # URL on the live server; None: subtitle only
+
+
 class ChatAnswerEvent(BaseModel):
     """A chat command's answer, drawn on stream. Works on platforms where a bot can't
     post in chat (TikTok): everyone watching sees it, whatever app they watch in."""
@@ -133,7 +143,7 @@ class StatusEvent(BaseModel):
 
 LiveEvent = Annotated[
     RevealEvent | PackEvent | ProgressEvent | MilestoneEvent | ChaseEvent | GameEvent
-    | ChatAnswerEvent | StatusEvent,
+    | CohostEvent | ChatAnswerEvent | StatusEvent,
     Field(discriminator="type"),
 ]
 

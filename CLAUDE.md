@@ -551,6 +551,18 @@ wants other platforms too, so nothing on screen depends on the platform.
   so un-counting is exact. Fixes are saved to `fixes.json` with each card's time span
   for the handoff. Checked in Chromium: confirm, change and reject, each
   round-tripping through API → engine → SSE.
+- **AI co-host** (`cohost.py`, `live run --cohost`, off by default, 2026-12-14): when
+  a hit is first named on stream, Claude writes one spoken line from computed facts
+  only (card, rarity, market price if known, NEW, progress, pack/rare slot, the last
+  3 lines to avoid repeats) in `config/style.md`'s voice.
+  - The call: `claude-opus-5-5` at effort `low`, server-side fallbacks, a cached
+    system prompt, refusal handled; about $0.006 a line. Checked with a fake client
+    and an HTTP stand-in for the request body and beta header.
+  - ElevenLabs speaks the line through the narration client and `tts_cache`.
+    `widgets=voice` plays it with a subtitle; add that source **once**.
+  - A worker thread keeps detection unblocked. Lines over 30 s stale are skipped.
+  - `LIVE_COHOST_MAX_USD` ($1/stream) is checked before each call, then the co-host
+    stops. Lines and costs go to `cohost.json`. No ElevenLabs key means subtitles only.
 - **OBS + handoff** (`obs.py`, `handoff.py`, 2026-12-14):
   - `obs.py` is an obs-websocket v5 client (sync, behind a lock, no event
     subscriptions). Protocol and auth were checked against obsproject's
@@ -1102,6 +1114,7 @@ pokepipe live twitch-login                # once: sign in with a code at twitch.
 pokepipe live twitch-status               # who live chat is signed in as, and its scopes
 pokepipe live run --set me6 --input ... --chat tiktok,twitch   # both chats at once
 pokepipe live run --set me6 --input ... --obs --obs-record --obs-clips   # + OBS recording, hit clips
+pokepipe live run --set me6 --input ... --cohost   # + AI co-host line per hit (≤ LIVE_COHOST_MAX_USD)
 pokepipe live handoff <session>           # after the stream: recording → watcher, dock fixes → review
 pokepipe live apply-fixes <slug>          # dock fixes → review, for a video run by hand
 pokepipe live devices                     # capture devices ffmpeg sees (Windows)

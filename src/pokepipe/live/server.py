@@ -66,7 +66,8 @@ async def event_stream(bus: EventBus, since: int,
 
 
 def create_app(bus: EventBus, image_path: Callable[[str], Path], cards: dict[str, Card],
-               on_fix: Callable[[Fix], None] | None = None) -> FastAPI:
+               on_fix: Callable[[Fix], None] | None = None,
+               cohost_dir: Path | None = None) -> FastAPI:
     """`image_path` maps a card id to its scan (`SetCache.image_path`); `on_fix` queues
     a dock correction for the engine (None: fixes are refused)."""
     app = FastAPI(title="pokepipe live", docs_url=None, redoc_url=None)
@@ -129,6 +130,16 @@ def create_app(bus: EventBus, image_path: Callable[[str], Path], cards: dict[str
         if card_id not in card_ids or not (path := image_path(card_id)).is_file():
             raise HTTPException(404, "no such card image")
         return FileResponse(path, headers={"Cache-Control": "max-age=86400"})
+
+    @app.get("/cohost/{name}")
+    def cohost_audio(name: str):
+        from pokepipe.live.cohost import SAFE_NAME
+
+        # Only names the co-host writes (NNN-card-id.mp3), so the path stays in its folder.
+        if cohost_dir is None or not SAFE_NAME.match(name) or \
+                not (path := cohost_dir / name).is_file():
+            raise HTTPException(404, "no such line")
+        return FileResponse(path, media_type="audio/mpeg")
 
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
     return app

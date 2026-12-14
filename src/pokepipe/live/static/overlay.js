@@ -211,6 +211,37 @@ function drawGame(g) {
     g.phase === "locked" ? "Rare slot next…" : "!guess rare · dr · ur · ir · sir · hr · hit"));
 }
 
+// --- AI co-host (widgets=voice): one line at a time, with a subtitle ------------------
+const lines = [];
+let speaking = false;
+
+function sayNext() {
+  const line = lines.shift();
+  if (!line) { speaking = false; return; }
+  speaking = true;
+  const box = document.getElementById("voice");
+  const sub = el("div", "voice-line", line.text);
+  box.replaceChildren(sub);
+  const done = () => {
+    sub.classList.add("leaving");
+    setTimeout(() => { sub.remove(); sayNext(); }, 450);
+  };
+  if (line.audio) {
+    const audio = new Audio(line.audio);
+    audio.onended = () => setTimeout(done, 600);
+    audio.onerror = () => setTimeout(done, 4000);
+    audio.play().catch(() => setTimeout(done, 4000)); // blocked autoplay: subtitle only
+  } else {
+    setTimeout(done, 4500);
+  }
+}
+
+function enqueueLine(e) {
+  if (!widgets.has("voice")) return;
+  lines.push(e);
+  if (!speaking) sayNext();
+}
+
 // --- recap ---------------------------------------------------------------------------
 function drawRecap() {
   if (!widgets.has("recap")) return;
@@ -261,6 +292,7 @@ function onEvent(e) {
   if (e.type === "milestone") enqueueMilestone(e);
   if (e.type === "chase") drawChase(e.pulled);
   if (e.type === "game") drawGame(e);
+  if (e.type === "cohost") enqueueLine(e);
   if (e.type === "chat_answer") showAnswer(e);
   if (["reveal", "pack"].includes(e.type)) drawRecap();
 }

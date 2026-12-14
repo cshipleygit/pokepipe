@@ -9,7 +9,8 @@
      widgets=alert,pack,progress,chat   which parts to draw (default: those four)
                                         also: chase (rarest missing cards), game (call
                                         the rare slot), recap (end of stream: add it to
-                                        an "ending" scene)
+                                        an "ending" scene), voice (the AI co-host's
+                                        lines: plays audio, so add it ONCE)
      layout=vertical|horizontal         1080x1920 (TikTok, Shorts) or 1920x1080
      alerts=notable|hits|all            notable = hits and cards new to the collection -->
 <body class="overlay">
@@ -49,6 +50,8 @@
     </div>
     <div id="game-body" class="game-body"></div>
   </section>
+
+  <section id="voice" class="widget voice" hidden></section>
 
   <section id="recap" class="widget recap" hidden>
     <div class="recap-title">Stream recap</div>
