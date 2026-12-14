@@ -616,9 +616,28 @@ wants other platforms too, so nothing on screen depends on the platform.
   any video).
 - Prices may show (same market prices as post price tags); costs/P/L never.
   `test_pnl_guard.py` now scans `live/`.
-- Not done: timing on the RTX 3060 (`--replay box-live --speed 0`, then 1×), a real OBS
-  stream, platform chat adapters, one-tap fixes in the dock, lining up the OBS recording
-  with the session (`pulls.json` from a capture names no video; the watcher re-scans).
+- **Rehearsal and checks:**
+  - `live demo <slug>|--pulls FILE` (`demo.py`) rebuilds per-frame matches from a
+    `pulls.json`. On box-live they segment back into all 258 detections and showings.
+    It plays them through everything above with no GPU or stream, for laying out OBS.
+  - `preflight --live [--chat ...] [--obs] [--cohost]` (`live/preflight.py`) checks:
+    GPU, OBS Virtual Camera visible to ffmpeg, set + index, overlay port, each chat's
+    extra / keys / sign-in and scopes, OBS WebSocket status, and the co-host's keys.
+- **Review fixes (2026-12-14):**
+  - bus listeners are isolated, so a raising listener can't stop the detection
+    thread;
+  - a game round never re-attaches to a pack a dock fix re-sent;
+  - milestones are shown once per stream.
+- **Not done; every item needs the PC or a real stream:**
+  - timing on the RTX 3060 (`--replay box-live --speed 0`, then 1×);
+  - the first real stream through OBS (virtual camera capture, recording offset,
+    clips);
+  - first runs against Twitch (sign-in, EventSub), TikTok LIVE, Claude and
+    ElevenLabs;
+  - overlay positions checked against TikTok's own UI on a phone.
+
+  Later: YouTube chat, the dock on a phone (it's loopback-only today), and re-timing
+  live detections onto the recording instead of re-detecting.
 
 ### MCP server (`mcp_server/`)
 
@@ -1123,6 +1142,8 @@ pokepipe live run --set me6 --input ... --obs --obs-record --obs-clips   # + OBS
 pokepipe live run --set me6 --input ... --cohost   # + AI co-host line per hit (≤ LIVE_COHOST_MAX_USD)
 pokepipe live handoff <session>           # after the stream: recording → watcher, dock fixes → review
 pokepipe live apply-fixes <slug>          # dock fixes → review, for a video run by hand
+pokepipe live demo <slug> [--speed 4]     # rehearse: a reviewed video through the overlays, no GPU
+pokepipe preflight --live --set me6 --chat tiktok,twitch --obs --cohost   # before going live
 pokepipe live devices                     # capture devices ffmpeg sees (Windows)
 pokepipe live summary <session>           # what a finished session named on stream
 pokepipe mcp serve                        # read-only MCP server (stdio) for Claude Desktop

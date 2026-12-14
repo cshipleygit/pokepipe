@@ -424,7 +424,9 @@ Also on stream, each optional:
 The streamer's dock fixes a card in one tap (right / other card / not a card).
 `--obs` tells OBS to record, and saves a replay-buffer clip of each hit.
 `pokepipe live handoff <session>` then files the recording for the normal pipeline,
-and the dock's fixes become review decisions.
+and the dock's fixes become review decisions. Before the first stream, `pokepipe live demo <slug>` plays a
+reviewed video's detections through all of it with no GPU or camera (for laying out
+OBS), and `pokepipe preflight --live` checks the setup.
 
 **Or stage by stage:**
 
