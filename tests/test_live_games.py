@@ -115,3 +115,18 @@ def test_guess_is_quiet_and_score_answers():
     assert "!guess" in answer(ctx, msg("!commands"))[1]
     no_game = ChatContext(lambda: None, {}, frozenset())
     assert answer(no_game, msg("!guess sir"))[1] == "No game running."
+
+
+def test_a_fix_reopening_a_settled_pack_does_not_score_it_twice():
+    game, events = setup()
+    game.guess("twitch", "ash", "ur")
+    game.on_event(opened(index=1))
+    game.on_event(reveal(9))
+    game.on_event(reveal(10, "Ultra Rare"))
+    assert game.score("twitch", "ash") == 3
+    game.guess("twitch", "ash", "ur")  # their guess for the next pack
+    game.on_event(opened(index=1))  # a dock fix re-sent pack 1
+    game.on_event(reveal(10, "Ultra Rare"))
+    assert game.score("twitch", "ash") == 3 and events[-1].pack is None
+    game.on_event(opened(index=2))  # the next real pack takes the round
+    assert events[-1].pack == 2

@@ -709,3 +709,28 @@ def test_fixes_are_saved_with_the_session(tmp_path):
     saved = json.loads((tmp_path / "fixes.json").read_text())
     assert saved == [{"reveal_id": 3, "action": "change", "card_id": "s-6", "time": 12.0,
                       "start": 10.0, "end": 11.5, "detected_card_id": "s-2"}]
+
+
+def test_a_failing_listener_does_not_stop_the_publisher():
+    bus = EventBus()
+    got = []
+
+    def broken(event):
+        raise RuntimeError("bug in a listener")
+
+    bus.listen(broken)
+    bus.listen(got.append)
+    bus.publish(StatusEvent(state="live"))  # must not raise into the engine thread
+    assert len(got) == 1 and "bug in a listener" in bus.listener_errors[0]
+
+
+def test_a_milestone_is_celebrated_once_even_after_a_fix_recounts_it():
+    from pokepipe.live.events import MilestoneEvent
+    from pokepipe.live.tracker import Fix
+
+    tracker = LiveTracker(ctx(owned={"s-1", "s-2", "s-3", "s-4", "s-5"}), SIZE)
+    events, _ = drive(feed(_pack(["s-1", "s-2", "s-6"], 1.0)), tracker)
+    assert [e.kind for e in events if isinstance(e, MilestoneEvent)] == ["hits", "full"]
+    again = tracker.correct(Fix(2, "reject"), 50.0) + tracker.correct(Fix(2, "confirm"), 51.0)
+    assert not [e for e in again if isinstance(e, MilestoneEvent)]
+    assert tracker.progress().owned == 6

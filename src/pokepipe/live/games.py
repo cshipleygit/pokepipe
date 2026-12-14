@@ -72,6 +72,7 @@ class RareSlotGame:
         self._lock = threading.Lock()
         self._round = _Round(1)
         self._scores: Counter[tuple[str, str]] = Counter()
+        self._last_pack = 0  # newest pack a round has finished on
 
     # --- chat side ----------------------------------------------------------------------
 
@@ -112,7 +113,9 @@ class RareSlotGame:
     def _step(self, event) -> list[GameEvent]:
         r = self._round
         if isinstance(event, PackEvent):
-            if event.phase == "opened" and r.pack is None:
+            # A dock fix re-sends an older pack as "opened": that pack already had its
+            # round, so attaching to it again could settle (and score) it twice.
+            if event.phase == "opened" and r.pack is None and event.index > self._last_pack:
                 r.pack, r.expected = event.index, event.expected
                 return [self._event()]
             if event.phase == "closed" and event.index == r.pack and r.phase in ("open",
@@ -135,6 +138,7 @@ class RareSlotGame:
 
     def _finish(self, card: RevealEvent | None, note: str = "") -> list[GameEvent]:
         r = self._round
+        self._last_pack = max(self._last_pack, r.pack or 0)
         winners: list[tuple[str, int]] = []
         if card is not None:
             r.phase = "settled"

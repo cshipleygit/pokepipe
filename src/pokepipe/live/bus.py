@@ -9,6 +9,7 @@ so it neither misses an event nor replays the alert animations.
 from __future__ import annotations
 
 import asyncio
+import sys
 import threading
 from collections import deque
 from collections.abc import Callable
@@ -101,6 +102,7 @@ class EventBus:
         # In-process listeners (games, the co-host), called on the publishing thread
         # after the lock is released, so they may publish in turn.
         self._listeners: list[Callable[[BaseModel], None]] = []
+        self.listener_errors: list[str] = []
         self._log = None
         if log_path is not None:
             log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -122,7 +124,12 @@ class EventBus:
             except RuntimeError:  # that subscriber's loop has shut down
                 self._drop(queue)
         for listener in list(self._listeners):
-            listener(env.event)
+            try:
+                listener(env.event)
+            except Exception as exc:  # noqa: BLE001 — a listener's bug must not stop detection
+                self.listener_errors.append(f"{getattr(listener, '__qualname__', listener)}: "
+                                            f"{type(exc).__name__}: {exc}"[:300])
+                print(f"[live] listener failed: {self.listener_errors[-1]}", file=sys.stderr)
         return env
 
     def listen(self, listener: Callable[[BaseModel], None]) -> None:

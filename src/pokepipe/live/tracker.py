@@ -171,6 +171,7 @@ class LiveTracker:
         self._hit_ids = frozenset(c for c, card in ctx.cards.items()
                                   if rarity.is_special(card.rarity))
         self.fixes: list[Fix] = []
+        self._celebrated: set[str] = set()  # milestone titles already shown
 
     # --- public -------------------------------------------------------------------
 
@@ -372,8 +373,12 @@ class LiveTracker:
             return []
         events: list[Event] = [after]
         if after.owned > before.owned:
-            events += [m.model_copy(update={"time": round(now, 2)}) for m in milestones(
-                before, after, hits_before, self.hits(), self.params.milestone_step)]
+            for m in milestones(before, after, hits_before, self.hits(),
+                                self.params.milestone_step):
+                # A fix that un-counts and re-counts a card crosses the same line again.
+                if m.title not in self._celebrated:
+                    self._celebrated.add(m.title)
+                    events.append(m.model_copy(update={"time": round(now, 2)}))
         pulled = r.pull.card_id if count and r.pull.card_id in board else None
         new_board = self.chase(pulled=pulled)
         if pulled or {c.card_id for c in new_board.cards} != board:
