@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import threading
 from collections import deque
+from collections.abc import Callable
 from pathlib import Path
 
 from pydantic import BaseModel, Field, TypeAdapter
@@ -19,6 +20,7 @@ from pokepipe.live.events import (
     ChaseEvent,
     ChatAnswerEvent,
     Envelope,
+    GameEvent,
     LiveEvent,
     MilestoneEvent,
     PackEvent,
@@ -41,6 +43,8 @@ class LiveSnapshot(BaseModel):
     answers: list[ChatAnswerEvent] = Field(default_factory=list)
     chase: ChaseEvent | None = None
     milestones: list[MilestoneEvent] = Field(default_factory=list)
+    game: GameEvent | None = None
+    games: list[GameEvent] = Field(default_factory=list)  # finished rounds
 
     def apply(self, env: Envelope) -> None:
         self.seq = env.seq
@@ -59,6 +63,10 @@ class LiveSnapshot(BaseModel):
             self.chase = e
         elif isinstance(e, MilestoneEvent):
             self.milestones = [*self.milestones, e]
+        elif isinstance(e, GameEvent):
+            self.game = e
+            if e.phase in ("settled", "void"):
+                self.games = [*self.games, e]
 
     def counted(self) -> list[RevealEvent]:
         """Cards that count as pulls this stream: trusted, not re-shows."""
@@ -86,6 +94,9 @@ class EventBus:
         self._snapshot = LiveSnapshot()
         self._history: deque[Envelope] = deque(maxlen=history)
         self._subscribers: list[tuple[asyncio.AbstractEventLoop, asyncio.Queue]] = []
+        # In-process listeners (games, the co-host), called on the publishing thread
+        # after the lock is released, so they may publish in turn.
+        self._listeners: list[Callable[[BaseModel], None]] = []
         self._log = None
         if log_path is not None:
             log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -106,7 +117,12 @@ class EventBus:
                 loop.call_soon_threadsafe(queue.put_nowait, env)
             except RuntimeError:  # that subscriber's loop has shut down
                 self._drop(queue)
+        for listener in list(self._listeners):
+            listener(env.event)
         return env
+
+    def listen(self, listener: Callable[[BaseModel], None]) -> None:
+        self._listeners.append(listener)
 
     def snapshot(self) -> LiveSnapshot:
         with self._lock:

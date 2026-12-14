@@ -163,6 +163,54 @@ function drawChase(pulled) {
   }
 }
 
+// --- call the rare slot ---------------------------------------------------------------
+const RESULT_MS = 8000;
+let gameHoldUntil = 0;
+let gameTimer = null;
+
+function drawGame(g) {
+  if (!g || !widgets.has("game")) return;
+  const wait = gameHoldUntil - Date.now();
+  if (wait > 0 && (g.phase === "open" || g.phase === "locked")) {
+    clearTimeout(gameTimer);
+    gameTimer = setTimeout(() => drawGame(state.game), wait); // after the result
+    return;
+  }
+  const title = document.getElementById("game-title");
+  const meta = document.getElementById("game-meta");
+  const body = document.getElementById("game-body");
+  const box = document.getElementById("game");
+  box.className = `widget game ${g.phase}`;
+  if (g.phase === "settled" || g.phase === "void") {
+    gameHoldUntil = Date.now() + RESULT_MS;
+    if (g.phase === "settled") {
+      title.textContent = `It's ${/^[AEIOU]/.test(g.answer || "") ? "an" : "a"} ${g.answer}!`;
+      meta.textContent = g.card || "";
+      const winners = g.winners.slice(0, 5).map((w) => `+${w.points} ${w.user}`).join("  ");
+      body.replaceChildren(el("div", "game-winners",
+        g.winners.length ? winners + (g.winners.length > 5 ? `  +${g.winners.length - 5} more` : "")
+                         : "Nobody called it!"));
+    } else {
+      title.textContent = "No call this pack";
+      meta.textContent = "";
+      body.replaceChildren(el("div", "game-note", g.note));
+    }
+    return;
+  }
+  title.textContent = g.phase === "locked" ? "Guesses locked" : "Call the rare slot!";
+  meta.textContent = `${g.pack ? `Pack ${g.pack}` : "Next pack"} · ${g.guesses} guesses`;
+  const total = Math.max(1, g.guesses);
+  const bars = Object.entries(g.tally).slice(0, 4).map(([label, n]) => {
+    const bar = el("div", "tally");
+    const fill = el("div", "tally-fill");
+    fill.style.width = `${(100 * n) / total}%`;
+    bar.append(fill, el("span", "tally-label", label), el("span", "tally-n", String(n)));
+    return bar;
+  });
+  body.replaceChildren(...bars, el("div", "game-help",
+    g.phase === "locked" ? "Rare slot next…" : "!guess rare · dr · ur · ir · sir · hr · hit"));
+}
+
 // --- recap ---------------------------------------------------------------------------
 function drawRecap() {
   if (!widgets.has("recap")) return;
@@ -199,6 +247,7 @@ function reset(snap) {
   drawPack();
   drawChase(null);
   drawRecap();
+  if (state.game && state.game.phase !== "settled" && state.game.phase !== "void") drawGame(state.game);
 }
 
 function onEvent(e) {
@@ -211,6 +260,7 @@ function onEvent(e) {
   }
   if (e.type === "milestone") enqueueMilestone(e);
   if (e.type === "chase") drawChase(e.pulled);
+  if (e.type === "game") drawGame(e);
   if (e.type === "chat_answer") showAnswer(e);
   if (["reveal", "pack"].includes(e.type)) drawRecap();
 }

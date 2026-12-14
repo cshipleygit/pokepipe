@@ -29,6 +29,7 @@ from typing import Protocol
 from pokepipe.cards import rarity
 from pokepipe.cards.models import Card
 from pokepipe.live.bus import LiveSnapshot
+from pokepipe.live.games import OPTIONS, RareSlotGame
 
 MAX_ANSWER = 140  # characters: one overlay line, and fits every platform's chat
 
@@ -194,14 +195,23 @@ def make_adapters(spec: str, opts: ChatOptions) -> list[ChatAdapter]:
 
 @dataclass
 class ChatContext:
-    """Read-only data the commands answer from."""
+    """What the commands answer from (read-only), plus the games chat plays."""
 
     snapshot: Callable[[], LiveSnapshot]
     cards: dict[str, Card]
     owned_card_ids: frozenset[str]
     cooldown: float = 10.0  # seconds per command, so chat can't flood the overlay
     clock: Callable[[], float] = time.monotonic
+    game: RareSlotGame | None = None
     _last: dict[str, float] = field(default_factory=dict)
+
+    def _cool(self, name: str) -> bool:
+        """True (and start the cooldown) if `name` may answer now."""
+        now = self.clock()
+        if now - self._last.get(name, float("-inf")) < self.cooldown:
+            return False
+        self._last[name] = now
+        return True
 
 
 def _progress(ctx: ChatContext, _arg: str) -> str:
@@ -251,29 +261,57 @@ def _card(ctx: ChatContext, arg: str) -> str:
     return "; ".join(parts)
 
 
-def _help(_ctx: ChatContext, _arg: str) -> str:
-    return "Commands: " + " ".join(f"!{name}" for name in COMMANDS)
+def _help(ctx: ChatContext, _arg: str) -> str:
+    names = [n for n in COMMANDS if n != "guesshelp"]
+    if ctx.game is not None:
+        names += ["guess", "score"]
+    return "Commands: " + " ".join(f"!{name}" for name in names)
+
+
+def _guess_help(ctx: ChatContext, _arg: str) -> str:
+    return GUESS_HELP if ctx.game is not None else "No game running."
 
 
 COMMANDS: dict[str, Callable[[ChatContext, str], str]] = {
     "progress": _progress, "pulls": _pulls, "missing": _missing, "card": _card,
-    "commands": _help,
+    "commands": _help, "guesshelp": _guess_help,
 }
 
 
+def _score(ctx: ChatContext, _arg: str, msg: ChatMessage | None = None) -> str:
+    if ctx.game is None:
+        return "No game running."
+    board = ctx.game.leaderboard(3)
+    mine = ctx.game.score(msg.platform, msg.user) if msg else 0
+    top = ", ".join(f"{u} {p}" for u, p in board) or "nobody yet"
+    return f"Rare-slot calls: you {mine} pts. Top: {top}"
+
+
+GUESS_HELP = "Call the rare slot: !guess " + " | ".join(
+    ["rare", "dr", "ur", "ir", "sir", "hr", "hit"])
+
+
 def answer(ctx: ChatContext, msg: ChatMessage) -> tuple[str, str] | None:
-    """(command, answer) for a chat command, or None (not a command, or cooling down)."""
+    """(command, answer) for a chat command, or None (not a command, or cooling down).
+
+    `!guess` is quiet: every viewer may guess, so it has no cooldown and no answer on
+    stream (the game widget shows the tally)."""
     text = msg.text.strip()
     if not text.startswith("!"):
         return None
     name, _, arg = text[1:].partition(" ")
     name = name.lower()
+    if name == "guess":
+        if ctx.game is not None and arg.strip().lower() in OPTIONS:
+            ctx.game.guess(msg.platform, msg.user, arg)
+            return None
+        name, arg = "guesshelp", ""
+    if name == "score":
+        if not ctx._cool("score"):
+            return None
+        return "score", _score(ctx, arg, msg)
     handler = COMMANDS.get(name)
-    if handler is None:
+    if handler is None or not ctx._cool(name):
         return None
-    now = ctx.clock()
-    if now - ctx._last.get(name, float("-inf")) < ctx.cooldown:
-        return None
-    ctx._last[name] = now
     reply = handler(ctx, arg)
     return name, reply if len(reply) <= MAX_ANSWER else reply[:MAX_ANSWER - 1] + "…"

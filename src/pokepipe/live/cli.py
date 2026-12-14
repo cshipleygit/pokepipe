@@ -45,6 +45,8 @@ def run(
     name: str = typer.Option(None, help="Session name (default: date and time)"),
     fps: float = typer.Option(4.0, help="Frames per second to match"),
     open_page: bool = typer.Option(True, "--open/--no-open", help="Open the overlay links"),
+    game: bool = typer.Option(True, "--game/--no-game",
+                              help="Chat plays 'call the rare slot' (!guess, !score)"),
 ):
     """Watch a live feed (or replay a video), name cards as they're revealed, and serve
     overlays for OBS at http://127.0.0.1:PORT/. Ctrl+C ends the session."""
@@ -103,9 +105,16 @@ def run(
         host="127.0.0.1", port=port, log_level="warning"))
     threading.Thread(target=server.run, daemon=True, name="live-server").start()
 
+    rare_slot = None
+    if game and adapters:
+        from pokepipe.live.games import RareSlotGame
+
+        rare_slot = RareSlotGame(bus.publish)
+        bus.listen(rare_slot.on_event)
+        rare_slot.start()
     # One cooldown per platform, so a busy TikTok chat can't starve Twitch's answers.
     for adapter in adapters:
-        chat_ctx = ChatContext(bus.snapshot, ctx.cards, ctx.owned_card_ids)
+        chat_ctx = ChatContext(bus.snapshot, ctx.cards, ctx.owned_card_ids, game=rare_slot)
         threading.Thread(target=run_chat, args=(adapter, chat_ctx, bus, stop), daemon=True,
                          name=f"live-chat-{adapter.platform}").start()
 

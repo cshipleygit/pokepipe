@@ -7,8 +7,9 @@
 </head>
 <!-- OBS browser source. Query options:
      widgets=alert,pack,progress,chat   which parts to draw (default: those four)
-                                        also: chase (rarest missing cards), recap (end
-                                        of stream: add it to an "ending" scene)
+                                        also: chase (rarest missing cards), game (call
+                                        the rare slot), recap (end of stream: add it to
+                                        an "ending" scene)
      layout=vertical|horizontal         1080x1920 (TikTok, Shorts) or 1920x1080
      alerts=notable|hits|all            notable = hits and cards new to the collection -->
 <body class="overlay">
@@ -39,6 +40,14 @@
       <span id="chase-left" class="chase-left"></span>
     </div>
     <div id="chase-cards" class="chase-cards"></div>
+  </section>
+
+  <section id="game" class="widget game" hidden>
+    <div class="game-head">
+      <span id="game-title" class="game-title">Call the rare slot</span>
+      <span id="game-meta" class="game-meta"></span>
+    </div>
+    <div id="game-body" class="game-body"></div>
   </section>
 
   <section id="recap" class="widget recap" hidden>

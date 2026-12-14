@@ -551,6 +551,18 @@ wants other platforms too, so nothing on screen depends on the platform.
   so un-counting is exact. Fixes are saved to `fixes.json` with each card's time span
   for the handoff. Checked in Chromium: confirm, change and reject, each
   round-tripping through API → engine → SSE.
+- **Call the rare slot** (`games.py`, 2026-12-14; on with any chat, `--no-game` to turn
+  it off): a round per pack.
+  - Chat guesses with `!guess rare|dr|ur|ir|sir|hr|mhr|ace|hit`, which is quiet: no
+    cooldown and no on-stream answer, because the `widgets=game` tally shows it.
+  - Guesses lock at slot 9. The round settles when slot 10 is named on stream (an
+    exact rarity scores 1–10 by rarity; `hit` scores 1 for Double Rare and up). It's
+    void if the pack ends short or the rare slot stays unnamed. `!score` shows the
+    leaderboard.
+  - Points only, free to play: never a wager.
+  - The game hears packs and reveals through `bus.listen` (listeners run after the
+    bus lock is released, so they can publish) and takes chat from the chat
+    threads, so it has its own lock.
 - **Overlay extras** (2026-12-14):
   - milestones (every 25 card numbers, base set, every hit, full set) as a banner in
     the alert queue;

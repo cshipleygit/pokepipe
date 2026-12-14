@@ -97,6 +97,22 @@ class ChaseEvent(BaseModel):
     pulled: str | None = Field(None, description="card_id just crossed off, if any")
 
 
+class GameEvent(BaseModel):
+    """The "call the rare slot" round (games.py): open / locked / settled / void."""
+
+    type: Literal["game"] = "game"
+    round: int
+    phase: Literal["open", "locked", "settled", "void"]
+    pack: int | None = None
+    guesses: int = 0
+    tally: dict[str, int] = Field(default_factory=dict)  # option label -> guesses
+    answer: str | None = None  # the rare slot's rarity, once settled
+    card: str | None = None
+    winners: list[dict] = Field(default_factory=list)  # {user, points}
+    leaderboard: list[dict] = Field(default_factory=list)
+    note: str = ""
+
+
 class ChatAnswerEvent(BaseModel):
     """A chat command's answer, drawn on stream. Works on platforms where a bot can't
     post in chat (TikTok): everyone watching sees it, whatever app they watch in."""
@@ -116,8 +132,8 @@ class StatusEvent(BaseModel):
 
 
 LiveEvent = Annotated[
-    RevealEvent | PackEvent | ProgressEvent | MilestoneEvent | ChaseEvent | ChatAnswerEvent
-    | StatusEvent,
+    RevealEvent | PackEvent | ProgressEvent | MilestoneEvent | ChaseEvent | GameEvent
+    | ChatAnswerEvent | StatusEvent,
     Field(discriminator="type"),
 ]
 
