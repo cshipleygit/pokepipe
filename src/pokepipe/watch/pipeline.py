@@ -161,7 +161,22 @@ class PipelineOps:
                  f"(${out.usd:.2f}{'; ' + out.error if out.error else ''})")
 
     def auto_review(self, job: Job) -> None:
-        """Confirm what the evidence settles (REVIEW_MODE); see review/auto.py."""
+        """Confirm what the evidence settles (REVIEW_MODE); see review/auto.py. Then,
+        for a recording handed off from a live session, the streamer's dock fixes
+        (live/handoff.py)."""
+        self._auto_review(job)
+        from pokepipe.live.handoff import apply_live_fixes
+        from pokepipe.review.store import ReviewStore
+
+        try:
+            notes = apply_live_fixes(ReviewStore(self.s.videos_dir, self.s.sets_dir),
+                                     job.slug, self.s.review_mode in ("exceptions", "off"))
+        except Exception as exc:  # noqa: BLE001 — never block a video on this
+            notes = [f"dock fixes not applied ({type(exc).__name__}: {exc})"]
+        for note in notes:
+            self.log(f"{job.slug}: {note}")
+
+    def _auto_review(self, job: Job) -> None:
         from pokepipe.review import auto
         from pokepipe.review.store import ReviewStore
 

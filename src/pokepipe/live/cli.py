@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import threading
 import webbrowser
+from datetime import datetime
 from pathlib import Path
 
 import typer
@@ -47,6 +48,12 @@ def run(
     open_page: bool = typer.Option(True, "--open/--no-open", help="Open the overlay links"),
     game: bool = typer.Option(True, "--game/--no-game",
                               help="Chat plays 'call the rare slot' (!guess, !score)"),
+    obs: bool = typer.Option(False, "--obs/--no-obs",
+                             help="Talk to OBS: note where the stream is in its recording"),
+    obs_record: bool = typer.Option(False, help="With --obs: start/stop OBS's recording "
+                                    "with the session"),
+    obs_clips: bool = typer.Option(False, help="With --obs: save a replay-buffer clip of "
+                                   "each hit"),
 ):
     """Watch a live feed (or replay a video), name cards as they're revealed, and serve
     overlays for OBS at http://127.0.0.1:PORT/. Ctrl+C ends the session."""
@@ -60,6 +67,7 @@ def run(
     from pokepipe.live.bus import EventBus
     from pokepipe.live.chat import ChatContext, ChatOptions, ChatSetupError, make_adapters
     from pokepipe.live.engine import LiveEngine, run_chat
+    from pokepipe.live.handoff import SessionMeta
     from pokepipe.live.segmenter import LiveSegmenter
     from pokepipe.live.server import create_app
     from pokepipe.live.service import set_context
@@ -93,6 +101,12 @@ def run(
         frames = source.capture_frames(input_, fmt, fps=fps, size=src_size)
 
     folder = s.data_dir / "live" / session_id(name=name)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "meta.json").write_text(SessionMeta(
+        set_id=set_id, collection=collection or s.watch_collection,
+        started_at=datetime.now().isoformat(timespec="seconds"),
+        source=str(replay.resolve()) if replay else f"{fmt or ''} {input_}".strip(),
+    ).model_dump_json(indent=2), encoding="utf-8")
     bus = EventBus(folder / "events.jsonl")
     cache = SetCache(s.sets_dir, set_id)
     console.print("Loading CLIP…")
@@ -118,17 +132,35 @@ def run(
         threading.Thread(target=run_chat, args=(adapter, chat_ctx, bus, stop), daemon=True,
                          name=f"live-chat-{adapter.platform}").start()
 
+    recorder = None
+    if obs or obs_record or obs_clips:
+        from pokepipe.live.obs import ObsClient, ObsError, ObsRecorder
+
+        try:
+            client = ObsClient(s.obs_websocket_url, s.obs_websocket_password).open()
+            recorder = ObsRecorder(client, record=obs_record, clips=obs_clips,
+                                   log=lambda msg: console.print(f"[dim]{msg}[/]"))
+            bus.listen(recorder.on_event)
+        except ObsError as exc:
+            console.print(f"[yellow]OBS: {exc}; carrying on without it[/]")
+
     url = f"http://127.0.0.1:{port}/"
     console.print(f"[bold]Live[/] on {embedder.device}: overlays and dock at {url} · "
                   f"session {folder.name} · Ctrl+C to end")
     if open_page:
         webbrowser.open(url)
+    if recorder is not None:
+        recorder.start()
     try:
         engine.run(frames, stop)
     except KeyboardInterrupt:
         console.print("Ending the session…")
     finally:
         stop.set()
+        if recorder is not None:
+            info = recorder.stop()
+            (folder / "obs.json").write_text(info.model_dump_json(indent=2), encoding="utf-8")
+            recorder.client.close()
 
     pulls = offline_pulls(engine.results, set_id, s.sets_dir, index.model_tag, frame_size,
                           fps, video=str(replay.resolve()) if replay else "")
@@ -136,6 +168,8 @@ def run(
     bus.close()
     _print_summary(bus.snapshot(), engine.max_lag)
     console.print(f"→ {folder}")
+    console.print(f"Next: [bold]pokepipe live handoff {folder.name}[/] files the recording "
+                  "for detection and review, with your dock fixes.")
 
 
 def _print_summary(snap, max_lag: float | None = None) -> None:
@@ -205,3 +239,48 @@ def twitch_status():
         raise typer.Exit(1) from exc
     console.print(f"Signed in as [bold]{token.login}[/] (id {token.user_id}); scopes: "
                   f"{', '.join(token.scopes) or 'none'}")
+
+
+@app.command()
+def handoff(
+    session: str,
+    recording: Path = typer.Option(None, exists=True, dir_okay=False,
+                                   help="The stream's recording (default: the one OBS "
+                                   "made through --obs-record)"),
+    move: bool = typer.Option(False, help="Move the recording instead of copying it"),
+):
+    """After a stream: file its recording for the watcher (detection, review, posts),
+    with your dock fixes carried into the review."""
+    from pokepipe.live.handoff import handoff as do_handoff
+    from pokepipe.watch.intake import Inbox, JobStore
+
+    s = get_settings()
+    folder = s.data_dir / "live" / session
+    if not (folder / "meta.json").exists():
+        console.print(f"[red]no session {session!r} in {folder.parent}[/]")
+        raise typer.Exit(1)
+    inbox = Inbox(s.inbox_dir, JobStore(s.videos_dir), s.watch_default_set)
+    try:
+        job, doc = do_handoff(folder, inbox, recording, move,
+                              log=lambda m: console.print(f"[dim]{m}[/]"))
+    except FileNotFoundError as exc:
+        console.print(f"[red]{exc}[/]")
+        raise typer.Exit(1) from exc
+    offset = (f"recording offset {doc.record_offset:.1f}s" if doc.record_offset is not None
+              else "no recording offset: fixes match by card alone")
+    console.print(f"Filed as [bold]{job.slug}[/] ({offset}). `pokepipe watch run` detects "
+                  f"it; {len(doc.fixes)} dock fix(es) will be applied to its review.")
+
+
+@app.command("apply-fixes")
+def apply_fixes(slug: str):
+    """Apply a handed-off session's dock fixes to a video's review (the watcher does this
+    itself after auto-review; this is for videos run stage by stage)."""
+    from pokepipe.live.handoff import apply_live_fixes
+    from pokepipe.review.store import ReviewStore
+
+    s = get_settings()
+    notes = apply_live_fixes(ReviewStore(s.videos_dir, s.sets_dir), slug,
+                             s.review_mode in ("exceptions", "off"))
+    for note in notes or ["nothing to apply (no live_fixes.json, or already applied)"]:
+        console.print(note)

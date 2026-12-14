@@ -551,6 +551,28 @@ wants other platforms too, so nothing on screen depends on the platform.
   so un-counting is exact. Fixes are saved to `fixes.json` with each card's time span
   for the handoff. Checked in Chromium: confirm, change and reject, each
   round-tripping through API → engine → SSE.
+- **OBS + handoff** (`obs.py`, `handoff.py`, 2026-12-14):
+  - `obs.py` is an obs-websocket v5 client (sync, behind a lock, no event
+    subscriptions). Protocol and auth were checked against obsproject's
+    `protocol.md` and the simpleobsws client library, plus a scratch run with the
+    real `websockets` client.
+  - `live run --obs` reads `GetRecordStatus.outputDuration` when detection starts:
+    that's the recording's time at stream time 0. `--obs-record` starts and stops
+    the recording with the session. `--obs-clips` saves the replay buffer 6 s after
+    each hit is first named (`clips` in `obs.json`).
+  - `live handoff <session>` files the recording (OBS's or `--recording`; copied
+    via a dot-name in the inbox unless `--move`) as a watcher job through
+    `Inbox.take`, with `live_fixes.json` beside it.
+  - **It re-detects instead of re-timing the live detections:** the two clocks
+    differ by the capture's start-up delay (about 1 s, unknown), and zooms need
+    better. Full detection is the source of truth (about 10 min per hour of stream).
+  - The watcher's `auto_review` step then applies the fixes (`apply_live_fixes`;
+    `live apply-fixes <slug>` by hand). Each fix matches a pull of the same
+    detected card whose showing overlaps its span ±3 s on the recording's clock.
+    Without an offset, a fix matches only a card detected exactly once. Unmatched
+    fixes are listed, never guessed.
+  - A review that was complete (or that the fixes settle under
+    `exceptions`/`off`) is completed again, since any edit re-opens it.
 - **Call the rare slot** (`games.py`, 2026-12-14; on with any chat, `--no-game` to turn
   it off): a round per pack.
   - Chat guesses with `!guess rare|dr|ur|ir|sir|hr|mhr|ace|hit`, which is quiet: no
@@ -1079,6 +1101,9 @@ pip install -e .[twitch]                  # Twitch chat (official API, EventSub 
 pokepipe live twitch-login                # once: sign in with a code at twitch.tv/activate
 pokepipe live twitch-status               # who live chat is signed in as, and its scopes
 pokepipe live run --set me6 --input ... --chat tiktok,twitch   # both chats at once
+pokepipe live run --set me6 --input ... --obs --obs-record --obs-clips   # + OBS recording, hit clips
+pokepipe live handoff <session>           # after the stream: recording → watcher, dock fixes → review
+pokepipe live apply-fixes <slug>          # dock fixes → review, for a video run by hand
 pokepipe live devices                     # capture devices ffmpeg sees (Windows)
 pokepipe live summary <session>           # what a finished session named on stream
 pokepipe mcp serve                        # read-only MCP server (stdio) for Claude Desktop
