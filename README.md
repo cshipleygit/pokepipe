@@ -405,7 +405,11 @@ for the streamer and is settled in the review afterwards. Chat commands (`!progr
 `!pulls`, `!missing hits`, `!card <name>`) are platform-neutral, with one adapter per
 platform, and their answers are drawn on stream. TikTok LIVE chat is read with the
 unofficial TikTokLive library (`pip install -e .[tiktok-live]`, `--chat tiktok
---tiktok-user @you`): TikTok has no official LIVE chat API, and a bot can't post there. `--replay video.mp4` plays a recorded video through the same
+--tiktok-user @you`): TikTok has no official LIVE chat API, and a bot can't post there.
+Twitch uses the official API (`pip install -e .[twitch]`, `pokepipe live twitch-login`
+once, then `--chat twitch`): chat arrives over EventSub and answers are also posted in
+chat as threaded replies. `--chat tiktok,twitch` answers both during a multistream.
+`--replay video.mp4` plays a recorded video through the same
 path at real speed, which is how it is tested without going live.
 
 **Or stage by stage:**
