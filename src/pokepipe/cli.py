@@ -61,9 +61,14 @@ def preflight(
     set_id: str = typer.Option(None, "--set", help="the set you're about to open"),
     videos: int = typer.Option(3, help="how many videos you plan to record"),
     online: bool = typer.Option(True, "--online/--offline", help="check the API keys too"),
+    live: bool = typer.Option(False, "--live", help="check a livestream setup instead"),
+    chat: str = typer.Option(None, help="With --live: chats to check (default LIVE_CHAT)"),
+    obs: bool = typer.Option(False, "--obs", help="With --live: check OBS's WebSocket"),
+    cohost: bool = typer.Option(False, "--cohost", help="With --live: check the co-host's keys"),
+    port: int = typer.Option(8820, help="With --live: the overlay port"),
 ):
     """Check the GPU, ffmpeg, API keys, voice credits, card data and disk before a
-    recording day."""
+    recording day (or, with --live, everything a livestream needs)."""
     from rich.console import Console
     from rich.table import Table
 
@@ -71,7 +76,14 @@ def preflight(
     from pokepipe.preflight import Level, run_all
 
     colour = {Level.OK: "green", Level.WARN: "yellow", Level.FAIL: "red"}
-    checks = run_all(get_settings(), set_id, videos, online)
+    s = get_settings()
+    if live:
+        from pokepipe.live.preflight import run_live
+
+        chats = [c.strip().lower() for c in (chat or s.live_chat).split(",") if c.strip()]
+        checks = run_live(s, set_id, chats, obs, cohost, port, online)
+    else:
+        checks = run_all(s, set_id, videos, online)
     table = Table("check", "", "detail")
     for c in checks:
         table.add_row(c.name, f"[{colour[c.level]}]{c.level.value}[/]", c.detail)
