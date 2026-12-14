@@ -8,18 +8,22 @@ Answers are also drawn on stream (`ChatAnswerEvent`). That matters on TikTok: it
 no official API for LIVE chat, and the unofficial readers can't post, so an on-screen
 answer is the only reply viewers there would see.
 
-Adapters: `console` (type chat lines in the terminal, to test commands and overlays)
-and `tiktok` (`chat_tiktok.py`, unofficial, read-only). Several can run at once when a
-stream goes to more than one platform (`--chat tiktok,console`).
+Adapters: `console` (type chat lines in the terminal, to test commands and overlays),
+`tiktok` (`chat_tiktok.py`, unofficial, read-only) and `twitch` (`chat_twitch.py`,
+official API, replies in chat). Several run at once when a stream goes to more than
+one platform (`--chat tiktok,twitch`).
 """
 
 from __future__ import annotations
 
+import asyncio
+import queue
 import sys
 import threading
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Awaitable, Callable, Iterator
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Protocol
 
 from pokepipe.cards import rarity
@@ -34,6 +38,7 @@ class ChatMessage:
     platform: str
     user: str
     text: str
+    id: str | None = None  # the platform's message id, where replies can thread on it
 
 
 class ChatAdapter(Protocol):
@@ -42,7 +47,63 @@ class ChatAdapter(Protocol):
 
     def messages(self) -> Iterator[ChatMessage]: ...
 
-    def reply(self, text: str) -> None: ...
+    def reply(self, text: str, to: ChatMessage) -> None: ...
+
+
+Emit = Callable[[ChatMessage], None]
+
+
+def pump(run: Callable[[Emit], Awaitable[None]], stop: threading.Event,
+         name: str) -> Iterator[ChatMessage]:
+    """Messages from an asyncio client, as a plain iterator.
+
+    Platform libraries are asyncio-based; the rest of live mode is threads. `run(emit)`
+    runs on its own event loop in a worker thread and calls `emit` for each message;
+    this yields them until `run` returns or `stop` is set."""
+    inbox: queue.Queue[ChatMessage | None] = queue.Queue()
+
+    async def main() -> None:
+        try:
+            await run(inbox.put)
+        finally:
+            inbox.put(None)
+
+    worker = threading.Thread(target=lambda: asyncio.run(main()), daemon=True, name=name)
+    worker.start()
+    while True:
+        try:
+            item = inbox.get(timeout=0.5)
+        except queue.Empty:
+            if stop.is_set():
+                worker.join(timeout=3)  # let it close its connection cleanly
+                return
+            continue
+        if item is None:
+            return
+        yield item
+
+
+async def until_stopped(work: Awaitable[None], stop: threading.Event,
+                        on_stop: Callable[[], Awaitable[None]]) -> bool:
+    """Await `work` until it ends; True if it was cut short because `stop` was set
+    (then `on_stop` closes the connection first)."""
+    task = asyncio.ensure_future(work)
+    while not task.done():
+        if stop.is_set():
+            await on_stop()
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+            return True
+        await asyncio.wait({task}, timeout=0.25)
+    task.result()  # re-raise what ended it
+    return False
+
+
+async def sleep_unless_stopped(seconds: float, stop: threading.Event) -> None:
+    loop = asyncio.get_running_loop()
+    end = loop.time() + seconds
+    while not stop.is_set() and loop.time() < end:
+        await asyncio.sleep(min(0.1, seconds))
 
 
 class ConsoleChat:
@@ -62,8 +123,8 @@ class ConsoleChat:
             if text.strip():
                 yield ChatMessage(self.platform, user.strip(), text.strip())
 
-    def reply(self, text: str) -> None:
-        print(f"[chat] {text}")
+    def reply(self, text: str, to: ChatMessage) -> None:
+        print(f"[chat] @{to.user} {text}")
 
 
 @dataclass(frozen=True)
@@ -72,6 +133,9 @@ class ChatOptions:
 
     tiktok_user: str | None = None
     tiktok_sign_api_key: str | None = None
+    twitch_client_id: str | None = None
+    twitch_channel: str | None = None  # default: the signed-in account's channel
+    twitch_token_path: Path | None = None
     stop: threading.Event = field(default_factory=threading.Event)
     log: Callable[[str], None] = print
 
@@ -93,8 +157,23 @@ def _tiktok(opts: ChatOptions) -> ChatAdapter:
                       sign_api_key=opts.tiktok_sign_api_key)
 
 
+def _twitch(opts: ChatOptions) -> ChatAdapter:
+    from pokepipe.live.chat_twitch import TwitchChat
+    from pokepipe.live.twitch_api import NotLoggedIn, TokenStore, TwitchApi
+
+    if opts.twitch_token_path is None:
+        raise ChatSetupError("no Twitch token path configured")
+    try:
+        api = TwitchApi(opts.twitch_client_id, TokenStore(opts.twitch_token_path))
+    except NotLoggedIn as exc:
+        raise ChatSetupError(str(exc)) from exc
+    if not opts.twitch_token_path.exists():
+        raise ChatSetupError("not signed in to Twitch: run `pokepipe live twitch-login`")
+    return TwitchChat(api, opts.twitch_channel, stop=opts.stop, log=opts.log)
+
+
 ADAPTERS: dict[str, Callable[[ChatOptions], ChatAdapter]] = {
-    "console": _console, "tiktok": _tiktok,
+    "console": _console, "tiktok": _tiktok, "twitch": _twitch,
 }
 
 

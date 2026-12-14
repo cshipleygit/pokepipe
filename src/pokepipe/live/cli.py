@@ -36,9 +36,11 @@ def run(
     collection: str = typer.Option(None, help="Collection for NEW / progress (default: "
                                    "WATCH_COLLECTION)"),
     chat: str = typer.Option(None, help="Chat to answer, comma-separated: none, console, "
-                             "tiktok (default: LIVE_CHAT)"),
+                             "tiktok, twitch (default: LIVE_CHAT)"),
     tiktok_user: str = typer.Option(None, help="Your TikTok @handle (default: "
                                     "LIVE_TIKTOK_USER)"),
+    twitch_channel: str = typer.Option(None, help="Twitch channel to read (default: "
+                                       "LIVE_TWITCH_CHANNEL, else the signed-in account's)"),
     port: int = typer.Option(8820, help="Overlay server port (127.0.0.1)"),
     name: str = typer.Option(None, help="Session name (default: date and time)"),
     fps: float = typer.Option(4.0, help="Frames per second to match"),
@@ -70,7 +72,10 @@ def run(
     try:
         adapters = make_adapters(chat or s.live_chat, ChatOptions(
             tiktok_user=tiktok_user or s.live_tiktok_user,
-            tiktok_sign_api_key=s.tiktok_sign_api_key, stop=stop,
+            tiktok_sign_api_key=s.tiktok_sign_api_key,
+            twitch_client_id=s.twitch_client_id,
+            twitch_channel=twitch_channel or s.live_twitch_channel,
+            twitch_token_path=s.twitch_token_path, stop=stop,
             log=lambda msg: console.print(f"[dim]{msg}[/]")))
     except ChatSetupError as exc:
         console.print(f"[red]{exc}[/]")
@@ -157,3 +162,38 @@ def summary(session: str):
 def devices():
     """List video devices ffmpeg can capture (Windows: OBS Virtual Camera, capture cards)."""
     console.print(source.list_dshow_devices())
+
+
+@app.command("twitch-login")
+def twitch_login():
+    """Sign in to Twitch for live chat (once): enter the code shown at twitch.tv/activate."""
+    from pokepipe.live.twitch_api import TokenStore, TwitchApi, TwitchError
+
+    s = get_settings()
+    try:
+        api = TwitchApi(s.twitch_client_id, TokenStore(s.twitch_token_path))
+        code = api.start_device_login()
+        console.print(f"Open [bold]{code.verification_uri}[/] and enter "
+                      f"[bold]{code.user_code}[/] (valid {code.expires_in // 60} min)…")
+        webbrowser.open(code.verification_uri)
+        token = api.wait_for_login(code)
+    except TwitchError as exc:
+        console.print(f"[red]{exc}[/]")
+        raise typer.Exit(1) from exc
+    console.print(f"Signed in as [bold]{token.login}[/] ({', '.join(token.scopes)}) → "
+                  f"{s.twitch_token_path}")
+
+
+@app.command("twitch-status")
+def twitch_status():
+    """Who live chat is signed in to Twitch as, and with which permissions."""
+    from pokepipe.live.twitch_api import TokenStore, TwitchApi, TwitchError
+
+    s = get_settings()
+    try:
+        token = TwitchApi(s.twitch_client_id, TokenStore(s.twitch_token_path)).token()
+    except TwitchError as exc:
+        console.print(f"[red]{exc}[/]")
+        raise typer.Exit(1) from exc
+    console.print(f"Signed in as [bold]{token.login}[/] (id {token.user_id}); scopes: "
+                  f"{', '.join(token.scopes) or 'none'}")

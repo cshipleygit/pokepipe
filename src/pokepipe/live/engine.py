@@ -120,4 +120,8 @@ def run_chat(adapter: ChatAdapter, ctx: ChatContext, bus: EventBus,
         bus.publish(ChatAnswerEvent(platform=msg.platform, user=msg.user,
                                     command=command, text=text))
         if adapter.can_reply:
-            adapter.reply(f"@{msg.user} {text}")
+            try:
+                adapter.reply(text, msg)
+            except Exception as exc:  # a failed reply must not stop the chat
+                bus.publish(StatusEvent(state="live", message=f"{msg.platform} reply "
+                                        f"failed: {exc}"[:200]))

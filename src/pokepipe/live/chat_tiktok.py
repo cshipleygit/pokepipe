@@ -20,13 +20,11 @@ yet, it retries until they are, so `live run` can be started before going live.
 
 from __future__ import annotations
 
-import asyncio
-import queue
 import threading
 from collections.abc import Callable, Iterator
 from typing import Protocol
 
-from pokepipe.live.chat import ChatMessage
+from pokepipe.live.chat import ChatMessage, Emit, pump, sleep_unless_stopped, until_stopped
 
 PLATFORM = "tiktok"
 
@@ -123,28 +121,15 @@ class TikTokChat:
         self.connect = connect
 
     def messages(self) -> Iterator[ChatMessage]:
-        inbox: queue.Queue[ChatMessage | None] = queue.Queue()
-        worker = threading.Thread(target=lambda: asyncio.run(self._run(inbox)), daemon=True,
-                                  name="tiktok-chat")
-        worker.start()
-        while True:
-            try:
-                item = inbox.get(timeout=0.5)
-            except queue.Empty:
-                if self.stop.is_set():
-                    return
-                continue
-            if item is None:  # the worker gave up (fatal error) or was stopped
-                return
-            yield item
+        return pump(self._run, self.stop, "tiktok-chat")
 
-    def reply(self, text: str) -> None:  # pragma: no cover - can_reply is False
+    def reply(self, text: str, to: ChatMessage) -> None:  # pragma: no cover - can't reply
         raise NotImplementedError("TikTok chat is read-only here")
 
-    async def _run(self, inbox: queue.Queue) -> None:
+    async def _run(self, emit: Emit) -> None:
         def on_comment(user: str, text: str) -> None:
             if text.strip():
-                inbox.put(ChatMessage(PLATFORM, user, text.strip()))
+                emit(ChatMessage(PLATFORM, user, text.strip()))
 
         last_note = ""
 
@@ -153,40 +138,18 @@ class TikTokChat:
             last_note = f"TikTok chat: connected to @{self.unique_id}"
             self.log(last_note)
 
-        try:
-            while not self.stop.is_set():
-                try:
-                    conn = self.connect(self.unique_id, on_comment, on_connect,
-                                        self.sign_api_key)
-                    if await self._until_stopped(conn.run(), conn):
-                        return
-                    note = "TikTok chat: room closed; reconnecting when live again"
-                except Fatal as exc:
-                    self.log(f"TikTok chat stopped: {exc}")
+        while not self.stop.is_set():
+            try:
+                conn = self.connect(self.unique_id, on_comment, on_connect, self.sign_api_key)
+                if await until_stopped(conn.run(), self.stop, conn.close):
                     return
-                except Exception as exc:  # network, signing, offline: try again later
-                    note = f"TikTok chat: {explain(exc)}; retrying in {self.retry_seconds:.0f}s"
-                if note != last_note:  # don't repeat "not live yet" every 30 s
-                    self.log(note)
-                    last_note = note
-                await self._sleep(self.retry_seconds)
-        finally:
-            inbox.put(None)
-
-    async def _until_stopped(self, run, conn: Connection) -> bool:
-        """Run the connection until it ends; True if it ended because of `stop`."""
-        task = asyncio.ensure_future(run)
-        while not task.done():
-            if self.stop.is_set():
-                await conn.close()
-                task.cancel()
-                await asyncio.gather(task, return_exceptions=True)
-                return True
-            await asyncio.wait({task}, timeout=0.25)
-        task.result()  # re-raise what ended it
-        return False
-
-    async def _sleep(self, seconds: float) -> None:
-        end = asyncio.get_running_loop().time() + seconds
-        while not self.stop.is_set() and asyncio.get_running_loop().time() < end:
-            await asyncio.sleep(0.1)
+                note = "TikTok chat: room closed; reconnecting when live again"
+            except Fatal as exc:
+                self.log(f"TikTok chat stopped: {exc}")
+                return
+            except Exception as exc:  # network, signing, offline: try again later
+                note = f"TikTok chat: {explain(exc)}; retrying in {self.retry_seconds:.0f}s"
+            if note != last_note:  # don't repeat "not live yet" every 30 s
+                self.log(note)
+                last_note = note
+            await sleep_unless_stopped(self.retry_seconds, self.stop)

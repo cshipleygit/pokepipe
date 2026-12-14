@@ -76,9 +76,11 @@ class Settings(BaseSettings):
     ocr_recover: bool = False
 
     # Live mode (pokepipe live run): chat platforms to read, comma-separated
-    live_chat: str = "none"  # none | console | tiktok, e.g. "tiktok,console"
+    live_chat: str = "none"  # none | console | tiktok | twitch, e.g. "tiktok,twitch"
     live_tiktok_user: str | None = None  # your TikTok @handle, for TikTok LIVE chat
     tiktok_sign_api_key: str | None = None  # Euler Stream key: optional, raises limits
+    twitch_client_id: str | None = None  # dev.twitch.tv/console app, client type Public
+    live_twitch_channel: str | None = None  # default: the signed-in account's channel
 
     # Missed-card recovery agent (runs in the graph engine, before review)
     recover: bool = True
@@ -119,6 +121,10 @@ class Settings(BaseSettings):
     @property
     def tiktok_token_path(self) -> Path:
         return self.data_dir / "tiktok" / "token.json"
+
+    @property
+    def twitch_token_path(self) -> Path:
+        return self.data_dir / "twitch" / "token.json"
 
     @property
     def caption_extra_path(self) -> Path:

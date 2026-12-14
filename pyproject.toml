@@ -50,6 +50,8 @@ mcp = ["mcp>=2.3,<3"]
 # TikTok LIVE chat for `pokepipe live run --chat tiktok`: an unofficial reader (TikTok
 # has no official LIVE chat API). Modified AGPL-3.0, so optional and never bundled.
 tiktok-live = ["TikTokLive>=7,<8"]
+# Twitch chat for `pokepipe live run --chat twitch` (official API; EventSub WebSocket)
+twitch = ["websockets>=14,<18"]
 # Corner OCR (pokepipe.ocr), opt-in: RapidOCR with its models bundled (no download).
 ocr = ["rapidocr_onnxruntime>=1.2,<2"]
 

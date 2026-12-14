@@ -119,8 +119,8 @@ def test_make_adapters_parses_the_list_and_checks_setup():
     assert isinstance(both[1], ConsoleChat)
     with pytest.raises(ChatSetupError, match="@handle"):
         make_adapters("tiktok", ChatOptions())
-    with pytest.raises(ChatSetupError, match="unknown chat twitch"):
-        make_adapters("twitch", ChatOptions())
+    with pytest.raises(ChatSetupError, match="unknown chat youtube"):
+        make_adapters("youtube", ChatOptions())
 
 
 def test_display_name_prefers_the_nickname_then_the_handle():

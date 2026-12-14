@@ -488,7 +488,26 @@ wants other platforms too, so nothing on screen depends on the platform.
   - TikTokLive 7 names users `nickname` / `display_id`; older releases used
     `nick_name` / `unique_id`. A test using real library objects runs whenever the
     extra is installed.
-  - Next platform: Twitch (see the open decisions).
+  - **Twitch** (`chat_twitch.py`, `twitch_api.py`, extra `[twitch]` = `websockets`),
+    built 2026-12-14 against Twitch's documented API, **not yet run against Twitch**
+    (its docs host isn't reachable from the build sandbox; the first
+    `live twitch-login` and stream are the check). It follows Twitch's recommended
+    path, not IRC:
+    - Sign-in: device code flow for a **Public** app (`TWITCH_CLIENT_ID`, no secret on
+      the PC). Scopes `user:read:chat` + `user:write:chat`. Token in
+      `data/twitch/token.json`, validated on start. Refresh tokens are single-use, so
+      refreshes go through one lock (replies and the session run on different threads)
+      and are skipped if another thread already refreshed.
+    - Reading: an EventSub WebSocket. On `session_welcome`, subscribe to
+      `channel.chat.message` (condition broadcaster + reader). Silence longer than the
+      keepalive + 5 s means start a new session. `session_reconnect` moves without
+      resubscribing. `revocation` stops. Network errors back off 5 s → 2 min. Chat
+      message ids are de-duplicated.
+    - Replies: Send Chat Message, threaded on the asking message, ≤ 500 chars; AutoMod
+      or rate-limit drops are logged, not raised.
+    - Default channel is the signed-in account's; `--twitch-channel` for another.
+    - `classify()` is pure. Tests: HTTP with `responses`, sockets scripted, and one
+      scratch run against a real local `websockets` server (welcome, chat, reconnect).
 - **Frames:** `source.py` replays a file at real speed (`--replay`, how it's developed)
   or captures anything ffmpeg opens (`--format dshow --input "video=OBS Virtual Camera"`,
   a capture card, `srt://…`). 4 fps, longest side 960, frame time = index / fps like
@@ -1025,6 +1044,10 @@ pokepipe live run --set me6 --format dshow --input "video=OBS Virtual Camera"  #
 pokepipe live run --set me6 --replay video.mp4 [--speed 0] [--chat console]  # same, from a file
 pokepipe live run --set me6 --input ... --chat tiktok --tiktok-user @you  # + TikTok chat
 pip install -e .[tiktok-live]             # TikTok LIVE chat reader (unofficial, optional)
+pip install -e .[twitch]                  # Twitch chat (official API, EventSub WebSocket)
+pokepipe live twitch-login                # once: sign in with a code at twitch.tv/activate
+pokepipe live twitch-status               # who live chat is signed in as, and its scopes
+pokepipe live run --set me6 --input ... --chat tiktok,twitch   # both chats at once
 pokepipe live devices                     # capture devices ffmpeg sees (Windows)
 pokepipe live summary <session>           # what a finished session named on stream
 pokepipe mcp serve                        # read-only MCP server (stdio) for Claude Desktop
@@ -1054,9 +1077,9 @@ ruff check src tests
   a light fine-tune — measure on real footage first.
 - Stage 5: narration uses `claude-opus-5-5` (≈ $0.04 per post). Revisit only if
   cost matters, by measuring script quality against a cheaper model.
-- Stage 9: second live platform. Suggested Twitch: official free chat (IRC/EventSub, a
-  bot can post), dual-format vertical + horizontal in one stream since 2026-06 (Enhanced
-  Broadcasting, NVENC, Aitum Vertical canvas), a large Pokémon TCG category. YouTube:
+- Stage 9: platforms. Twitch was chosen second (official free chat, a bot can post;
+  dual-format vertical + horizontal in one stream since 2026-06 via Enhanced
+  Broadcasting + Aitum Vertical; a large Pokémon TCG category). YouTube would be third:
   vertical lives reach the Shorts feed, but chat needs OAuth and costs quota.
 - Creator profiles: per-creator style guide, voice, intro and collection, kept out
   of the public repo (profile *system* in code, profile *contents* gitignored).
