@@ -11,6 +11,7 @@ the same formats offline detection uses (`session.py`).
 
 from __future__ import annotations
 
+import queue
 import threading
 import time
 from collections.abc import Callable, Iterable, Iterator
@@ -22,7 +23,7 @@ from pokepipe.live.bus import EventBus
 from pokepipe.live.chat import ChatAdapter, ChatContext, answer
 from pokepipe.live.events import ChatAnswerEvent, StatusEvent
 from pokepipe.live.segmenter import LiveSegmenter
-from pokepipe.live.tracker import LiveTracker
+from pokepipe.live.tracker import Fix, FixError, LiveTracker
 
 
 class Matcher(Protocol):
@@ -56,10 +57,25 @@ class LiveEngine:
         self.clock = clock
         self.results: list[FrameResult] = []
         self.max_lag = 0.0
+        # Fixes from the dock (server thread), applied here between batches so the
+        # tracker is only ever touched by this thread.
+        self.fixes: queue.Queue[Fix] = queue.Queue()
 
     def _publish(self, events) -> None:
         for event in events:
             self.bus.publish(event)
+
+    def apply_fixes(self, now: float) -> None:
+        while True:
+            try:
+                fix = self.fixes.get_nowait()
+            except queue.Empty:
+                return
+            try:
+                self._publish(self.tracker.correct(fix, now))
+            except FixError as exc:
+                self.bus.publish(StatusEvent(state="live", message=f"fix ignored: {exc}",
+                                             time=round(now, 2)))
 
     def step(self, result: FrameResult) -> None:
         """One matched frame through the segmenter and tracker."""
@@ -88,6 +104,7 @@ class LiveEngine:
             for result in self.matcher.match_batch(batch):
                 self.step(result)
                 now = result.time
+            self.apply_fixes(now)
             # How far the newest processed frame trails the feed.
             lag = self.clock() - t0 - now
             self.max_lag = max(self.max_lag, lag)
@@ -100,6 +117,7 @@ class LiveEngine:
 
     def finish(self) -> None:
         last = self.results[-1].time if self.results else 0.0
+        self.apply_fixes(last)
         for change in self.segmenter.flush():
             self._publish(self.tracker.on_change(change, last))
         self._publish(self.tracker.finish(last))

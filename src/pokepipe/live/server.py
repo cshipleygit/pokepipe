@@ -8,6 +8,11 @@ every platform the stream goes to.
 - `/dock`: what the stream didn't name, for the streamer (an OBS custom dock)
 - `/api/state`: the current snapshot; `/events?since=N`: server-sent events after N
 - `/cards/<id>.png`: reference scans of the set's cards
+- `POST /api/reveals/<id>/fix`: the dock's corrections, queued for the engine
+
+Writes need the `X-Pokepipe: 1` header, as in the control room: a web page on another
+site can't add it without a CORS preflight this server never approves, so a page open
+in the PC's browser can't send fixes to this loopback-only server.
 """
 
 from __future__ import annotations
@@ -15,15 +20,25 @@ from __future__ import annotations
 import asyncio
 from collections.abc import AsyncIterator, Awaitable, Callable
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 
+from pokepipe.cards.models import Card
 from pokepipe.live.bus import EventBus
+from pokepipe.live.tracker import Fix
 
 STATIC_DIR = Path(__file__).parent / "static"
 NO_CACHE = {"Cache-Control": "no-cache"}
+CSRF_HEADER = "x-pokepipe"
+
+
+class FixBody(BaseModel):
+    action: Literal["confirm", "change", "reject"]
+    card_id: str | None = None
 
 
 async def event_stream(bus: EventBus, since: int,
@@ -50,9 +65,15 @@ async def event_stream(bus: EventBus, since: int,
         bus.unsubscribe(queue)
 
 
-def create_app(bus: EventBus, image_path: Callable[[str], Path], card_ids: set[str]) -> FastAPI:
-    """`image_path` maps a card id to its scan (`SetCache.image_path`)."""
+def create_app(bus: EventBus, image_path: Callable[[str], Path], cards: dict[str, Card],
+               on_fix: Callable[[Fix], None] | None = None) -> FastAPI:
+    """`image_path` maps a card id to its scan (`SetCache.image_path`); `on_fix` queues
+    a dock correction for the engine (None: fixes are refused)."""
     app = FastAPI(title="pokepipe live", docs_url=None, redoc_url=None)
+    card_ids = set(cards)
+    card_list = sorted(
+        ({"id": c.id, "name": c.name, "number": c.number, "rarity": c.rarity}
+         for c in cards.values()), key=lambda c: (c["name"], c["number"]))
 
     def page(name: str) -> FileResponse:
         return FileResponse(STATIC_DIR / name, headers=NO_CACHE)
@@ -80,6 +101,27 @@ def create_app(bus: EventBus, image_path: Callable[[str], Path], card_ids: set[s
             media_type="text/event-stream",
             headers={**NO_CACHE, "X-Accel-Buffering": "no"},
         )
+
+    @app.get("/api/cards")
+    def card_choices():
+        """The set's checklist, for the dock's "it's another card" picker."""
+        return card_list
+
+    @app.post("/api/reveals/{reveal_id}/fix", status_code=202)
+    def fix(reveal_id: int, body: FixBody, request: Request):
+        if request.headers.get(CSRF_HEADER) != "1":
+            raise HTTPException(403, "missing X-Pokepipe header")
+        if on_fix is None:
+            raise HTTPException(409, "this session doesn't take fixes")
+        snap = bus.snapshot()
+        if snap.status.state == "ended":
+            raise HTTPException(409, "the session has ended: fix it in the review")
+        if reveal_id not in snap.reveals:
+            raise HTTPException(404, "no such card showing")
+        if body.action == "change" and body.card_id not in card_ids:
+            raise HTTPException(422, "pick a card from this set")
+        on_fix(Fix(reveal_id, body.action, body.card_id if body.action == "change" else None))
+        return {"queued": True}
 
     @app.get("/cards/{card_id}.png")
     def card_image(card_id: str):

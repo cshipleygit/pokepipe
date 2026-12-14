@@ -15,6 +15,11 @@ rules wherever they apply, so the stream and the post-stream review agree:
   stream, in a group that isn't a pack yet, is a repeat until the group proves to be
   a pack; then it's re-judged as a copy.
 
+The streamer can fix a card from the dock (`Fix`): confirm an unsure one (it's then
+named on stream), say it's another card, or reject a false detection. Fixes are
+applied by the engine thread between frames, recorded in `fixes`, and every count,
+pack slot and re-show label is recomputed from the corrected reveals.
+
 Known gap, on purpose: a reverse-holo copy of a card already in the pack (Tornadus in
 Delta Reign's pack 10) looks like a re-show here, as it does to offline detection.
 The recovery agent and the review after the stream catch it; the stream doesn't.
@@ -24,11 +29,13 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import Literal
 
 from pokepipe.cards import rarity
 from pokepipe.cards.models import Card
 from pokepipe.cards.service import is_decoy
 from pokepipe.detection.models import Pull
+from pokepipe.detection.segment import Segment
 from pokepipe.detection.service import pull_from_segment
 from pokepipe.live.events import (
     ChaseCard,
@@ -86,19 +93,39 @@ class TrackerParams:
     milestone_step: int = 25  # celebrate every this many card numbers
 
 
+@dataclass(frozen=True)
+class Fix:
+    """A streamer's correction from the dock."""
+
+    reveal_id: int
+    action: Literal["confirm", "change", "reject"]
+    card_id: str | None = None  # for "change"
+    time: float = 0.0  # stream time it was applied (filled in by the tracker)
+    start: float | None = None  # the card's showing, to match it to a pull later
+    end: float | None = None
+    detected_card_id: str | None = None  # what detection saw
+
+
 @dataclass
 class _Reveal:
     id: int
+    segment: Segment
     pull: Pull
     group: _Group
     repeat: bool = False
     position: int | None = None
     trusted: bool = False
     why_not: str = ""
-    counted: bool = False  # added to this stream's progress
+    counted: bool = False  # adds its card to this stream's progress
     new_card: bool = False
     final: bool = False
+    card_override: str | None = None  # the streamer said it's this card
+    decided: Literal["confirm", "reject"] | None = None  # the streamer's call
     sent: RevealEvent | None = None
+
+    @property
+    def rejected(self) -> bool:
+        return self.decided == "reject"
 
 
 @dataclass
@@ -109,8 +136,8 @@ class _Group:
     closed: bool = False
 
     def members(self) -> list[_Reveal]:
-        """Cards that take a slot (not re-shows)."""
-        return [r for r in self.reveals if not r.repeat]
+        """Cards that take a slot (not re-shows, not rejected)."""
+        return [r for r in self.reveals if not r.repeat and not r.rejected]
 
 
 @dataclass(frozen=True)
@@ -122,6 +149,10 @@ class SetContext:
     owned_card_ids: frozenset[str] = frozenset()  # any printing, from the collection
     base_card_ids: frozenset[str] = frozenset()  # numbered within the printed total
     price_of: Callable[[Card], float | None] = lambda card: None
+
+
+class FixError(ValueError):
+    pass
 
 
 class LiveTracker:
@@ -137,18 +168,22 @@ class LiveTracker:
         self._by_key: dict[int, _Reveal] = {}
         self._groups: list[_Group] = []
         self._packs = 0
-        self._session_ids: set[str] = set()  # cards counted this stream
-        self._seen: set[str] = set()  # cards shown at all this stream
+        self._hit_ids = frozenset(c for c, card in ctx.cards.items()
+                                  if rarity.is_special(card.rarity))
+        self.fixes: list[Fix] = []
 
     # --- public -------------------------------------------------------------------
 
+    def session_ids(self) -> frozenset[str]:
+        """Cards counted this stream (trusted or confirmed, not re-shows or rejected)."""
+        return frozenset(r.pull.card_id for r in self._by_key.values() if r.counted)
+
     def owned_ids(self) -> frozenset[str]:
-        return self.ctx.owned_card_ids | self._session_ids
+        return self.ctx.owned_card_ids | self.session_ids()
 
     def hits(self) -> tuple[int, int]:
         """(owned, total) Double Rare-and-up card numbers."""
-        hits = {c for c, card in self.ctx.cards.items() if rarity.is_special(card.rarity)}
-        return len(hits & self.owned_ids()), len(hits)
+        return len(self._hit_ids & self.owned_ids()), len(self._hit_ids)
 
     def chase(self, pulled: str | None = None) -> ChaseEvent:
         """The rarest missing cards, most valuable first within a rarity."""
@@ -168,14 +203,15 @@ class LiveTracker:
         return [self.progress(), self.chase()]
 
     def progress(self) -> ProgressEvent:
-        owned = self.ctx.owned_card_ids | self._session_ids
+        session = self.session_ids()
+        owned = self.ctx.owned_card_ids | session
         return ProgressEvent(
             set_name=self.ctx.set_name,
             owned=len(owned & self.ctx.cards.keys()),
             total=len(self.ctx.cards),
             base_owned=len(owned & self.ctx.base_card_ids),
             base_total=len(self.ctx.base_card_ids),
-            new_this_stream=len(self._session_ids - self.ctx.owned_card_ids),
+            new_this_stream=len(session - self.ctx.owned_card_ids),
         )
 
     def on_change(self, change: SegmentChange, now: float) -> list[Event]:
@@ -192,10 +228,38 @@ class LiveTracker:
         reveal = self._by_key.get(change.key)
         if reveal is None:
             return events
-        reveal.pull = pull_from_segment(seg, self.ctx.cards[seg.card_id], self.frame_size)
+        reveal.segment = seg
+        reveal.pull = self._pull(reveal)
         reveal.group.last_activity = max(reveal.group.last_activity, seg.end)
         reveal.final = change.kind == "closed"
         events += self._judge(reveal, now)
+        return events
+
+    def correct(self, fix: Fix, now: float) -> list[Event]:
+        """Apply a streamer's fix. Raises FixError for an unknown card or reveal."""
+        r = self._by_key.get(fix.reveal_id)
+        if r is None:
+            raise FixError(f"no card showing {fix.reveal_id}")
+        before_count = len(r.group.members())
+        if fix.action == "change":
+            if fix.card_id not in self.ctx.cards:
+                raise FixError(f"{fix.card_id!r} is not in {self.ctx.set_name}")
+            r.card_override, r.decided = fix.card_id, "confirm"
+            r.counted = False  # re-counted below as the right card
+        elif fix.action == "confirm":
+            r.decided = "confirm"
+        elif fix.action == "reject":
+            r.decided = "reject"
+        else:
+            raise FixError(f"unknown action {fix.action!r}")
+        self.fixes.append(Fix(fix.reveal_id, fix.action, fix.card_id, round(now, 2),
+                              round(r.segment.start, 3), round(r.segment.end, 3),
+                              r.segment.card_id))
+        r.pull = self._pull(r)
+        events = self._relabel(r.group, now)
+        if r.group.pack and len(r.group.members()) != before_count:
+            events.append(self._pack_event(r.group, "closed" if r.group.closed else "opened",
+                                           now))
         return events
 
     def tick(self, now: float) -> list[Event]:
@@ -213,41 +277,59 @@ class LiveTracker:
 
     # --- internals ----------------------------------------------------------------
 
+    def _pull(self, r: _Reveal) -> Pull:
+        card = self.ctx.cards[r.card_override or r.segment.card_id]
+        return pull_from_segment(r.segment, card, self.frame_size)
+
     def _open_reveal(self, change: SegmentChange, now: float) -> list[Event]:
-        events: list[Event] = []
         seg = change.segment
         group = self._groups[-1] if self._groups else None
         if group is None or group.closed:
             group = _Group(last_activity=seg.end)
             self._groups.append(group)
-        reveal = _Reveal(id=change.key, pull=pull_from_segment(
+        reveal = _Reveal(id=change.key, segment=seg, pull=pull_from_segment(
             seg, self.ctx.cards[seg.card_id], self.frame_size), group=group)
-        in_group = any(r.pull.card_id == seg.card_id for r in group.reveals)
-        reveal.repeat = in_group or (group.pack is None and seg.card_id in self._seen)
         group.reveals.append(reveal)
         self._by_key[change.key] = reveal
-        self._seen.add(seg.card_id)
-        if group.pack is not None and not reveal.repeat:
-            reveal.position = len(group.members())
-        elif group.pack is None and len({r.pull.card_id for r in group.reveals}) \
-                >= self.params.min_pack_cards:
-            events += self._make_pack(group, now)
-        return events
+        if group.pack is None and len({r.pull.card_id for r in group.reveals
+                                       if not r.rejected}) >= self.params.min_pack_cards:
+            self._packs += 1
+            group.pack = self._packs
+            # Cards that looked like re-shows of earlier packs are copies after all.
+            return [self._pack_event(group, "opened", now),
+                    *self._relabel(group, now, skip=reveal)]
+        self._label(group)
+        return []
 
-    def _make_pack(self, group: _Group, now: float) -> list[Event]:
-        """The group has enough different cards to be a pack: number it, and re-judge
-        cards that looked like re-shows of earlier packs (they're copies after all)."""
-        self._packs += 1
-        group.pack = self._packs
+    def _label(self, group: _Group) -> None:
+        """Re-show flags and slot positions for a group, from its (corrected) cards.
+
+        In a pack, a card is a re-show only if it already appeared in the same pack. In a
+        group that isn't a pack (yet), a card seen anywhere earlier this stream is one."""
+        before = self._groups[:self._groups.index(group)]
+        earlier = {r.pull.card_id for g in before for r in g.reveals if not r.rejected}
         seen_here: set[str] = set()
         for r in group.reveals:
-            r.repeat = r.pull.card_id in seen_here
-            seen_here.add(r.pull.card_id)
-        for i, r in enumerate(group.members(), 1):
-            r.position = i
-        events: list[Event] = [self._pack_event(group, "opened", now)]
+            if r.rejected:
+                r.repeat, r.position = False, None
+                continue
+            card = r.pull.card_id
+            r.repeat = card in seen_here or (group.pack is None and card in earlier)
+            seen_here.add(card)
+        position = 0
         for r in group.reveals:
-            if r.sent is not None:  # the newest one is judged by the caller
+            if group.pack is not None and not r.repeat and not r.rejected:
+                position += 1
+                r.position = position
+            else:
+                r.position = None
+
+    def _relabel(self, group: _Group, now: float, skip: _Reveal | None = None) -> list[Event]:
+        """Re-label a group and re-judge its cards (`skip`: judged by the caller)."""
+        self._label(group)
+        events: list[Event] = []
+        for r in group.reveals:
+            if r is not skip and r.sent is not None:
                 events += self._judge(r, now)
         return events
 
@@ -259,37 +341,48 @@ class LiveTracker:
         return PackEvent(phase=phase, index=group.pack, cards=len(group.members()),
                          expected=self.params.cards_per_pack, time=round(now, 2))
 
+    def _trust(self, r: _Reveal) -> tuple[bool, str]:
+        if r.decided == "reject":
+            return False, "you said this isn't a card"
+        if r.decided == "confirm":
+            return True, ""
+        return trust(r.pull, self.policy)
+
     def _judge(self, r: _Reveal, now: float) -> list[Event]:
         events: list[Event] = []
-        ok, why = trust(r.pull, self.policy)
-        r.trusted, r.why_not = ok, why
-        card_id = r.pull.card_id
+        r.trusted, r.why_not = self._trust(r)
         if not r.counted:
-            r.new_card = card_id not in self.ctx.owned_card_ids | self._session_ids
-        if ok and not r.repeat and not r.counted:
-            r.counted = True
-            if card_id not in self.owned_ids():
-                on_board = {c.card_id for c in self.chase().cards}
-                before, hits_before = self.progress(), self.hits()
-                self._session_ids.add(card_id)
-                after = self.progress()
-                events.append(after)
-                for m in milestones(before, after, hits_before, self.hits(),
-                                    self.params.milestone_step):
-                    events.append(m.model_copy(update={"time": round(now, 2)}))
-                if card_id in on_board:
-                    events.append(self.chase(pulled=card_id))
-            else:
-                self._session_ids.add(card_id)
+            r.new_card = r.pull.card_id not in self.owned_ids()
+        should_count = r.trusted and not r.repeat and not r.rejected
+        if should_count != r.counted:
+            events += self._recount(r, should_count, now)
         event = self._reveal_event(r, now)
-        last = r.sent
-        if last is None or self._differs(last, event):
+        if r.sent is None or self._differs(r.sent, event):
             r.sent = event
             events.insert(0, event)
         return events
 
+    def _recount(self, r: _Reveal, count: bool, now: float) -> list[Event]:
+        """Count or un-count a card; announce progress, milestones and the chase board."""
+        board = {c.card_id for c in self.chase().cards}
+        before, hits_before = self.progress(), self.hits()
+        r.counted = count
+        after = self.progress()
+        if after == before:
+            return []
+        events: list[Event] = [after]
+        if after.owned > before.owned:
+            events += [m.model_copy(update={"time": round(now, 2)}) for m in milestones(
+                before, after, hits_before, self.hits(), self.params.milestone_step)]
+        pulled = r.pull.card_id if count and r.pull.card_id in board else None
+        new_board = self.chase(pulled=pulled)
+        if pulled or {c.card_id for c in new_board.cards} != board:
+            events.append(new_board)
+        return events
+
     def _differs(self, a: RevealEvent, b: RevealEvent) -> bool:
-        keys = ("trusted", "repeat", "pack", "position", "final", "card_id", "new_card")
+        keys = ("trusted", "repeat", "pack", "position", "final", "card_id", "new_card",
+                "decided_by", "rejected")
         return any(getattr(a, k) != getattr(b, k) for k in keys) or \
             abs(a.confidence - b.confidence) >= self.params.confidence_step
 
@@ -301,5 +394,6 @@ class LiveTracker:
             price_usd=self.ctx.price_of(card), new_card=r.new_card, repeat=r.repeat,
             pack=r.group.pack, position=r.position, trusted=r.trusted, why_not=r.why_not,
             confidence=r.pull.confidence, lead=lead(r.pull), final=r.final,
-            time=round(now, 2),
+            decided_by="you" if r.decided else "auto", rejected=r.rejected,
+            detected_card_id=r.segment.card_id, time=round(now, 2),
         )

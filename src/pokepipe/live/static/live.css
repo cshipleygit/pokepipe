@@ -169,3 +169,13 @@ body.page { background: var(--bg); padding: 16px; font-size: 15px; line-height: 
 .row.hit { border-color: #8fd3ff; }
 .links li { margin: 6px 0; }
 .links a { color: var(--accent); word-break: break-all; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.btn { font: 600 13px/1 var(--body); color: var(--ink); background: #26262f; border: 1px solid var(--line);
+  border-radius: 99px; padding: 7px 12px; cursor: pointer; }
+.btn:hover { border-color: var(--muted); }
+.btn.ok { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.bad { color: #ff8a8a; }
+.picker { display: flex; gap: 6px; width: 100%; }
+.picker input { flex: 1; min-width: 0; font: 14px var(--body); color: var(--ink); background: #101015;
+  border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.picker input.bad { border-color: #ff6b6b; }

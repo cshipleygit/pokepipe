@@ -93,16 +93,15 @@ def run(
     folder = s.data_dir / "live" / session_id(name=name)
     bus = EventBus(folder / "events.jsonl")
     cache = SetCache(s.sets_dir, set_id)
-    server = uvicorn.Server(uvicorn.Config(
-        create_app(bus, cache.image_path, set(ctx.cards)), host="127.0.0.1", port=port,
-        log_level="warning"))
-    threading.Thread(target=server.run, daemon=True, name="live-server").start()
-
     console.print("Loading CLIP…")
     embedder = OpenClipEmbedder(s.clip_model, s.clip_pretrained, fit=s.clip_fit)
     index = cards_service.load_index(s.sets_dir, set_id, embedder.model_tag)
-    engine = LiveEngine(FrameMatcher(embedder, index), LiveSegmenter(),
-                        LiveTracker(ctx, frame_size, s.auto_policy()), bus)
+    tracker = LiveTracker(ctx, frame_size, s.auto_policy())
+    engine = LiveEngine(FrameMatcher(embedder, index), LiveSegmenter(), tracker, bus)
+    server = uvicorn.Server(uvicorn.Config(
+        create_app(bus, cache.image_path, ctx.cards, on_fix=engine.fixes.put),
+        host="127.0.0.1", port=port, log_level="warning"))
+    threading.Thread(target=server.run, daemon=True, name="live-server").start()
 
     # One cooldown per platform, so a busy TikTok chat can't starve Twitch's answers.
     for adapter in adapters:
@@ -124,7 +123,7 @@ def run(
 
     pulls = offline_pulls(engine.results, set_id, s.sets_dir, index.model_tag, frame_size,
                           fps, video=str(replay.resolve()) if replay else "")
-    write_session(folder, bus.snapshot(), engine.results, pulls)
+    write_session(folder, bus.snapshot(), engine.results, pulls, tracker.fixes)
     bus.close()
     _print_summary(bus.snapshot(), engine.max_lag)
     console.print(f"→ {folder}")

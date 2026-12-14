@@ -12,45 +12,127 @@
   <p><span id="status" class="status">starting</span> <span id="status-msg" class="muted"></span></p>
 
   <h2>Needs a check <span id="check-count" class="muted"></span></h2>
-  <p class="muted small">Cards the stream didn't name because detection wasn't sure. They
-    stay pending for the review after the stream.</p>
+  <p class="muted small">Cards the stream didn't name because detection wasn't sure. Fix them
+    here and they show on stream; anything left is settled in the review afterwards.</p>
   <div id="check" class="rows"></div>
 
   <h2>This stream <span id="pulled-count" class="muted"></span></h2>
   <div id="pulled" class="rows"></div>
 
+  <h2 id="removed-title" hidden>Removed</h2>
+  <div id="removed" class="rows"></div>
+
   <h2>Chat</h2>
   <div id="answers" class="rows"></div>
+
+  <datalist id="card-list"></datalist>
 
   <script type="module">
     import { apply, connect, el, money } from "/static/live.js";
     let state = null;
+    let cards = [];
+    const busy = new Set(); // reveal ids with a fix on its way
 
-    function row(r, extra) {
+    fetch("/api/cards").then((r) => r.json()).then((list) => {
+      cards = list;
+      document.getElementById("card-list").replaceChildren(...list.map((c) => {
+        const o = document.createElement("option");
+        o.value = `${c.name} #${c.number}`;
+        o.label = c.rarity || "";
+        return o;
+      }));
+    });
+
+    async function fix(id, action, cardId) {
+      busy.add(id);
+      draw();
+      const r = await fetch(`/api/reveals/${id}/fix`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Pokepipe": "1" },
+        body: JSON.stringify({ action, card_id: cardId || null }),
+      });
+      if (!r.ok) {
+        busy.delete(id);
+        const detail = await r.json().then((j) => j.detail).catch(() => null);
+        document.getElementById("status-msg").textContent = `Fix refused: ${detail || r.status}`;
+        draw();
+      }
+      setTimeout(() => { busy.delete(id); draw(); }, 4000); // the update normally lands first
+    }
+
+    function picker(r) {
+      const box = el("div", "picker");
+      const input = el("input");
+      input.setAttribute("list", "card-list");
+      input.placeholder = "Card name…";
+      const go = el("button", "btn", "Use");
+      go.onclick = () => {
+        const want = input.value.trim().toLowerCase();
+        const card = cards.find((c) => `${c.name} #${c.number}`.toLowerCase() === want);
+        if (!card) { input.classList.add("bad"); return; }
+        fix(r.id, "change", card.id);
+      };
+      input.onkeydown = (e) => { if (e.key === "Enter") go.onclick(); };
+      box.append(input, go);
+      return box;
+    }
+
+    function actions(r, kind) {
+      const box = el("div", "actions");
+      if (busy.has(r.id)) { box.append(el("span", "muted small", "saving…")); return box; }
+      const btn = (label, cls, onclick) => {
+        const b = el("button", `btn ${cls}`, label); b.onclick = onclick; return b;
+      };
+      const other = btn("Other card…", "", () => {
+        box.replaceChildren(picker(r));
+        box.querySelector("input").focus();
+      });
+      if (kind === "check") {
+        box.append(btn("Right", "ok", () => fix(r.id, "confirm")), other,
+                   btn("Not a card", "bad", () => fix(r.id, "reject")));
+      } else if (kind === "pulled") {
+        const wrong = btn("Wrong", "", () => box.replaceChildren(
+          other, btn("Not a card", "bad", () => fix(r.id, "reject"))));
+        box.append(wrong);
+      } else {
+        box.append(btn("Undo", "", () => fix(r.id, "confirm")));
+      }
+      return box;
+    }
+
+    function row(r, extra, kind) {
       const node = el("div", `row${r.hit ? " hit" : ""}`);
       const img = el("img"); img.src = r.image; img.alt = "";
       const text = el("div", "grow");
+      const fixed = r.decided_by === "you" ? (r.detected_card_id !== r.card_id ? "fixed by you" : "confirmed by you") : null;
       text.append(el("div", null, `${r.name} #${r.number}`),
                   el("div", "muted small", [r.rarity, r.pack ? `pack ${r.pack}` : "no pack yet",
-                     r.new_card ? "new" : null, money(r.price_usd)].filter(Boolean).join(" · ")));
+                     r.new_card ? "new" : null, money(r.price_usd), fixed].filter(Boolean).join(" · ")));
       if (extra) text.append(el("div", "why", extra));
+      if (kind) text.append(actions(r, kind));
       node.append(img, text);
       return node;
     }
 
     function draw() {
       const s = state.status;
+      const live = s.state !== "ended";
       const badge = document.getElementById("status");
       badge.textContent = s.state; badge.className = `status ${s.state}`;
       document.getElementById("status-msg").textContent = s.message || "";
       const reveals = Object.values(state.reveals).sort((a, b) => b.id - a.id);
-      const check = reveals.filter((r) => r.final && !r.trusted && !r.repeat);
+      const check = reveals.filter((r) => r.final && !r.trusted && !r.repeat && !r.rejected);
       const pulled = reveals.filter((r) => r.trusted && !r.repeat);
+      const removed = reveals.filter((r) => r.rejected);
       document.getElementById("check-count").textContent = check.length || "";
       document.getElementById("pulled-count").textContent = pulled.length || "";
       document.getElementById("check").replaceChildren(
-        ...check.map((r) => row(r, r.why_not)));
-      document.getElementById("pulled").replaceChildren(...pulled.slice(0, 40).map((r) => row(r)));
+        ...check.map((r) => row(r, r.why_not, live && "check")));
+      document.getElementById("pulled").replaceChildren(
+        ...pulled.slice(0, 40).map((r) => row(r, null, live && "pulled")));
+      document.getElementById("removed-title").hidden = !removed.length;
+      document.getElementById("removed").replaceChildren(
+        ...removed.map((r) => row(r, null, live && "removed")));
       document.getElementById("answers").replaceChildren(...[...state.answers].reverse().map((a) => {
         const node = el("div", "row");
         node.append(el("div", "grow", `${a.platform} @${a.user} !${a.command}: ${a.text}`));

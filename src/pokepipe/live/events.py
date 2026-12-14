@@ -40,6 +40,9 @@ class RevealEvent(BaseModel):
     confidence: float
     lead: float | None
     final: bool = False
+    decided_by: Literal["auto", "you"] = "auto"  # "you": fixed from the dock
+    rejected: bool = Field(False, description="the streamer said it isn't a card")
+    detected_card_id: str = Field("", description="what detection saw, before any fix")
     time: float = Field(description="seconds since the stream started")
 
 

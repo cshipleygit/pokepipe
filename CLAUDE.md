@@ -539,6 +539,25 @@ wants other platforms too, so nothing on screen depends on the platform.
   `LiveSnapshot` and fans out to SSE. Overlays fetch `/api/state`, then
   `/events?since=seq`, so a reloaded browser source doesn't replay alerts.
   127.0.0.1 only. `/cards/<id>.png` serves only ids in the set's checklist.
+- **Dock fixes** (2026-12-14): the dock's buttons send `POST /api/reveals/<id>/fix`
+  (`X-Pokepipe: 1` header as in the control room; 409 once the session ended):
+  - **Right** on an unsure card names it on stream;
+  - **Other card…** swaps it for another card of the set (the detected id is kept);
+  - **Not a card** frees its slot and its count; **Undo** reverses that.
+
+  The server only queues a `Fix`. The engine thread applies it between batches
+  (`tracker.correct`), so the tracker is never shared between threads. Counts derive
+  from each reveal's flags, and slots and re-show labels are recomputed for the group,
+  so un-counting is exact. Fixes are saved to `fixes.json` with each card's time span
+  for the handoff. Checked in Chromium: confirm, change and reject, each
+  round-tripping through API → engine → SSE.
+- **Overlay extras** (2026-12-14):
+  - milestones (every 25 card numbers, base set, every hit, full set) as a banner in
+    the alert queue;
+  - `widgets=chase`: the rarest missing cards, priciest first, crossed off when
+    pulled;
+  - `widgets=recap`: packs / cards / hits / new / market value (a lower bound) and
+    the top hits, for an ending scene.
 - **Session output** `data/live/<session>/`: `events.jsonl`, `session.json`,
   `frames.json` (the `--dump-frames` format), `pulls.json` (the same frames through
   offline detection's rules; for a replay it names the file and can be reviewed like

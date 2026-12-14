@@ -403,7 +403,8 @@ def test_server_serves_state_pages_and_only_the_sets_card_images(tmp_path):
     (tmp_path / "s-1.png").write_bytes(b"png")
     bus = EventBus()
     bus.publish(StatusEvent(state="live"))
-    app = create_app(bus, lambda cid: tmp_path / f"{cid}.png", {"s-1", "s-2"})
+    app = create_app(bus, lambda cid: tmp_path / f"{cid}.png",
+                     {k: v for k, v in CARDS.items() if k in ("s-1", "s-2")})
     client = TestClient(app)
     assert client.get("/api/state").json()["status"]["state"] == "live"
     for page in ("/", "/overlay", "/dock", "/static/overlay.js", "/static/live.js",
@@ -583,3 +584,128 @@ def test_completing_the_set_on_stream_celebrates_base_hits_and_full():
     for i, e in enumerate([*tracker.start(), *events], 1):
         snap.apply(Envelope(seq=i, event=e))
     assert snap.chase.cards == [] and len(snap.milestones) == 3
+
+
+# --- dock fixes -------------------------------------------------------------------------
+
+
+def _fixed(frames, fixes, owned=()):
+    """Drive frames, then apply fixes as the engine would; return (events, snapshot)."""
+    from pokepipe.live.tracker import Fix
+
+    tracker = LiveTracker(ctx(owned=owned), SIZE)
+    events, _ = drive(feed(frames), tracker)
+    for reveal_id, action, card in fixes:
+        events += tracker.correct(Fix(reveal_id, action, card), now=99.0)
+    snap = LiveSnapshot()
+    for i, e in enumerate([*tracker.start()[:0], *events], 1):
+        snap.apply(Envelope(seq=i, event=e))
+    return events, snap, tracker
+
+
+def test_confirming_an_unsure_card_names_it_and_counts_it():
+    frames = _pack(["s-1", "s-2"], 1.0) + show("s-3", 7.0, score=0.73, runner_up=0.69)
+    _, snap, tracker = _fixed(frames, [(2, "confirm", None)])
+    r = snap.reveals[2]
+    assert r.trusted and r.decided_by == "you" and r.why_not == ""
+    assert snap.needs_check() == [] and snap.progress.owned == 3
+    assert tracker.fixes[0].start == 7.0 and tracker.fixes[0].detected_card_id == "s-3"
+
+
+def test_rejecting_a_card_frees_its_slot_and_its_count():
+    frames = _pack(["s-1", "s-4", "s-2", "s-3"], 1.0)
+    events, snap, _ = _fixed(frames, [(1, "reject", None)])
+    assert snap.reveals[1].rejected and not snap.reveals[1].trusted
+    assert [(r.card_id, r.position) for r in sorted(snap.reveals.values(), key=lambda r: r.id)
+            if not r.rejected] == [("s-1", 1), ("s-2", 2), ("s-3", 3)]
+    assert snap.packs[1].cards == 3 and snap.progress.owned == 3
+    assert "s-4" in [c.card_id for c in snap.chase.cards]  # back on the board
+    assert snap.needs_check() == []
+
+
+def test_changing_a_card_moves_the_count_to_the_right_card():
+    frames = _pack(["s-1", "s-2", "s-3"], 1.0)
+    _, snap, _ = _fixed(frames, [(1, "change", "s-6")])
+    r = snap.reveals[1]
+    assert (r.card_id, r.detected_card_id, r.hit, r.trusted) == ("s-6", "s-2", True, True)
+    assert snap.progress.owned == 3 and snap.progress.new_this_stream == 3
+    assert "s-2" not in {x.card_id for x in snap.counted()}
+
+
+def test_rejecting_the_first_copy_makes_the_reshow_a_member():
+    frames = _pack(["s-1", "s-2", "s-3"], 1.0) + show("s-2", 12.0)
+    _, snap, _ = _fixed(frames, [(1, "reject", None)])
+    again = snap.reveals[3]
+    assert not again.repeat and again.position == 3 and again.trusted
+    assert snap.progress.owned == 3
+
+
+def test_bad_fixes_are_refused():
+    from pokepipe.live.tracker import Fix, FixError
+
+    tracker = LiveTracker(ctx(), SIZE)
+    drive(feed(_pack(["s-1", "s-2", "s-3"], 1.0)), tracker)
+    with pytest.raises(FixError):
+        tracker.correct(Fix(99, "confirm"), 1.0)
+    with pytest.raises(FixError):
+        tracker.correct(Fix(0, "change", "zz-1"), 1.0)
+
+
+def test_the_engine_applies_queued_fixes_between_batches():
+    from pokepipe.live.tracker import Fix
+
+    results = feed(_pack(["s-1", "s-2", "s-3"], 1.0), until=14)
+    bus = EventBus()
+    tracker = LiveTracker(ctx(), SIZE)
+    engine = LiveEngine(FakeMatcher(results), LiveSegmenter(), tracker, bus, clock=lambda: 0.0)
+
+    def frames():
+        for i, f in enumerate(frames_for(results)):
+            if i == 40:  # mid-stream: the dock rejects the second card, and a bad fix
+                engine.fixes.put(Fix(1, "reject"))
+                engine.fixes.put(Fix(77, "confirm"))
+            yield f
+
+    engine.run(frames())
+    snap = bus.snapshot()
+    assert snap.reveals[1].rejected and snap.packs[1].cards == 2
+    assert any("fix ignored" in env.event.message for env in bus.since(0)
+               if isinstance(env.event, StatusEvent))
+    assert [f.reveal_id for f in tracker.fixes] == [1]
+
+
+def test_fix_api_checks_header_card_and_session_state(tmp_path):
+    from pokepipe.live.tracker import Fix
+
+    got: list[Fix] = []
+    bus = EventBus()
+    events, _ = drive(feed(_pack(["s-1", "s-2", "s-3"], 1.0)))
+    for e in events:
+        bus.publish(e)
+    bus.publish(StatusEvent(state="live"))
+    client = TestClient(create_app(bus, lambda cid: tmp_path / "x.png", CARDS, on_fix=got.append))
+    h = {"X-Pokepipe": "1"}
+    assert client.post("/api/reveals/1/fix", json={"action": "reject"}).status_code == 403
+    assert client.post("/api/reveals/9/fix", json={"action": "reject"},
+                       headers=h).status_code == 404
+    assert client.post("/api/reveals/1/fix", json={"action": "change", "card_id": "zz"},
+                       headers=h).status_code == 422
+    assert client.post("/api/reveals/1/fix", json={"action": "smash"}, headers=h).status_code == 422
+    r = client.post("/api/reveals/1/fix", json={"action": "change", "card_id": "s-6"}, headers=h)
+    assert r.status_code == 202 and got == [Fix(1, "change", "s-6")]
+    assert client.post("/api/reveals/1/fix", json={"action": "confirm", "card_id": "s-6"},
+                       headers=h).status_code == 202 and got[-1] == Fix(1, "confirm", None)
+    assert [c["id"] for c in client.get("/api/cards").json()][:2] == ["s-4", "s-3"]
+    bus.publish(StatusEvent(state="ended"))
+    assert client.post("/api/reveals/1/fix", json={"action": "reject"},
+                       headers=h).status_code == 409
+
+
+def test_fixes_are_saved_with_the_session(tmp_path):
+    from pokepipe.live.tracker import Fix
+
+    write_session(tmp_path, LiveSnapshot(), [], None,
+                  [Fix(3, "change", "s-6", 12.0, 10.0, 11.5, "s-2")])
+    saved = json.loads((tmp_path / "fixes.json").read_text())
+    assert saved == [{"reveal_id": 3, "action": "change", "card_id": "s-6", "time": 12.0,
+                      "start": 10.0, "end": 11.5, "detected_card_id": "s-2"}]

@@ -67,7 +67,8 @@ class LiveSnapshot(BaseModel):
     def needs_check(self) -> list[RevealEvent]:
         """Finished showings the stream never named: the streamer's dock lists them.
         Re-shows are left out: they're the same card again, not another one to check."""
-        return [r for r in self.reveals.values() if r.final and not r.trusted and not r.repeat]
+        return [r for r in self.reveals.values()
+                if r.final and not r.trusted and not r.repeat and not r.rejected]
 
     @classmethod
     def replay(cls, path: Path) -> LiveSnapshot:

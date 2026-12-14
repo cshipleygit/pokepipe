@@ -4,6 +4,8 @@
 - `session.json`: the final snapshot (`LiveSnapshot`, a fold of events.jsonl).
 - `frames.json`: every frame's top matches, the format `detect run --dump-frames`
   writes, so `review recall --frames-dir` can re-segment a stream offline.
+- `fixes.json`: the streamer's corrections from the dock, with stream times, so the
+  review after the stream can start from them (`handoff`).
 - `pulls.json`: the same frames through offline detection's rules (segment, decoys,
   re-shows, packs, layout). For a replay it names the replayed file, so it can be
   copied into `data/videos/<slug>/` and reviewed like any video. For a capture it
@@ -14,6 +16,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 
@@ -26,6 +29,7 @@ from pokepipe.detection.reshows import merge_reshows
 from pokepipe.detection.segment import SegmentParams
 from pokepipe.detection.service import build_pulls, infer_slots
 from pokepipe.live.bus import LiveSnapshot
+from pokepipe.live.tracker import Fix
 
 
 def session_id(now: datetime | None = None, name: str | None = None) -> str:
@@ -55,8 +59,10 @@ def offline_pulls(results: list[FrameResult], set_id: str, sets_root: Path, mode
 
 
 def write_session(folder: Path, snapshot: LiveSnapshot, results: list[FrameResult],
-                  pulls: PullsFile | None) -> None:
+                  pulls: PullsFile | None, fixes: list[Fix] | None = None) -> None:
     folder.mkdir(parents=True, exist_ok=True)
+    (folder / "fixes.json").write_text(json.dumps([asdict(f) for f in fixes or []], indent=2),
+                                       encoding="utf-8")
     (folder / "session.json").write_text(snapshot.model_dump_json(indent=2), encoding="utf-8")
     (folder / "frames.json").write_text(json.dumps(frames_rows(results)), encoding="utf-8")
     if pulls is not None:
