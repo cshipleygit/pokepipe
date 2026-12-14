@@ -534,3 +534,52 @@ def test_raw_frames_sizes_and_ffmpeg_input_args():
     args = source.input_args("video=OBS Virtual Camera", "dshow")
     assert args[-4:] == ["-f", "dshow", "-i", "video=OBS Virtual Camera"]
     assert "-rtbufsize" in args and "-f" not in source.input_args("srt://x", None)
+
+
+# --- milestones and the chase board ----------------------------------------------------
+
+
+def _progress(owned, total=200, base_owned=0, base_total=150):
+    return ProgressEvent(set_name="Sparks", owned=owned, total=total, base_owned=base_owned,
+                         base_total=base_total, new_this_stream=0)
+
+
+def test_milestones_mark_each_line_crossed_once():
+    from pokepipe.live.tracker import milestones
+
+    kinds = lambda b, a, hb=(0, 5), ha=(0, 5): [m.kind for m in milestones(b, a, hb, ha)]  # noqa: E731
+    assert kinds(_progress(24), _progress(25)) == ["count"]
+    assert milestones(_progress(24), _progress(26), (0, 5), (0, 5))[0].title == "25 cards!"
+    assert kinds(_progress(25), _progress(26)) == []
+    assert kinds(_progress(40, base_owned=149), _progress(41, base_owned=150)) == ["base"]
+    assert kinds(_progress(60), _progress(61), (4, 5), (5, 5)) == ["hits"]
+    assert kinds(_progress(199, base_owned=150), _progress(200, base_owned=150)) == ["full"]
+    assert kinds(_progress(199, base_owned=149), _progress(200, base_owned=150),
+                 (4, 5), (5, 5)) == ["base", "hits", "full"]  # no "200 cards!" beside "full"
+
+
+def test_chase_board_ranks_rarest_then_priciest_and_crosses_off_pulls():
+    from pokepipe.live.events import ChaseEvent, MilestoneEvent
+
+    tracker = LiveTracker(ctx(owned={"s-2"}, prices={"s-3": 2.0}), SIZE)
+    first = tracker.chase()
+    assert [c.card_id for c in first.cards] == ["s-6", "s-5", "s-4", "s-3", "s-1"]
+    assert (first.hits_left, first.hits_total) == (1, 1)
+    events, _ = drive(feed(_pack(["s-1", "s-3", "s-6"], 1.0)), tracker)
+    chases = [e for e in events if isinstance(e, ChaseEvent)]
+    assert [c.pulled for c in chases] == ["s-1", "s-3", "s-6"]
+    assert [c.card_id for c in chases[-1].cards] == ["s-5", "s-4"] and chases[-1].hits_left == 0
+    hits = [e for e in events if isinstance(e, MilestoneEvent)]
+    assert [m.kind for m in hits] == ["hits"] and hits[0].time > 0
+
+
+def test_completing_the_set_on_stream_celebrates_base_hits_and_full():
+    from pokepipe.live.events import MilestoneEvent
+
+    tracker = LiveTracker(ctx(owned={"s-1", "s-2", "s-3"}), SIZE)
+    events, _ = drive(feed(_pack(["s-4", "s-5", "s-6"], 1.0)), tracker)
+    assert [e.kind for e in events if isinstance(e, MilestoneEvent)] == ["base", "hits", "full"]
+    snap = LiveSnapshot()
+    for i, e in enumerate([*tracker.start(), *events], 1):
+        snap.apply(Envelope(seq=i, event=e))
+    assert snap.chase.cards == [] and len(snap.milestones) == 3

@@ -6,7 +6,9 @@
   <link rel="stylesheet" href="/static/live.css">
 </head>
 <!-- OBS browser source. Query options:
-     widgets=alert,pack,progress,chat   which parts to draw (default: all four)
+     widgets=alert,pack,progress,chat   which parts to draw (default: those four)
+                                        also: chase (rarest missing cards), recap (end
+                                        of stream: add it to an "ending" scene)
      layout=vertical|horizontal         1080x1920 (TikTok, Shorts) or 1920x1080
      alerts=notable|hits|all            notable = hits and cards new to the collection -->
 <body class="overlay">
@@ -30,6 +32,20 @@
   <section id="alert" class="widget alert-zone" hidden></section>
 
   <section id="chat" class="widget chat" hidden></section>
+
+  <section id="chase" class="widget chase" hidden>
+    <div class="chase-head">
+      <span class="chase-title">Chase</span>
+      <span id="chase-left" class="chase-left"></span>
+    </div>
+    <div id="chase-cards" class="chase-cards"></div>
+  </section>
+
+  <section id="recap" class="widget recap" hidden>
+    <div class="recap-title">Stream recap</div>
+    <div id="recap-stats" class="recap-stats"></div>
+    <div id="recap-hits" class="recap-hits"></div>
+  </section>
 
   <script type="module" src="/static/overlay.js"></script>
 </body>

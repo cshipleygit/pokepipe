@@ -30,11 +30,44 @@ from pokepipe.cards.models import Card
 from pokepipe.cards.service import is_decoy
 from pokepipe.detection.models import Pull
 from pokepipe.detection.service import pull_from_segment
-from pokepipe.live.events import PackEvent, ProgressEvent, RevealEvent
+from pokepipe.live.events import (
+    ChaseCard,
+    ChaseEvent,
+    MilestoneEvent,
+    PackEvent,
+    ProgressEvent,
+    RevealEvent,
+)
 from pokepipe.live.segmenter import SegmentChange
 from pokepipe.review.auto import AutoPolicy, lead, trust
 
-Event = RevealEvent | PackEvent | ProgressEvent
+Event = RevealEvent | PackEvent | ProgressEvent | MilestoneEvent | ChaseEvent
+
+
+def milestones(before: ProgressEvent, after: ProgressEvent, hits_before: tuple[int, int],
+               hits_after: tuple[int, int], step: int = 25) -> list[MilestoneEvent]:
+    """Lines crossed between two progress readings. Pure.
+
+    - every `step` card numbers (25, 50, ...);
+    - the base set (numbers up to the printed total) complete;
+    - every hit (Double Rare and up) owned;
+    - the whole set, secret rares included, complete."""
+    out = []
+    if step > 0 and after.owned // step > before.owned // step and after.owned < after.total:
+        mark = after.owned // step * step
+        out.append(MilestoneEvent(kind="count", title=f"{mark} cards!",
+                                  detail=f"{after.set_name}: {after.owned}/{after.total}"))
+    if after.base_total and before.base_owned < after.base_total == after.base_owned:
+        out.append(MilestoneEvent(kind="base", title="Base set complete!",
+                                  detail=f"All {after.base_total} of {after.set_name}"))
+    owned, total = hits_after
+    if total and hits_before[0] < total == owned:
+        out.append(MilestoneEvent(kind="hits", title="Every hit pulled!",
+                                  detail=f"All {total} hits of {after.set_name}"))
+    if after.total and before.owned < after.total == after.owned:
+        out.append(MilestoneEvent(kind="full", title="SET COMPLETE!",
+                                  detail=f"All {after.total} cards of {after.set_name}"))
+    return out
 
 
 @dataclass(frozen=True)
@@ -49,6 +82,8 @@ class TrackerParams:
     # Re-send a reveal while it's held up only when confidence moves this much
     # (trust, pack or position changes are always sent).
     confidence_step: float = 0.05
+    chase_size: int = 6  # cards on the chase board
+    milestone_step: int = 25  # celebrate every this many card numbers
 
 
 @dataclass
@@ -106,6 +141,31 @@ class LiveTracker:
         self._seen: set[str] = set()  # cards shown at all this stream
 
     # --- public -------------------------------------------------------------------
+
+    def owned_ids(self) -> frozenset[str]:
+        return self.ctx.owned_card_ids | self._session_ids
+
+    def hits(self) -> tuple[int, int]:
+        """(owned, total) Double Rare-and-up card numbers."""
+        hits = {c for c, card in self.ctx.cards.items() if rarity.is_special(card.rarity)}
+        return len(hits & self.owned_ids()), len(hits)
+
+    def chase(self, pulled: str | None = None) -> ChaseEvent:
+        """The rarest missing cards, most valuable first within a rarity."""
+        owned = self.owned_ids()
+        missing = [c for c in self.ctx.cards.values() if c.id not in owned]
+        missing.sort(key=lambda c: (-rarity.rank(c.rarity), -(self.ctx.price_of(c) or 0.0),
+                                    c.number.zfill(4)))
+        owned_hits, total_hits = self.hits()
+        return ChaseEvent(
+            cards=[ChaseCard(card_id=c.id, name=c.name, number=c.number, rarity=c.rarity,
+                             image=self.image_url(c.id), price_usd=self.ctx.price_of(c))
+                   for c in missing[:self.params.chase_size]],
+            hits_left=total_hits - owned_hits, hits_total=total_hits, pulled=pulled)
+
+    def start(self) -> list[Event]:
+        """What overlays need before the first card: progress and the chase board."""
+        return [self.progress(), self.chase()]
 
     def progress(self) -> ProgressEvent:
         owned = self.ctx.owned_card_ids | self._session_ids
@@ -208,10 +268,19 @@ class LiveTracker:
             r.new_card = card_id not in self.ctx.owned_card_ids | self._session_ids
         if ok and not r.repeat and not r.counted:
             r.counted = True
-            before = len(self._session_ids)
-            self._session_ids.add(card_id)
-            if len(self._session_ids) != before:
-                events.append(self.progress())
+            if card_id not in self.owned_ids():
+                on_board = {c.card_id for c in self.chase().cards}
+                before, hits_before = self.progress(), self.hits()
+                self._session_ids.add(card_id)
+                after = self.progress()
+                events.append(after)
+                for m in milestones(before, after, hits_before, self.hits(),
+                                    self.params.milestone_step):
+                    events.append(m.model_copy(update={"time": round(now, 2)}))
+                if card_id in on_board:
+                    events.append(self.chase(pulled=card_id))
+            else:
+                self._session_ids.add(card_id)
         event = self._reveal_event(r, now)
         last = r.sent
         if last is None or self._differs(last, event):

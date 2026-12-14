@@ -14,7 +14,7 @@
 
   <h2>Overlays</h2>
   <ul class="links" id="links"></ul>
-  <p class="muted">Options: <code>widgets=alert,pack,progress,chat</code> (any subset: add
+  <p class="muted">Options: <code>widgets=alert,pack,progress,chat,chase,recap</code> (any subset: add
     one source per widget to place each yourself), <code>layout=vertical|horizontal</code>,
     <code>alerts=notable|hits|all</code>.</p>
 
@@ -31,6 +31,8 @@
       ["Horizontal 1920×1080 (Twitch, YouTube)", "/overlay?layout=horizontal"],
       ["Pull alerts only", "/overlay?widgets=alert&layout=vertical"],
       ["Pack tracker only", "/overlay?widgets=pack&layout=vertical"],
+      ["Chase board (rarest missing cards)", "/overlay?widgets=chase&layout=vertical"],
+      ["Stream recap, for an ending scene", "/overlay?widgets=recap&layout=horizontal"],
     ];
     const list = document.getElementById("links");
     for (const [label, path] of items) {

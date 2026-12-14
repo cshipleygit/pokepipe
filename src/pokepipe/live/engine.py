@@ -72,7 +72,7 @@ class LiveEngine:
         """Process frames until the feed ends, `stop` is set or Ctrl+C. The session is
         closed properly in every case (open cards and the pack are finalised)."""
         self.bus.publish(StatusEvent(state="live", message="watching for cards"))
-        self.bus.publish(self.tracker.progress())
+        self._publish(self.tracker.start())
         try:
             self._loop(frames, stop)
         finally:

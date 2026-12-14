@@ -16,9 +16,11 @@ from pathlib import Path
 from pydantic import BaseModel, Field, TypeAdapter
 
 from pokepipe.live.events import (
+    ChaseEvent,
     ChatAnswerEvent,
     Envelope,
     LiveEvent,
+    MilestoneEvent,
     PackEvent,
     ProgressEvent,
     RevealEvent,
@@ -37,6 +39,8 @@ class LiveSnapshot(BaseModel):
     packs: dict[int, PackEvent] = Field(default_factory=dict)
     reveals: dict[int, RevealEvent] = Field(default_factory=dict)
     answers: list[ChatAnswerEvent] = Field(default_factory=list)
+    chase: ChaseEvent | None = None
+    milestones: list[MilestoneEvent] = Field(default_factory=list)
 
     def apply(self, env: Envelope) -> None:
         self.seq = env.seq
@@ -51,6 +55,10 @@ class LiveSnapshot(BaseModel):
             self.status = e
         elif isinstance(e, ChatAnswerEvent):
             self.answers = [*self.answers, e][-5:]
+        elif isinstance(e, ChaseEvent):
+            self.chase = e
+        elif isinstance(e, MilestoneEvent):
+            self.milestones = [*self.milestones, e]
 
     def counted(self) -> list[RevealEvent]:
         """Cards that count as pulls this stream: trusted, not re-shows."""

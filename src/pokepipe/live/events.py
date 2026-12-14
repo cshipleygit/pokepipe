@@ -65,6 +65,35 @@ class ProgressEvent(BaseModel):
     new_this_stream: int
 
 
+class MilestoneEvent(BaseModel):
+    """Progress crossed a line worth celebrating on stream."""
+
+    type: Literal["milestone"] = "milestone"
+    kind: Literal["count", "base", "full", "hits"]
+    title: str
+    detail: str = ""
+    time: float = 0.0
+
+
+class ChaseCard(BaseModel):
+    card_id: str
+    name: str
+    number: str
+    rarity: str | None
+    image: str
+    price_usd: float | None = None
+
+
+class ChaseEvent(BaseModel):
+    """The rarest cards still missing (the chase board), re-sent when one is pulled."""
+
+    type: Literal["chase"] = "chase"
+    cards: list[ChaseCard]
+    hits_left: int
+    hits_total: int
+    pulled: str | None = Field(None, description="card_id just crossed off, if any")
+
+
 class ChatAnswerEvent(BaseModel):
     """A chat command's answer, drawn on stream. Works on platforms where a bot can't
     post in chat (TikTok): everyone watching sees it, whatever app they watch in."""
@@ -84,7 +113,8 @@ class StatusEvent(BaseModel):
 
 
 LiveEvent = Annotated[
-    RevealEvent | PackEvent | ProgressEvent | ChatAnswerEvent | StatusEvent,
+    RevealEvent | PackEvent | ProgressEvent | MilestoneEvent | ChaseEvent | ChatAnswerEvent
+    | StatusEvent,
     Field(discriminator="type"),
 ]
 

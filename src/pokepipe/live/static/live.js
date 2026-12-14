@@ -40,6 +40,8 @@ export function apply(state, e) {
   else if (e.type === "progress") state.progress = e;
   else if (e.type === "status") state.status = e;
   else if (e.type === "chat_answer") state.answers = [...state.answers, e].slice(-5);
+  else if (e.type === "chase") state.chase = e;
+  else if (e.type === "milestone") state.milestones = [...(state.milestones || []), e];
 }
 
 export function currentPack(state) {

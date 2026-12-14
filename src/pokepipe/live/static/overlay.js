@@ -71,7 +71,7 @@ function drawPack() {
     pack.expected === 10 && filled === 9 ? "rare slot next" : "";
 }
 
-// --- alerts --------------------------------------------------------------------------
+// --- alerts (cards and milestones share one queue, so they never overlap) -------------
 function enqueue(r) {
   if (!widgets.has("alert") || alerted.has(r.id)) return;
   alerted.add(r.id);
@@ -79,11 +79,32 @@ function enqueue(r) {
   if (!showing) next();
 }
 
+function enqueueMilestone(m) {
+  if (!widgets.has("alert")) return;
+  queue.push({ milestone: m });
+  if (!showing) next();
+}
+
+function showMilestone(m) {
+  const zone = document.getElementById("alert");
+  const card = el("div", `alert-card milestone ${m.kind}`);
+  const text = el("div", "alert-text");
+  text.append(el("div", "badges"), el("div", "milestone-title", m.title),
+              el("div", "alert-meta", m.detail));
+  text.firstChild.append(el("span", "badge new-badge", "MILESTONE"));
+  card.append(text);
+  zone.replaceChildren(card);
+  const hold = m.kind === "count" ? 5000 : 9000;
+  setTimeout(() => card.classList.add("leaving"), hold);
+  setTimeout(() => { card.remove(); next(); }, hold + 450);
+}
+
 function next() {
   const r = queue.shift();
   if (!r) { showing = false; document.body.classList.remove("alerting"); return; }
   showing = true;
   document.body.classList.add("alerting");
+  if (r.milestone) { showMilestone(r.milestone); return; }
   const zone = document.getElementById("alert");
   const card = el("div", `alert-card${r.hit ? " hit" : ""}`);
   const img = el("img", "alert-img");
@@ -114,6 +135,61 @@ function showAnswer(a) {
   chatTimer = setTimeout(() => line.classList.add("leaving"), 9000);
 }
 
+// --- chase board ---------------------------------------------------------------------
+function drawChase(pulled) {
+  const c = state.chase;
+  if (!c) return;
+  document.getElementById("chase-left").textContent =
+    c.hits_total ? `${c.hits_left}/${c.hits_total} hits left` : "";
+  const box = document.getElementById("chase-cards");
+  const render = () => box.replaceChildren(...c.cards.map((card) => {
+    const row = el("div", "chase-card");
+    row.dataset.id = card.card_id;
+    const img = el("img"); img.src = card.image; img.alt = "";
+    const text = el("div", "chase-text");
+    text.append(el("div", "chase-name", card.name),
+                el("div", "chase-meta", [card.rarity, money(card.price_usd)].filter(Boolean).join(" · ")));
+    row.append(img, text);
+    return row;
+  }));
+  // The board on screen still has the pulled card: cross it off, then show the new one.
+  const old = pulled && [...box.children].find((n) => n.dataset.id === pulled);
+  if (old) {
+    old.classList.add("got");
+    old.append(el("span", "got-stamp", "PULLED"));
+    setTimeout(render, 2600);
+  } else {
+    render();
+  }
+}
+
+// --- recap ---------------------------------------------------------------------------
+function drawRecap() {
+  if (!widgets.has("recap")) return;
+  const counted = Object.values(state.reveals).filter((r) => r.trusted && !r.repeat);
+  const hits = counted.filter((r) => r.hit).sort((a, b) => (b.price_usd || 0) - (a.price_usd || 0));
+  const value = counted.reduce((sum, r) => sum + (r.price_usd || 0), 0);
+  const priced = counted.filter((r) => r.price_usd != null).length;
+  const stats = [
+    [Object.keys(state.packs).length, "packs"],
+    [counted.length, "cards"],
+    [hits.length, "hits"],
+    [counted.filter((r) => r.new_card).length, "new"],
+  ];
+  if (priced) stats.push([money(value) + (priced < counted.length ? "+" : ""), "market value"]);
+  document.getElementById("recap-stats").replaceChildren(...stats.map(([n, label]) => {
+    const cell = el("div", label === "market value" ? "stat wide" : "stat");
+    cell.append(el("div", "stat-n", String(n)), el("div", "stat-label", label));
+    return cell;
+  }));
+  document.getElementById("recap-hits").replaceChildren(...hits.slice(0, 5).map((r) => {
+    const card = el("div", "recap-hit");
+    const img = el("img"); img.src = r.image; img.alt = "";
+    card.append(img, el("div", "recap-hit-name", r.name));
+    return card;
+  }));
+}
+
 // --- wiring --------------------------------------------------------------------------
 function reset(snap) {
   state = snap;
@@ -121,6 +197,8 @@ function reset(snap) {
   for (const r of Object.values(state.reveals)) if (r.trusted) alerted.add(r.id);
   drawProgress();
   drawPack();
+  drawChase(null);
+  drawRecap();
 }
 
 function onEvent(e) {
@@ -131,7 +209,10 @@ function onEvent(e) {
     drawPack();
     if (worthAlert(e)) enqueue(e);
   }
+  if (e.type === "milestone") enqueueMilestone(e);
+  if (e.type === "chase") drawChase(e.pulled);
   if (e.type === "chat_answer") showAnswer(e);
+  if (["reveal", "pack"].includes(e.type)) drawRecap();
 }
 
 connect(reset, onEvent);
