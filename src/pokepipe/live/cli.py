@@ -35,7 +35,10 @@ def run(
     size: str = typer.Option(None, help="Source size like 1080x1920 (default: ask ffprobe)"),
     collection: str = typer.Option(None, help="Collection for NEW / progress (default: "
                                    "WATCH_COLLECTION)"),
-    chat: str = typer.Option("none", help="Chat commands from: none | console"),
+    chat: str = typer.Option(None, help="Chat to answer, comma-separated: none, console, "
+                             "tiktok (default: LIVE_CHAT)"),
+    tiktok_user: str = typer.Option(None, help="Your TikTok @handle (default: "
+                                    "LIVE_TIKTOK_USER)"),
     port: int = typer.Option(8820, help="Overlay server port (127.0.0.1)"),
     name: str = typer.Option(None, help="Session name (default: date and time)"),
     fps: float = typer.Option(4.0, help="Frames per second to match"),
@@ -51,7 +54,7 @@ def run(
     from pokepipe.detection.frames import probe, scaled_size
     from pokepipe.detection.matcher import FrameMatcher
     from pokepipe.live.bus import EventBus
-    from pokepipe.live.chat import ADAPTERS, ChatContext
+    from pokepipe.live.chat import ChatContext, ChatOptions, ChatSetupError, make_adapters
     from pokepipe.live.engine import LiveEngine, run_chat
     from pokepipe.live.segmenter import LiveSegmenter
     from pokepipe.live.server import create_app
@@ -62,11 +65,16 @@ def run(
     if (replay is None) == (input_ is None):
         console.print("[red]give exactly one of --replay FILE or --input SOURCE[/]")
         raise typer.Exit(1)
-    if chat != "none" and chat not in ADAPTERS:
-        console.print(f"[red]unknown chat {chat!r}; choose none or {', '.join(ADAPTERS)}[/]")
-        raise typer.Exit(1)
-
     s = get_settings()
+    stop = threading.Event()
+    try:
+        adapters = make_adapters(chat or s.live_chat, ChatOptions(
+            tiktok_user=tiktok_user or s.live_tiktok_user,
+            tiktok_sign_api_key=s.tiktok_sign_api_key, stop=stop,
+            log=lambda msg: console.print(f"[dim]{msg}[/]")))
+    except ChatSetupError as exc:
+        console.print(f"[red]{exc}[/]")
+        raise typer.Exit(1) from exc
     ctx = set_context(s.sets_dir, set_id, s.data_dir / "collection",
                       collection or s.watch_collection, s.prices_dir)
     if replay is not None:
@@ -91,11 +99,11 @@ def run(
     engine = LiveEngine(FrameMatcher(embedder, index), LiveSegmenter(),
                         LiveTracker(ctx, frame_size, s.auto_policy()), bus)
 
-    stop = threading.Event()
-    if chat != "none":
+    # One cooldown per platform, so a busy TikTok chat can't starve Twitch's answers.
+    for adapter in adapters:
         chat_ctx = ChatContext(bus.snapshot, ctx.cards, ctx.owned_card_ids)
-        threading.Thread(target=run_chat, args=(ADAPTERS[chat](), chat_ctx, bus, stop),
-                         daemon=True, name="live-chat").start()
+        threading.Thread(target=run_chat, args=(adapter, chat_ctx, bus, stop), daemon=True,
+                         name=f"live-chat-{adapter.platform}").start()
 
     url = f"http://127.0.0.1:{port}/"
     console.print(f"[bold]Live[/] on {embedder.device}: overlays and dock at {url} · "

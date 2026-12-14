@@ -403,8 +403,9 @@ several at once; `layout=vertical|horizontal` fits either canvas. A card is name
 stream only when auto-review's own trust rule passes; anything unsure goes to a dock
 for the streamer and is settled in the review afterwards. Chat commands (`!progress`,
 `!pulls`, `!missing hits`, `!card <name>`) are platform-neutral, with one adapter per
-platform, and their answers are drawn on stream (TikTok has no official API for a bot
-to post in LIVE chat). `--replay video.mp4` plays a recorded video through the same
+platform, and their answers are drawn on stream. TikTok LIVE chat is read with the
+unofficial TikTokLive library (`pip install -e .[tiktok-live]`, `--chat tiktok
+--tiktok-user @you`): TikTok has no official LIVE chat API, and a bot can't post there. `--replay video.mp4` plays a recorded video through the same
 path at real speed, which is how it is tested without going live.
 
 **Or stage by stage:**

@@ -475,7 +475,20 @@ wants other platforms too, so nothing on screen depends on the platform.
   `!missing [hits]`, `!card <name>`, `!commands`; 10 s cooldown, 140 chars). Answers are
   also drawn on stream (`ChatAnswerEvent`). As of 2026-12, TikTok has no official API to
   read LIVE chat; only unofficial or paid third-party readers exist, and they can't
-  post. Adapters so far: `console` only. TikTok, Twitch and YouTube are next.
+  post. Adapters: `console`, and `tiktok` (`chat_tiktok.py`).
+  - `--chat tiktok,console` (or `LIVE_CHAT`) runs several at once, one thread and
+    cooldown each.
+  - **TikTok** (chosen 2026-12-14: unofficial for now) uses the `TikTokLive` library,
+    an optional extra `[tiktok-live]` (modified AGPL-3.0, so never bundled). It's
+    read-only, needs `LIVE_TIKTOK_USER`, and signs through Euler Stream's server (free
+    tier; `TIKTOK_SIGN_API_KEY` raises limits).
+  - Its own asyncio loop runs in a worker thread, feeding a queue. It retries every
+    30 s while you're not live yet (logged once) and stops on an unknown user. Only
+    `TikTokLiveConnection` touches the library.
+  - TikTokLive 7 names users `nickname` / `display_id`; older releases used
+    `nick_name` / `unique_id`. A test using real library objects runs whenever the
+    extra is installed.
+  - Next platform: Twitch (see the open decisions).
 - **Frames:** `source.py` replays a file at real speed (`--replay`, how it's developed)
   or captures anything ffmpeg opens (`--format dshow --input "video=OBS Virtual Camera"`,
   a capture card, `srt://…`). 4 fps, longest side 960, frame time = index / fps like
@@ -1010,6 +1023,8 @@ pokepipe watch status                     # where every video is
 pokepipe watch retry <slug>               # resume a failed video at its failed stage
 pokepipe live run --set me6 --format dshow --input "video=OBS Virtual Camera"  # overlays at 127.0.0.1:8820
 pokepipe live run --set me6 --replay video.mp4 [--speed 0] [--chat console]  # same, from a file
+pokepipe live run --set me6 --input ... --chat tiktok --tiktok-user @you  # + TikTok chat
+pip install -e .[tiktok-live]             # TikTok LIVE chat reader (unofficial, optional)
 pokepipe live devices                     # capture devices ffmpeg sees (Windows)
 pokepipe live summary <session>           # what a finished session named on stream
 pokepipe mcp serve                        # read-only MCP server (stdio) for Claude Desktop
@@ -1039,5 +1054,9 @@ ruff check src tests
   a light fine-tune — measure on real footage first.
 - Stage 5: narration uses `claude-opus-5-5` (≈ $0.04 per post). Revisit only if
   cost matters, by measuring script quality against a cheaper model.
+- Stage 9: second live platform. Suggested Twitch: official free chat (IRC/EventSub, a
+  bot can post), dual-format vertical + horizontal in one stream since 2026-06 (Enhanced
+  Broadcasting, NVENC, Aitum Vertical canvas), a large Pokémon TCG category. YouTube:
+  vertical lives reach the Shorts feed, but chat needs OAuth and costs quota.
 - Creator profiles: per-creator style guide, voice, intro and collection, kept out
   of the public repo (profile *system* in code, profile *contents* gitignored).

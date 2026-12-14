@@ -8,13 +8,15 @@ Answers are also drawn on stream (`ChatAnswerEvent`). That matters on TikTok: it
 no official API for LIVE chat, and the unofficial readers can't post, so an on-screen
 answer is the only reply viewers there would see.
 
-Adapters here: `console` (type chat lines in the terminal, to test commands and
-overlays). Platform adapters (TikTok, Twitch, YouTube) implement the same protocol.
+Adapters: `console` (type chat lines in the terminal, to test commands and overlays)
+and `tiktok` (`chat_tiktok.py`, unofficial, read-only). Several can run at once when a
+stream goes to more than one platform (`--chat tiktok,console`).
 """
 
 from __future__ import annotations
 
 import sys
+import threading
 import time
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
@@ -64,7 +66,48 @@ class ConsoleChat:
         print(f"[chat] {text}")
 
 
-ADAPTERS: dict[str, Callable[[], ChatAdapter]] = {"console": ConsoleChat}
+@dataclass(frozen=True)
+class ChatOptions:
+    """What adapters may need, from settings and the command line."""
+
+    tiktok_user: str | None = None
+    tiktok_sign_api_key: str | None = None
+    stop: threading.Event = field(default_factory=threading.Event)
+    log: Callable[[str], None] = print
+
+
+class ChatSetupError(ValueError):
+    pass
+
+
+def _console(_opts: ChatOptions) -> ChatAdapter:
+    return ConsoleChat()
+
+
+def _tiktok(opts: ChatOptions) -> ChatAdapter:
+    from pokepipe.live.chat_tiktok import TikTokChat
+
+    if not opts.tiktok_user:
+        raise ChatSetupError("TikTok chat needs your @handle: --tiktok-user or LIVE_TIKTOK_USER")
+    return TikTokChat(opts.tiktok_user, stop=opts.stop, log=opts.log,
+                      sign_api_key=opts.tiktok_sign_api_key)
+
+
+ADAPTERS: dict[str, Callable[[ChatOptions], ChatAdapter]] = {
+    "console": _console, "tiktok": _tiktok,
+}
+
+
+def make_adapters(spec: str, opts: ChatOptions) -> list[ChatAdapter]:
+    """`"tiktok,console"` -> adapters; `"none"` or `""` -> none."""
+    names = [n.strip().lower() for n in spec.split(",") if n.strip()]
+    if names in ([], ["none"]):
+        return []
+    unknown = [n for n in names if n not in ADAPTERS]
+    if unknown:
+        raise ChatSetupError(f"unknown chat {', '.join(unknown)}; choose from "
+                             f"none, {', '.join(ADAPTERS)}")
+    return [ADAPTERS[n](opts) for n in dict.fromkeys(names)]
 
 
 # --- commands -----------------------------------------------------------------------

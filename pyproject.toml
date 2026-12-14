@@ -47,6 +47,9 @@ dev = ["pytest>=8,<10", "pytest-timeout>=2.3,<3", "responses>=0.25,<1", "ruff>=0
        "httpx>=0.27,<1"]
 # `pokepipe mcp serve`: the read-only MCP server for chat clients (Claude Desktop)
 mcp = ["mcp>=2.3,<3"]
+# TikTok LIVE chat for `pokepipe live run --chat tiktok`: an unofficial reader (TikTok
+# has no official LIVE chat API). Modified AGPL-3.0, so optional and never bundled.
+tiktok-live = ["TikTokLive>=7,<8"]
 # Corner OCR (pokepipe.ocr), opt-in: RapidOCR with its models bundled (no download).
 ocr = ["rapidocr_onnxruntime>=1.2,<2"]
 

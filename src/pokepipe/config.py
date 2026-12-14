@@ -75,6 +75,11 @@ class Settings(BaseSettings):
     ocr_tiebreak: bool = False
     ocr_recover: bool = False
 
+    # Live mode (pokepipe live run): chat platforms to read, comma-separated
+    live_chat: str = "none"  # none | console | tiktok, e.g. "tiktok,console"
+    live_tiktok_user: str | None = None  # your TikTok @handle, for TikTok LIVE chat
+    tiktok_sign_api_key: str | None = None  # Euler Stream key: optional, raises limits
+
     # Missed-card recovery agent (runs in the graph engine, before review)
     recover: bool = True
     recover_model: str = "claude-opus-5-5"
